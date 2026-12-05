@@ -784,6 +784,17 @@ html.night .share-kicker{color:#d8b36a}
 html.night .share-title{color:#f2e9d8}
 html.night .share-sub,html.night .share-tap{color:#a99a82}
 html.night .about-card b{color:#f2e9d8}
+  .avatar-actions{display:flex;align-items:center;gap:10px;margin:12px 0 8px}
+  .avatar-btn{padding:7px 14px;border:1px solid var(--gold);border-radius:9px;background:transparent;color:var(--gold);font-size:12px;cursor:pointer}
+  .avatar-btn.on{background:var(--gold);color:#1a1206;font-weight:600}
+  .avatar-actions span{font-size:10px;color:var(--muted)}
+  .avatar-badge{position:absolute;left:8px;top:36px;z-index:3;font-size:8px;letter-spacing:.06em;padding:2px 6px;border-radius:999px;background:var(--gold);color:#1a1206;font-weight:700}
+  .rank-me-avatar{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#f7f1e5;display:flex;align-items:center;justify-content:center;color:#8a7a63;font-size:18px}
+  .rank-me-avatar img{width:100%;height:100%;object-fit:cover}
+  .rank-nick-copy{flex:1;min-width:0}
+  .rank-user{display:flex;align-items:center;gap:10px;min-width:0}
+  .rank-avatar{width:30px;height:30px;flex:none;border-radius:50%;overflow:hidden;background:#f7f1e5;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#8a7a63;font-size:14px}
+  .rank-avatar img{width:100%;height:100%;object-fit:cover}
   .rank-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 14px}
   .rank-stat{padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
   .rank-stat span{font-size:10px;color:var(--muted);letter-spacing:.08em}
@@ -815,6 +826,8 @@ html.night .about-card b{color:#f2e9d8}
     .rank-stat span{font-size:9px}
     .rank-stat b{font-size:18px;margin-top:4px}
     .rank-nick{flex-direction:column;align-items:stretch;gap:10px;padding:13px}
+    .rank-me-avatar{width:36px;height:36px}
+    .rank-avatar{width:26px;height:26px}
     .nick-form{max-width:none}
     .rank-row{grid-template-columns:30px 1fr auto;gap:8px;padding:10px 12px}
     .rank-pull{font-size:15px}
@@ -1053,7 +1066,8 @@ html.night .about-card b{color:#f2e9d8}
       <div class="rank-stat"><span>你的排名</span><b id="rankMe">—</b></div>
     </div>
     <div class="rank-nick">
-      <div class="rank-nick-copy"><b>你的昵称</b><p>保存后会公开展示在排行榜上，最多 12 个字</p></div>
+      <div class="rank-me-avatar" id="rankMeAvatar"></div>
+      <div class="rank-nick-copy"><b>你的昵称</b><p>保存后会公开展示在排行榜上，最多 12 个字；头像可在图鉴角色详情中设置</p></div>
       <div class="nick-form">
         <input id="nickInput" maxlength="12" placeholder="输入昵称，例如：草帽小子" autocomplete="nickname">
         <button id="nickSave" type="button">保存昵称</button>
@@ -1118,7 +1132,7 @@ html.night .about-card b{color:#f2e9d8}
       </div>
       <div class="about-card">
         <h3>图鉴与成就</h3>
-        <p>图鉴只显示已抽到的角色，可按稀有度、名称筛选。共 <b>148</b> 项成就，包含抽卡、收集与答题积分成就；答完一局后统一结算。排行榜会公开显示玩家昵称与累计抽卡数，可在“排行”页填写或修改昵称。</p>
+        <p>图鉴只显示已抽到的角色，可按稀有度、名称筛选。共 <b>148</b> 项成就，包含抽卡、收集与答题积分成就；答完一局后统一结算。排行榜会公开显示玩家昵称与累计抽卡数，可在“排行”页填写昵称，并在图鉴角色详情中把已收集角色设为排行榜头像。</p>
       </div>
       <div class="about-card">
         <h3>数据与存档</h3>
@@ -1328,6 +1342,12 @@ html.night .about-card b{color:#f2e9d8}
   }
   var S = loadState();
   var saveWarned = false;
+  var AVATAR_KEY = "op_gacha_avatar";
+  function getAvatar(){
+    var n = 0;
+    try{ n = Number(localStorage.getItem(AVATAR_KEY)) || 0; }catch(e){}
+    return (n && S.owned[n]) ? n : 0;
+  }
   function save(){
     try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
     catch(e){
@@ -1628,6 +1648,7 @@ html.night .about-card b{color:#f2e9d8}
           '<span class="rarity">' + c.rar + '</span>' +
           '<span class="no">NO.<b>' + padRank(c.rank) + '</b></span>' +
           (opt.isNew ? '<span class="new">NEW</span>' : '') +
+          (opt.avatar ? '<span class="avatar-badge">头像</span>' : '') +
           '<div class="nameplate"><h3>' + esc(c.cn) + '</h3>' + aliasLine + affLine + '<span class="hint">▾</span></div>' +
         '</div>' +
         '<div class="face back">' +
@@ -2714,10 +2735,21 @@ html.night .about-card b{color:#f2e9d8}
   });
 
   /* ---------- detail ---------- */
+  function setAvatar(rank){
+    if(!S.owned[rank]){ toast("还没有获得这个角色"); return; }
+    try{ localStorage.setItem(AVATAR_KEY, String(rank)); }catch(e){}
+    var btn = $("#setAvatarBtn");
+    if(btn){ btn.textContent = "当前排行榜头像"; btn.classList.add("on"); }
+    try{ if(window.__rank && window.__rank.publish) window.__rank.publish(); }catch(e){}
+    try{ if(window.__rank && window.__rank.render) window.__rank.render(); }catch(e){}
+    try{ renderCollection(); }catch(e){}
+    toast("已设为排行榜头像");
+  }
   function openDetail(rank){
     var c = BY_RANK[rank];
     if(!c) return;
     var own = S.owned[rank];
+    var av = getAvatar();
     $("#detailCardSlot").innerHTML = cardHTML(c);
     var dt = detailOf(rank);
     var prof = DFIELDS.map(function(f){
@@ -2729,6 +2761,7 @@ html.night .about-card b{color:#f2e9d8}
       '<div class="badges"><span class="tag" style="color:' + RARITY_COLOR[c.rar] + ';border-color:' + RARITY_COLOR[c.rar] + '">' + c.rar + '</span>' +
       '<span class="tag">NO.' + padRank(c.rank) + '</span>' +
       '<span class="tag">' + (own ? "已收集 ×" + own.n : "未获得") + '</span></div>' +
+      (own ? '<div class="avatar-actions"><button class="avatar-btn' + (av === rank ? " on" : "") + '" id="setAvatarBtn" type="button">' + (av === rank ? "当前排行榜头像" : "设为排行榜头像") + '</button><span>展示在图鉴/排行榜的个人资料上</span></div>' : '') +
       '<div class="kv"><span>日文名</span><b>' + esc(c.jp) + '</b></div>' +
       '<div class="kv"><span>英文名</span><b>' + esc(c.en) + '</b></div>' +
       (c.aff ? '<div class="kv"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : '') +
@@ -2738,6 +2771,8 @@ html.night .about-card b{color:#f2e9d8}
       (own ? '<div class="kv"><span>获得时间</span><b>' + fmtTime(own.t) + '</b></div>' : '<div class="kv"><span>获得时间</span><b>—</b></div>') +
       '<p class="hint2">点击卡面可翻至背面，查看所属与角色档案。</p>';
     $("#detailInfo").innerHTML = html;
+    var ab = $("#setAvatarBtn");
+    if(ab) ab.addEventListener("click", function(e){ e.stopPropagation(); setAvatar(rank); });
     $("#detailModal").classList.add("show");
   }
   function releaseDetailImages(){
@@ -2792,7 +2827,7 @@ html.night .about-card b{color:#f2e9d8}
       grid.innerHTML = '<div class="empty">' + (collState.q.trim() ? "没有找到匹配的角色，试试其他关键词" : "这个稀有度下还没有抽到角色") + '</div>';
     }else{
       grid.innerHTML = list.slice(0, collState.limit).map(function(c){
-        return cardHTML(c, { locked:true });
+        return cardHTML(c, { locked:true, avatar:getAvatar() === c.rank });
       }).join("");
     }
     $("#moreWrap").hidden = !list.length || list.length <= collState.limit;
@@ -3251,6 +3286,13 @@ html.night .about-card b{color:#f2e9d8}
     n = n.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 12);
     return n;
   }
+  function statAvatar(){
+    try{
+      var av = Number(localStorage.getItem("op_gacha_avatar")) || 0;
+      var sv = JSON.parse(localStorage.getItem("op_gacha_save_v1") || "{}");
+      return (av && sv.owned && sv.owned[av]) ? av : 0;
+    }catch(e){ return 0; }
+  }
   function publishStats(force){
     if(!statClient || !statClient.connected) return "offline";
     var now = Date.now();
@@ -3271,7 +3313,7 @@ html.night .about-card b{color:#f2e9d8}
     var ach = s.ach ? Object.keys(s.ach).length : 0;
     var msg = {
       v: 1, id: statsPid, pulls: pulls, owned: owned, ach: ach,
-      nick: getNick(), first: first || now, last: now
+      nick: getNick(), avatar: statAvatar(), first: first || now, last: now
     };
     try{
       statClient.publish(STAT_NS + "/" + statsPid, JSON.stringify(msg), {qos:0, retain:true});
@@ -3336,7 +3378,7 @@ html.night .about-card b{color:#f2e9d8}
       }catch(e){}
     });
     statClient.on("error", function(){});
-    window.__rank = { map: rankMap, publish: function(){ return publishStats(true); }, pid: getStatsPid };
+    window.__rank = { map: rankMap, publish: function(){ return publishStats(true); }, pid: getStatsPid, avatarUrl: function(rank){ var c = BY_RANK[rank]; return c ? imgUrl(c.img) : ""; } };
   }catch(e){ statClient = null; }
   setInterval(beat, 20000);
   setInterval(function(){ publishStats(false); }, 30000);
@@ -3372,6 +3414,30 @@ html.night .about-card b{color:#f2e9d8}
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1800);
   }
+  var AVATAR_KEY = "op_gacha_avatar";
+  function myAvatar(){
+    try{ return Number(localStorage.getItem(AVATAR_KEY)) || 0; }catch(e){ return 0; }
+  }
+  function avatarUrl(rank){
+    if(!rank) return "";
+    try{ if(window.__rank && window.__rank.avatarUrl) return window.__rank.avatarUrl(rank); }catch(e){}
+    var arr = window.CHARACTERS || [];
+    for(var i = 0; i < arr.length; i++){
+      if(arr[i][0] === Number(rank)){
+        var orig = false;
+        try{ orig = localStorage.getItem("op_gacha_img") === "orig"; }catch(e){}
+        var f = String(arr[i][5] || "").replace(/\.png$/i, ""); return "EN/" + (orig ? "" : "t/") + encodeURIComponent(f) + (orig ? ".png" : ".webp");
+      }
+    }
+    return "";
+  }
+  function avatarInner(rank){
+    var u = avatarUrl(rank);
+    return u ? '<img loading="lazy" decoding="async" src="' + u + '" alt="">' : '<span class="ph">☠</span>';
+  }
+  function avatarHTML(rank){
+    return '<span class="rank-avatar">' + avatarInner(rank) + '</span>';
+  }
   function render(){
     var map = (window.__rank && window.__rank.map) || {};
     var pid = window.__rank && window.__rank.pid ? window.__rank.pid() : "";
@@ -3385,6 +3451,7 @@ html.night .about-card b{color:#f2e9d8}
     $("rankPlayers").textContent = n(rows.length);
     $("rankTotal").textContent = n(total);
     $("rankMe").textContent = me >= 0 ? "#" + (me + 1) : "未上榜";
+    $("rankMeAvatar").innerHTML = avatarInner(myAvatar());
     if(!rows.length){
       $("rankList").innerHTML = '<div class="rank-empty">还没有玩家上榜，抽一次卡、等约 30 秒后就会出现在这里。</div>';
       return;
@@ -3394,7 +3461,9 @@ html.night .about-card b{color:#f2e9d8}
       var name = v.nick ? esc(v.nick) : "匿名玩家";
       return '<div class="rank-row' + (v.id === pid ? " me" : "") + '">' +
         '<span class="rank-no">' + (i + 1) + '</span>' +
-        '<div class="rank-name"><b>' + name + '</b><small>已收集 ' + n(v.owned) + ' · 成就 ' + n(v.ach) + '</small></div>' +
+        '<div class="rank-user">' + avatarHTML(v.avatar) +
+          '<div class="rank-name"><b>' + name + '</b><small>已收集 ' + n(v.owned) + ' · 成就 ' + n(v.ach) + '</small></div>' +
+        '</div>' +
         '<span class="rank-pull">' + n(v.pulls) + '<small>抽</small></span>' +
         '</div>';
     }).join("");
