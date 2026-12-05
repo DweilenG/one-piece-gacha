@@ -666,6 +666,36 @@ footer.foot b{color:var(--gold);font-weight:500}
 .gr-presets button:hover{color:var(--gold);border-color:var(--gold)}
 .gr-now{margin-left:auto;color:var(--gold);font-weight:600}
 @media(max-width:620px){.guess-range input{width:64px}.gr-now{width:100%;margin-left:0}}
+
+/* ---------- share landing ---------- */
+#shareView{display:none}
+body.share-mode{background:radial-gradient(900px 500px at 50% 0%,#fff8e9,#f7f1e5 65%,#f3ead9)}
+body.share-mode>.top,body.share-mode>.tabs,body.share-mode>main,body.share-mode>.foot{display:none!important}
+body.share-mode #shareView{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:34px 16px 120px;text-align:center}
+.share-kicker{font-size:9px;letter-spacing:.32em;color:#9a6f1f;margin-bottom:10px}
+.share-title{font-family:var(--serif);font-size:23px;letter-spacing:.08em;color:var(--ink);margin:0 0 6px}
+.share-sub{font-size:12px;color:var(--muted);margin:0 0 22px}
+#shareCardSlot{width:min(76vw,330px);margin:0 auto}
+#shareCardSlot .card{width:100%}
+.share-tap{font-size:10px;color:var(--muted);letter-spacing:.06em;margin-top:12px}
+.share-cta{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(92vw,440px);border:0;border-radius:16px;padding:14px 18px 12px;background:linear-gradient(135deg,#e8627a,#d94a63);color:#fff;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.1em;box-shadow:0 14px 30px rgba(190,50,80,.35);cursor:pointer;z-index:20}
+.share-cta small{display:block;font-family:var(--sans);font-size:9px;font-weight:400;letter-spacing:.14em;opacity:.85;margin-top:3px}
+.share-cta:active{transform:translateX(-50%) scale(.985)}
+
+/* ---------- share sheet ---------- */
+.share-sheet{position:fixed;inset:0;z-index:500;background:rgba(20,12,6,.45);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.share-sheet[hidden]{display:none}
+.ss-box{width:min(680px,100%);background:#fffdf8;border-radius:18px 18px 0 0;padding:16px 16px 20px;box-shadow:0 -10px 40px rgba(40,25,5,.25);animation:ssUp .28s ease-out}
+.ss-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ss-head b{font-family:var(--serif);font-size:16px;color:var(--ink)}
+#ssClose{border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}
+#ssText{width:100%;height:96px;resize:none;border:1px solid var(--line);border-radius:10px;background:#f8f1e4;color:var(--ink);font-family:var(--sans);font-size:11.5px;line-height:1.65;padding:10px 12px;outline:none}
+.ss-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ss-btn{border:1px solid var(--line);background:#fffdf8;color:var(--ink);border-radius:10px;padding:11px 6px;font-size:12px;font-family:inherit;cursor:pointer}
+.ss-btn.primary{background:#d94a63;border-color:#d94a63;color:#fff;font-weight:600}
+.ss-link{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--muted);font-size:10px;text-decoration:underline;cursor:pointer}
+@keyframes ssUp{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}
+@media(max-width:430px){.share-title{font-size:20px}.ss-btn{font-size:11px;padding:10px 3px}}
 </style>
 </head>
 <body>
@@ -965,6 +995,30 @@ footer.foot b{color:var(--gold);font-weight:500}
     存档位置：<b>localStorage</b> · 无痕模式 / 清除站点数据会导致存档丢失
   </div>
 </footer>
+
+<!-- share landing -->
+<div id="shareView" aria-hidden="true">
+  <div class="share-kicker">ONE PIECE · CARD</div>
+  <h2 class="share-title">有人分享了这张卡</h2>
+  <p class="share-sub">点一下卡面，翻开他的完整档案</p>
+  <div id="shareCardSlot"></div>
+  <p class="share-tap">点击卡片翻转 ↻</p>
+  <button class="share-cta" id="shareCta" type="button">我也来抽！<small>免费 · 不用注册</small></button>
+</div>
+
+<!-- share sheet -->
+<div class="share-sheet" id="shareSheet" hidden>
+  <div class="ss-box">
+    <div class="ss-head"><b>分享这张卡</b><button id="ssClose" type="button" aria-label="关闭">×</button></div>
+    <textarea id="ssText" readonly></textarea>
+    <div class="ss-actions">
+      <button class="ss-btn primary" id="ssCopy" type="button">复制文字和链接</button>
+      <button class="ss-btn" id="ssSys" type="button">系统分享</button>
+      <button class="ss-btn" id="ssWeibo" type="button">微博</button>
+    </div>
+    <button class="ss-link" id="ssImg" type="button">保存卡片长图</button>
+  </div>
+</div>
 
 <!-- result overlay -->
 <div class="overlay" id="overlay">
@@ -2215,7 +2269,7 @@ footer.foot b{color:var(--gold);font-weight:500}
       return cv;
     });
   }
-  function shareCurrent(){
+  function shareSaveImage(){
     if(!lastResults.length) return;
     var btn = $("#shareBtn");
     if(btn.disabled) return;
@@ -2239,18 +2293,60 @@ footer.foot b{color:var(--gold);font-weight:500}
         try{ file = new File([blob], "onepiece-gacha.png", { type:"image/png" }); }catch(e){}
         var can = false;
         try{ can = !!(file && navigator.canShare && navigator.canShare({ files:[file] })); }catch(e){}
-        if(can){
-          navigator.share({ files:[file], title:"我的海贼王抽卡结果", text:text }).catch(function(err){
-            if(err && err.name === "AbortError") return;
-            download(blob);
-          });
-          return;
-        }
         download(blob);
       }, "image/png");
     }).catch(function(){ restore(); toast("分享图生成失败"); });
   }
-  $("#shareBtn").addEventListener("click", function(){ SFX.tap(); shareCurrent(); });
+  function sharePick(){
+    var order = { LR:0, UR:1, SSR:2, SR:3, R:4 };
+    return lastResults.slice().sort(function(a,b){ return order[a.c.rar] - order[b.c.rar]; })[0];
+  }
+  function shareData(){
+    var pick = sharePick();
+    if(!pick) return null;
+    var c = pick.c;
+    var url = location.origin + location.pathname + "?share=" + encodeURIComponent(c.rank);
+    var intro = lastResults.length === 1
+      ? "我在《海贼王》角色抽卡里抽到了 "
+      : "我在《海贼王》角色抽卡十连里抽到了 ";
+    var text = intro + c.rar + "「" + c.cn + "」！来试试你的运气：";
+    return { c:c, url:url, title:"海贼王角色抽卡", text:text, full:text + "\n" + url };
+  }
+  function copyShareText(t){
+    var fallback = function(){
+      var ta = $("#ssText"); ta.focus(); ta.select();
+      try{ document.execCommand("copy"); toast("已复制，去粘贴给朋友吧"); }
+      catch(e){ toast("复制失败，请手动复制"); }
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast("已复制，去粘贴给朋友吧"); }, fallback);
+    } else fallback();
+  }
+  function openShareSheet(){
+    var d = shareData();
+    if(!d){ toast("还没有可分享的抽卡结果"); return; }
+    $("#ssText").value = d.full;
+    $("#shareSheet").hidden = false;
+  }
+  function closeShareSheet(){ $("#shareSheet").hidden = true; }
+  $("#shareBtn").addEventListener("click", function(){ SFX.tap(); openShareSheet(); });
+  $("#ssClose").addEventListener("click", closeShareSheet);
+  $("#shareSheet").addEventListener("click", function(e){ if(e.target === this) closeShareSheet(); });
+  $("#ssCopy").addEventListener("click", function(){ var d = shareData(); if(d) copyShareText(d.full); });
+  $("#ssSys").addEventListener("click", function(){
+    var d = shareData(); if(!d) return;
+    if(navigator.share){
+      navigator.share({ title:d.title, text:d.text, url:d.url }).catch(function(err){
+        if(err && err.name === "AbortError") return;
+        copyShareText(d.full);
+      });
+    } else copyShareText(d.full);
+  });
+  $("#ssWeibo").addEventListener("click", function(){
+    var d = shareData(); if(!d) return;
+    window.open("https://service.weibo.com/share/share.php?url=" + encodeURIComponent(d.url) + "&title=" + encodeURIComponent(d.text), "weibo_share");
+  });
+  $("#ssImg").addEventListener("click", function(){ SFX.tap(); closeShareSheet(); shareSaveImage(); });
   $("#againBtn").addEventListener("click", function(){
     $("#overlay").classList.remove("show");
     var n = lastN;
@@ -2263,7 +2359,7 @@ footer.foot b{color:var(--gold);font-weight:500}
   document.addEventListener("click", function(e){
     var card = e.target.closest(".card");
     if(!card) return;
-    if(card.closest(".result-grid") || card.closest(".fan") || card.closest("#detailCardSlot") || card.closest("#guessCardSlot")){
+    if(card.closest(".result-grid") || card.closest(".fan") || card.closest("#detailCardSlot") || card.closest("#guessCardSlot") || card.closest("#shareCardSlot")){
       SFX.flip();
       card.classList.toggle("open");
       return;
@@ -2745,6 +2841,13 @@ footer.foot b{color:var(--gold);font-weight:500}
     document.body.classList.toggle("muted", !on);
     if(on) SFX.tap();
   });
+  var shareRank = parseInt(new URLSearchParams(location.search).get("share"), 10);
+  if(shareRank && BY_RANK[shareRank]){
+    document.body.classList.add("share-mode");
+    document.title = "有人分享了这张卡｜ONE PIECE 角色抽卡";
+    $("#shareCardSlot").innerHTML = cardHTML(BY_RANK[shareRank], { isNew:false });
+    $("#shareCta").addEventListener("click", function(){ location.href = location.pathname; });
+  }
   renderFan();
   renderRecent();
   updateTop();
