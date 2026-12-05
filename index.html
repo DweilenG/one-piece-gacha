@@ -795,6 +795,10 @@ html.night .about-card b{color:#f2e9d8}
   .rank-user{display:flex;align-items:center;gap:10px;min-width:0}
   .rank-avatar{width:30px;height:30px;flex:none;border-radius:50%;overflow:hidden;background:#f7f1e5;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#8a7a63;font-size:14px}
   .rank-avatar img{width:100%;height:100%;object-fit:cover}
+  .rank-tabs{display:flex;gap:6px;margin:16px 0 2px}
+  .rank-tabs button{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;letter-spacing:.08em;font-family:inherit;cursor:pointer;transition:.2s}
+  .rank-tabs button:hover{border-color:var(--gold);color:var(--ink)}
+  .rank-tabs button.on{background:var(--gold);border-color:var(--gold);color:#1a1206;font-weight:700}
   .rank-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 14px}
   .rank-stat{padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
   .rank-stat span{font-size:10px;color:var(--muted);letter-spacing:.08em}
@@ -1059,10 +1063,14 @@ html.night .about-card b{color:#f2e9d8}
   </section>
   <!-- ================= RANK ================= -->
   <section id="view-rank" hidden>
-    <div class="coll-title" style="margin:22px 0 0"><h2>排行榜</h2><p>LEADERBOARD · 全站玩家累计抽卡</p></div>
+    <div class="coll-title" style="margin:22px 0 0"><h2>排行榜</h2><p>LEADERBOARD · 全站玩家数据</p></div>
+    <div class="rank-tabs" id="rankTabs">
+      <button type="button" class="on" data-rmode="pulls">累计抽卡</button>
+      <button type="button" data-rmode="points">积分榜</button>
+    </div>
     <div class="rank-summary">
       <div class="rank-stat"><span>上榜玩家</span><b id="rankPlayers">0</b></div>
-      <div class="rank-stat"><span>全站累计抽卡</span><b id="rankTotal">0</b></div>
+      <div class="rank-stat"><span id="rankTotalLabel">全站累计抽卡</span><b id="rankTotal">0</b></div>
       <div class="rank-stat"><span>你的排名</span><b id="rankMe">—</b></div>
     </div>
     <div class="rank-nick">
@@ -1073,7 +1081,7 @@ html.night .about-card b{color:#f2e9d8}
         <button id="nickSave" type="button">保存昵称</button>
       </div>
     </div>
-    <div class="section-head"><h3>累计抽卡榜</h3><span>TOP 50</span></div>
+    <div class="section-head"><h3 id="rankListTitle">累计抽卡榜</h3><span>TOP 50</span></div>
     <div class="rank-list" id="rankList"></div>
     <p class="rank-note">排行榜来自玩家匿名上报，昵称会公开展示；数据约每 30 秒更新，清除浏览器数据后会以新玩家身份重新上榜。</p>
   </section>
@@ -1869,6 +1877,7 @@ html.night .about-card b{color:#f2e9d8}
     ];
     return '<tr class="guess-row"><td><div class="gname"><img src="' + imgUrl(c.img) + '" alt=""><span><b>' + esc(c.cn) + '</b><em>NO.' + c.rank + '</em></span></div></td>' + cells.join("") + '</tr>';
   }
+  var GUESS_POINTS = { R:20, SR:16, SSR:12, UR:10, LR:10 };
   function gGrant(rank){
     if(!gState || gState.granted) return;
     var c = BY_RANK[rank];
@@ -1911,7 +1920,7 @@ html.night .about-card b{color:#f2e9d8}
       win.hidden = false;
       var title = gState.revealed ? "答案揭晓：" : "猜中了：";
       var tail = gState.revealed ? ('本局已直接揭晓答案。点击「换一个角色」再来一局。') : ('用了 ' + gState.guesses.length + ' 次猜测。点击「换一个角色」再来一局。');
-      var gain = gState.granted ? ('<br>已加入图鉴' + (gState.grantNew ? '（NEW）' : '（重复）')) : '';
+      var gain = gState.granted ? ('<br>已加入图鉴' + (gState.grantNew ? '（NEW）' : '（重复）') + (gState.earnedPoints ? ' · 积分 +' + gState.earnedPoints : '')) : '';
       win.innerHTML = '<img src="' + imgUrl(secret.img) + '" alt=""><div><b>' + title + esc(secret.cn) + '</b><span>答案就是 NO.' + secret.rank + ' · ' + esc(secret.en) + '<br>' + tail + gain + '</span></div>';
       $("#guessInput").disabled = true;
       $("#guessBtn").disabled = true;
@@ -1976,10 +1985,14 @@ html.night .about-card b{color:#f2e9d8}
       if(gState.guesses.length <= 3) st.fast = (st.fast || 0) + 1;
       if(gState.guesses.length === 1) st.perfect = (st.perfect || 0) + 1;
       gState.revealed = false;
+      gState.earnedPoints = GUESS_POINTS[BY_RANK[gState.secret].rar] || 0;
+      S.points = (S.points || 0) + gState.earnedPoints;
     }else{
       st.streak = 0;
     }
     gSave();
+    updatePts();
+    if(gState.done && window.__rank && window.__rank.publish) window.__rank.publish();
     msg.className = "guess-msg";
     msg.textContent = gState.done ? "" : "继续猜！绿色 / 黄色表示接近程度，箭头提示高低。";
     guessSel = null;
@@ -3312,7 +3325,7 @@ html.night .about-card b{color:#f2e9d8}
     var owned = s.owned ? Object.keys(s.owned).length : 0;
     var ach = s.ach ? Object.keys(s.ach).length : 0;
     var msg = {
-      v: 1, id: statsPid, pulls: pulls, owned: owned, ach: ach,
+      v: 1, id: statsPid, pulls: pulls, owned: owned, ach: ach, points: Number(s.points) || 0,
       nick: getNick(), avatar: statAvatar(), first: first || now, last: now
     };
     try{
@@ -3438,33 +3451,48 @@ html.night .about-card b{color:#f2e9d8}
   function avatarHTML(rank){
     return '<span class="rank-avatar">' + avatarInner(rank) + '</span>';
   }
+  var rankMode = "pulls";
   function render(){
     var map = (window.__rank && window.__rank.map) || {};
     var pid = window.__rank && window.__rank.pid ? window.__rank.pid() : "";
-    var rows = Object.keys(map).map(function(k){ return map[k]; }).filter(function(v){ return v && v.id && Number(v.pulls) > 0; });
-    rows.sort(function(a, b){
-      return (b.pulls - a.pulls) || (b.owned - a.owned) || (b.ach - a.ach);
+    var ptsMode = rankMode === "points";
+    var rows = Object.keys(map).map(function(k){ return map[k]; }).filter(function(v){
+      return v && v.id && (Number(v.pulls) > 0 || Number(v.points) > 0);
     });
-    var total = rows.reduce(function(s, v){ return s + (Number(v.pulls) || 0); }, 0);
+    if(ptsMode){
+      rows = rows.filter(function(v){ return Number(v.points) > 0; });
+      rows.sort(function(a, b){
+        return (Number(b.points) - Number(a.points)) || (b.pulls - a.pulls) || (b.owned - a.owned);
+      });
+    }else{
+      rows = rows.filter(function(v){ return Number(v.pulls) > 0; });
+      rows.sort(function(a, b){
+        return (b.pulls - a.pulls) || (b.owned - a.owned) || (b.ach - a.ach);
+      });
+    }
+    var total = rows.reduce(function(s, v){ return s + (Number(ptsMode ? v.points : v.pulls) || 0); }, 0);
     var me = -1;
     for(var i = 0; i < rows.length; i++){ if(rows[i].id === pid){ me = i; break; } }
     $("rankPlayers").textContent = n(rows.length);
     $("rankTotal").textContent = n(total);
+    $("rankTotalLabel").textContent = ptsMode ? "全站积分" : "全站累计抽卡";
+    $("rankListTitle").textContent = ptsMode ? "积分榜" : "累计抽卡榜";
     $("rankMe").textContent = me >= 0 ? "#" + (me + 1) : "未上榜";
     $("rankMeAvatar").innerHTML = avatarInner(myAvatar());
     if(!rows.length){
-      $("rankList").innerHTML = '<div class="rank-empty">还没有玩家上榜，抽一次卡、等约 30 秒后就会出现在这里。</div>';
+      $("rankList").innerHTML = '<div class="rank-empty">' + (ptsMode ? "还没有人获得积分，猜中角色后就会出现在这里。" : "还没有玩家上榜，抽一次卡、等约 30 秒后就会出现在这里。") + '</div>';
       return;
     }
     var top = rows.slice(0, 50);
     $("rankList").innerHTML = top.map(function(v, i){
       var name = v.nick ? esc(v.nick) : "匿名玩家";
+      var val = ptsMode ? (Number(v.points) || 0) : (Number(v.pulls) || 0);
       return '<div class="rank-row' + (v.id === pid ? " me" : "") + '">' +
         '<span class="rank-no">' + (i + 1) + '</span>' +
         '<div class="rank-user">' + avatarHTML(v.avatar) +
           '<div class="rank-name"><b>' + name + '</b><small>已收集 ' + n(v.owned) + ' · 成就 ' + n(v.ach) + '</small></div>' +
         '</div>' +
-        '<span class="rank-pull">' + n(v.pulls) + '<small>抽</small></span>' +
+        '<span class="rank-pull">' + n(val) + '<small>' + (ptsMode ? "积分" : "抽") + '</small></span>' +
         '</div>';
     }).join("");
   }
@@ -3489,6 +3517,14 @@ html.night .about-card b{color:#f2e9d8}
     });
     var tab = document.querySelector('[data-tab="rank"]');
     if(tab) tab.addEventListener("click", function(){ setTimeout(render, 0); });
+    var rtabs = document.querySelectorAll("#rankTabs button");
+    rtabs.forEach(function(b){
+      b.addEventListener("click", function(){
+        rankMode = b.dataset.rmode || "pulls";
+        rtabs.forEach(function(x){ x.classList.toggle("on", x === b); });
+        render();
+      });
+    });
     render();
     setTimeout(render, 1200);
   }

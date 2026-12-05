@@ -8,6 +8,20 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.2
+
+### 猜角色积分
+- 猜中角色获得积分：R +20、SR +16、SSR +12、UR +10、LR +10（直接揭晓不得分）。
+- 积分同步到排行榜。
+
+### 积分排行榜
+- 「排行」页新增「累计抽卡 / 积分榜」切换，分别按抽卡数、积分排序 TOP 50。
+- 汇总显示全站总积分，并能看到自己的积分排名。
+
+### 排行榜头像与持久化
+- 图鉴角色详情可把已收集角色设为排行榜头像（`op_gacha_avatar`），头像随匿名统计上报。
+- 全站统计改用 HiveMQ 保留消息，离线玩家记录可继续留在榜上；管理员可清理指定测试记录。
+
 ## 2026-12-05 · v1.1
 
 ### 公开排行榜
