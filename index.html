@@ -2076,12 +2076,12 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     if(btns[i]) btns[i].click();
   });
 
-  function draw(n){
+  function draw(n, keepOverlay){
     if(busy) return;
     lastQuizSummary = "";
     busy = true;
     SFX.draw();
-    $("#btn1").disabled = true; $("#btn10").disabled = true;
+    $("#btn1").disabled = true; $("#btn10").disabled = true; if($("#againBtn")) $("#againBtn").disabled = true;
     var results = [], newOnes = 0, srPlus = false;
     for(var i=0;i<n;i++){
       if(S.pity >= 89) S.pityHits += 1;
@@ -2121,15 +2121,15 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     updateTop(); renderRecent();
     var got = checkAch();
     if(got.length){ SFX.ach(); setTimeout(function(){ achPopup(got); }, 30); }
-    if(quizOn) startQuiz(results, newOnes); else showResults(results, newOnes);
+    if(quizOn) startQuiz(results, newOnes); else showResults(results, newOnes, keepOverlay);
     setTimeout(function(){
       busy = false;
-      $("#btn1").disabled = false; $("#btn10").disabled = false;
+      $("#btn1").disabled = false; $("#btn10").disabled = false; if($("#againBtn")) $("#againBtn").disabled = false;
     }, 600);
   }
 
   var lastN = 10, lastResults = [], lastBest = "R", lastQuizSummary = "";
-  function showResults(results, newOnes){
+  function showResults(results, newOnes, keepOverlay){
     lastN = results.length;
     lastResults = results;
     var grid = $("#resultGrid");
@@ -2138,13 +2138,18 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
       if(RARITY_ORDER.indexOf(x.c.rar) < RARITY_ORDER.indexOf(best)) best = x.c.rar;
     });
     lastBest = best;
+    var stay = !!keepOverlay && $("#overlay").classList.contains("show");
     grid.className = "result-grid" + (results.length === 1 ? " one" : "");
     grid.innerHTML = results.map(function(x){
       return cardHTML(x.c, { isNew:x.isNew });
     }).join("");
     var summary = (results.length === 1 ? "单抽" : "十连") + " · 最高 <b>" + best + "</b>" + (newOnes ? " · 新角色 <b>" + newOnes + "</b>" : "") + (lastQuizSummary ? " · " + lastQuizSummary : "");
     $("#resultSub").innerHTML = summary;
-    $("#overlay").classList.add("show");
+    if(stay){
+      grid.scrollTop = 0;
+    } else {
+      $("#overlay").classList.add("show");
+    }
     SFX.reveal(results.map(function(x){ return x.c.rar; }));
     if(best === "LR" || best === "UR"){
       var fl = $("#flash");
@@ -2348,9 +2353,8 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
   });
   $("#ssImg").addEventListener("click", function(){ SFX.tap(); closeShareSheet(); shareSaveImage(); });
   $("#againBtn").addEventListener("click", function(){
-    $("#overlay").classList.remove("show");
     var n = lastN;
-    setTimeout(function(){ draw(n); }, 220);
+    draw(n, true);
   });
   $("#closeResult").addEventListener("click", function(){ $("#overlay").classList.remove("show"); setTimeout(flushAch, 120); });
   $("#overlay").addEventListener("click", function(e){ if(e.target === this){ this.classList.remove("show"); setTimeout(flushAch, 120); } });
