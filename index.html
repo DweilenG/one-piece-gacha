@@ -625,10 +625,10 @@ footer.foot b{color:var(--gold);font-weight:500}
   .guess-table th{font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:500;text-align:left;padding:5px 8px;white-space:nowrap}
   .gfruit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;width:100%;min-width:0}
   .ftype{display:inline-block;font-size:8.5px;line-height:1.2;padding:1px 6px;border-radius:999px;border:1px solid #c9b98f;background:#f3ead2;color:#6b4c12;white-space:nowrap}
-  .ftype.tok{background:#dff0df;border-color:#7fb37f;color:#2f6b2f}
+  .ftype.tok{background:#dff0df;border-color:#7fb37f;color:#2f6b2f;font-weight:600}
   .ftype.tnear{background:#fff4cf;border-color:#c9a24a;color:#7a5512}
   .ftype.tno{background:#efe6d4;border-color:#c9b99b;color:#8a7a63}
-  .fname{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:10.5px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere;word-break:break-word;border:1px solid #d8c8a8;background:#fbf6ea;border-radius:6px;padding:2px 6px}
+  .fname{display:flex;align-items:center;width:100%;max-width:100%;box-sizing:border-box;min-height:34px;font-size:10.5px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere;word-break:break-word;border:1px solid #b9a77e;background:#fbf6ea;border-radius:9px;padding:6px 8px}
   .fname.fok{color:#2f6b2f;font-weight:600;border-color:#7fb37f;background:#edf7ed}
   .fname.fnear{color:#8a6a1f;border-color:#c9a24a;background:#fff8e6}
   .fname.fno{color:var(--ink)}
@@ -752,7 +752,7 @@ html.night .guess-win{background:#111b2b;border-color:rgba(200,160,80,.35)}
 html.night .guess-win b{color:#f2e9d8}
 html.night .guess-hint{background:rgba(16,24,39,.9);border-color:rgba(200,160,80,.3);color:#e8e0d0}
 html.night .guess-table-wrap{background:#0b1220}
-html.night .fname{background:#101826;border-color:rgba(255,255,255,.14)}
+html.night .fname{background:#1b2536;border-color:rgba(230,207,138,.46)}
 html.night .fname.fok{background:#12251a;border-color:#3f8f5f;color:#9fe0b4}
 html.night .fname.fnear{background:#2a2412;border-color:#8a7430;color:#e6cf8a}
 html.night .gcell.gno{background:#141c2a;color:#a99a82;border-color:rgba(255,255,255,.1)}
@@ -933,9 +933,9 @@ html.night .about-card b{color:#f2e9d8}
       <div class="guess-win" id="guessWin" hidden></div>
       <div class="guess-table-wrap">
         <table class="guess-table">
-          <colgroup><col style="width:138px"><col style="width:42px"><col style="width:115px"><col style="width:54px"><col style="width:48px"><col style="width:95px"><col style="width:54px"><col style="width:150px"><col style="width:130px"><col style="width:150px"></colgroup>
+          <colgroup><col style="width:138px"><col style="width:42px"><col style="width:115px"><col style="width:54px"><col style="width:48px"><col style="width:95px"><col style="width:150px"><col style="width:130px"><col style="width:95px"><col style="width:150px"></colgroup>
           <thead><tr>
-            <th>角色</th><th>性别</th><th>出生地</th><th>身高</th><th>年龄</th><th>悬赏金</th><th>登场话</th><th>恶魔果实</th><th>霸气</th><th>所属</th>
+            <th>角色</th><th>性别</th><th>出生地</th><th>身高</th><th>年龄</th><th>登场话</th><th>恶魔果实</th><th>霸气</th><th>悬赏金</th><th>所属</th>
           </tr></thead>
           <tbody id="guessRows"></tbody>
         </table>
@@ -1044,7 +1044,7 @@ html.night .about-card b{color:#f2e9d8}
       <div class="about-card">
         <h3>猜角色</h3>
         <p>随机抽一名角色作为谜底，搜索并猜测。绿色 = 正确或非常接近，黄色 = 有点接近；身高、年龄、悬赏金、登场话会用 ↑ / ↓ 提示高低。</p>
-        <p>对比项：性别、出生地、身高、年龄、悬赏金、登场话、恶魔果实（系别+名称）、霸气（三色分开提示）；所属固定在最右侧。可在猜角色页设置题库排名范围（至少 20 人，如只猜前 1000 名，或第 200–500 名）；3 次猜测后可「给提示」，5 次猜测后可「直接揭晓答案」。猜中时会弹出获得的卡片；猜中或揭晓后，该角色会直接加入图鉴并计入一次抽卡。共 25 项猜角色成就。</p>
+        <p>对比项：性别、出生地、身高、年龄、登场话、恶魔果实（系别+名称）、霸气（只显示该角色拥有的类型，相同为绿色）、悬赏金、所属（固定最右）。可在猜角色页设置题库排名范围（至少 20 人，如只猜前 1000 名，或第 200–500 名）；3 次猜测后可「给提示」，5 次猜测后可「直接揭晓答案」。猜中时会弹出获得的卡片；猜中或揭晓后，该角色会直接加入图鉴并计入一次抽卡。共 25 项猜角色成就。</p>
       </div>
       <div class="about-card">
         <h3>显示设置</h3>
@@ -1746,9 +1746,12 @@ html.night .about-card b{color:#f2e9d8}
   var HAKI_LIST = ["霸王色","武装色","见闻色"];
   function hasHaki(v, name){ return String(v || "").indexOf(name) >= 0; }
   function gHakiCell(gv, sv){
-    var html = HAKI_LIST.map(function(name){
-      var a = hasHaki(gv, name), b = hasHaki(sv, name);
-      var cls = (a && b) ? "hok" : (b && !a ? "hmiss" : (a && !b ? "hno" : "hnone"));
+    var names = HAKI_LIST.filter(function(name){ return hasHaki(gv, name); });
+    if(!names.length){
+      return '<td><div class="ghaki"><span class="fname fnone">—</span></div></td>';
+    }
+    var html = names.map(function(name){
+      var cls = hasHaki(sv, name) ? "hok" : "hno";
       return '<span class="hk ' + cls + '">' + name + '</span>';
     }).join("");
     return '<td><div class="ghaki">' + html + '</div></td>';
@@ -1781,10 +1784,10 @@ html.night .about-card b{color:#f2e9d8}
       gCell({ text: d[14] || "—", cls: gText(sd[14], d[14]), arrow: "" }),
       gCell(gNumCell(sd[13], d[13], "height")),
       gCell(gNumCell(sd[7], d[7], "age")),
-      gCell(gNumCell(sd[15], d[15], "bounty")),
       gCell(gNumCell(sd[0], d[0], "debut")),
       gFruitCell(c),
       gHakiCell(d[3], sd[3]),
+      gCell(gNumCell(sd[15], d[15], "bounty")),
       gCell({ text: c.aff || "—", cls: gText((BY_RANK[gState.secret] || {}).aff, c.aff), arrow: "" })
     ];
     return '<tr class="guess-row"><td><div class="gname"><img src="' + imgUrl(c.img) + '" alt=""><span><b>' + esc(c.cn) + '</b><em>NO.' + c.rank + '</em></span></div></td>' + cells.join("") + '</tr>';
