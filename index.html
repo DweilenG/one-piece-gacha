@@ -961,7 +961,7 @@ html.night .about-card b{color:#f2e9d8}
       <button class="fbtn" data-rar="R">R<span class="n" id="cntR">885</span></button>
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="搜索中文 / 日文 / 英文名…" autocomplete="off">
+        <input id="search" type="search" placeholder="搜索中文 / 日文 / 英文名 / 称号…" autocomplete="off">
       </div>
     </div>
     <div class="grid" id="grid"></div>
@@ -1634,7 +1634,7 @@ html.night .about-card b{color:#f2e9d8}
   }
   function gSt(k){ var st = (gState && gState.stats) || {}; return Number(st[k]) || 0; }
   function gNum(v){ var m = String(v == null ? "" : v).replace(/,/g, "").match(/\d+/); return m ? parseInt(m[0], 10) : null; }
-  function gNorm(s){ return String(s == null ? "" : s).toLowerCase().replace(/[\s·・,，.。()（）]/g, ""); }
+  function gNorm(s){ return String(s == null ? "" : s).toLowerCase().replace(/[\s·・,，.。()（）「」『』【】]/g, ""); }
   function gTokens(s){
     return String(s == null ? "" : s).split(/[\/◄·、,，;；|]+/).map(function(x){ return gNorm(x); }).filter(function(x){ return x.length > 0; });
   }
@@ -1854,9 +1854,11 @@ html.night .about-card b{color:#f2e9d8}
   function gSuggest(){
     var q = gNorm($("#guessInput").value), box = $("#guessSug");
     if(!q){ gHideSug(); return; }
-    var list = CHARS.filter(function(c){
-      return gNorm(c.cn).indexOf(q) >= 0 || gNorm(c.jp).indexOf(q) >= 0 || gNorm(c.en).indexOf(q) >= 0 || gNorm(c.alias || "").indexOf(q) >= 0;
-    }).slice(0, 8);
+    var list = CHARS.map(function(c){ return { c:c, s:searchScore(c,q) }; })
+      .filter(function(x){ return x.s < 99; })
+      .sort(function(a,b){ return a.s - b.s || a.c.rank - b.c.rank; })
+      .slice(0, 8)
+      .map(function(x){ return x.c; });
     if(!list.length){ gHideSug(); return; }
     box.innerHTML = list.map(function(c){
       return '<button type="button" data-rank="' + c.rank + '"><img src="' + imgUrl(c.img) + '" alt=""><span><b>' + esc(c.cn) + '</b><em>' + esc(c.en) + '</em></span><em>NO.' + c.rank + '</em></button>';
@@ -1873,9 +1875,10 @@ html.night .about-card b{color:#f2e9d8}
     var rank = guessSel, c = null;
     if(!rank){
       var q = gNorm($("#guessInput").value);
-      c = CHARS.filter(function(x){ return gNorm(x.cn) === q || gNorm(x.jp) === q || gNorm(x.en) === q || gNorm(x.alias || "") === q; })[0];
-      if(!c) c = CHARS.filter(function(x){ return gNorm(x.cn).indexOf(q) >= 0 || gNorm(x.en).indexOf(q) >= 0; })[0];
-      if(c) rank = c.rank;
+      var hit = CHARS.map(function(x){ return { c:x, s:searchScore(x,q) }; })
+        .filter(function(x){ return x.s < 99; })
+        .sort(function(a,b){ return a.s - b.s || a.c.rank - b.c.rank; })[0];
+      if(hit){ c = hit.c; rank = c.rank; }
     }
     var msg = $("#guessMsg");
     if(!rank){ msg.className = "guess-msg bad"; msg.textContent = "没有找到这个角色，请从下拉建议中选择。"; return; }
@@ -2691,17 +2694,25 @@ html.night .about-card b{color:#f2e9d8}
   /* ---------- collection ---------- */
   var collState = { rar:"ALL", q:"", limit:80 };
   var collTimer = null;
+  function searchScore(c, q){
+    var names = [c.cn, c.jp, c.en, c.alias || ""].map(gNorm);
+    for(var i=0;i<names.length;i++) if(names[i] === q) return 0;
+    for(var i=0;i<names.length;i++) if(names[i].indexOf(q) === 0) return 1;
+    for(var i=0;i<names.length;i++) if(names[i].indexOf(q) >= 0) return 2;
+    var ep = gNorm((detailOf(c.rank) || [])[1] || "");
+    if(ep && ep.indexOf(q) >= 0) return 3;
+    return 99;
+  }
   function filtered(){
-    var q = collState.q.trim().toLowerCase();
-    return CHARS.filter(function(c){
+    var q = gNorm(collState.q);
+    var rows = CHARS.filter(function(c){
       if(!S.owned[c.rank]) return false;
       if(collState.rar !== "ALL" && c.rar !== collState.rar) return false;
-      if(q){
-        var hay = (c.cn + " " + c.jp + " " + c.en).toLowerCase();
-        if(hay.indexOf(q) < 0) return false;
-      }
+      if(q && searchScore(c, q) >= 99) return false;
       return true;
     });
+    if(q) rows.sort(function(a,b){ return searchScore(a,q) - searchScore(b,q) || a.rank - b.rank; });
+    return rows;
   }
   function ownedByRar(){
     var o = { LR:0, UR:0, SSR:0, SR:0, R:0 };
