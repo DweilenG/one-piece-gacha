@@ -623,6 +623,22 @@ footer.foot b{color:var(--gold);font-weight:500}
   .guess-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:16px;background:var(--panel);-webkit-overflow-scrolling:touch}
   .guess-table{width:100%;min-width:1100px;box-sizing:border-box;table-layout:fixed;border-collapse:separate;border-spacing:6px;padding:0}
   .guess-table th{font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:500;text-align:left;padding:5px 8px;white-space:nowrap}
+  .gfruit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;width:100%;min-width:0}
+  .ftype{display:inline-block;font-size:8px;line-height:1.15;padding:1px 5px;border-radius:999px;border:1px solid #c9b98f;background:#f3ead2;color:#6b4c12;white-space:nowrap}
+  .ftype.tok{background:#dff0df;border-color:#7fb37f;color:#2f6b2f}
+  .ftype.tnear{background:#fff4cf;border-color:#c9a24a;color:#7a5512}
+  .ftype.tno{background:#efe6d4;border-color:#c9b99b;color:#8a7a63}
+  .fname{display:block;width:100%;max-width:100%;font-size:9.5px;line-height:1.3;color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
+  .fname.fok{color:#2f6b2f;font-weight:600}
+  .fname.fnear{color:#8a6a1f}
+  .fname.fno{color:var(--ink)}
+  .fname.fnone{color:var(--muted);opacity:.55}
+  .ghaki{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+  .hk{font-size:8px;line-height:1.2;padding:1px 5px;border-radius:5px;border:1px solid #d8c8a8;background:#f7efdc;color:#6b5a3a;white-space:nowrap}
+  .hk.hok{background:#dff0df;border-color:#7fb37f;color:#2f6b2f}
+  .hk.hmiss{background:#fff8e6;border-color:#c9a24a;border-style:dashed;color:#8a5a1f}
+  .hk.hno{background:#efe6d4;border-color:#c9b99b;color:#9a8a70}
+  .hk.hnone{opacity:.38}
   .guess-table td{padding:0;vertical-align:middle}
   .gname{display:flex;align-items:center;gap:8px;min-width:150px;padding:6px 4px}
   .gname img{width:40px;height:40px;object-fit:cover;border-radius:6px;background:#fff;flex:none}
@@ -740,6 +756,19 @@ html.night .gcell.gno{background:#141c2a;color:#a99a82;border-color:rgba(255,255
 html.night .gcell.gok{background:#15301f;color:#9fe0b4;border-color:#3f8f5f}
 html.night .gcell.gnear{background:#2a2412;color:#e6cf8a;border-color:#8a7430}
 html.night .gname b{color:#f2e9d8}
+html.night .ftype{background:#18202c;border-color:rgba(255,255,255,.14);color:#c9b98f}
+html.night .ftype.tok{background:#15301f;border-color:#3f8f5f;color:#9fe0b4}
+html.night .ftype.tnear{background:#2a2412;border-color:#8a7430;color:#e6cf8a}
+html.night .ftype.tno{background:#141c2a;border-color:rgba(255,255,255,.1);color:#a99a82}
+html.night .fname{color:#e8e0d0}
+html.night .fname.fok{color:#9fe0b4}
+html.night .fname.fnear{color:#e6cf8a}
+html.night .fname.fno{color:#e8e0d0}
+html.night .hk{background:#141c2a;border-color:rgba(255,255,255,.12);color:#a99a82}
+html.night .hk.hok{background:#15301f;border-color:#3f8f5f;color:#9fe0b4}
+html.night .hk.hmiss{background:#2a2412;border-color:#8a7430;color:#e6cf8a}
+html.night .hk.hno{background:#141c2a;border-color:rgba(255,255,255,.1);color:#8f8270}
+html.night .hk.hnone{opacity:.28}
 .ach{content-visibility:auto;contain-intrinsic-size:120px}
 .hist-row{content-visibility:auto;contain-intrinsic-size:90px}
 @media(prefers-reduced-motion:reduce){.star{animation:none}}
@@ -901,7 +930,7 @@ html.night .about-card b{color:#f2e9d8}
       <div class="guess-win" id="guessWin" hidden></div>
       <div class="guess-table-wrap">
         <table class="guess-table">
-          <colgroup><col style="width:150px"><col style="width:44px"><col style="width:92px"><col style="width:140px"><col style="width:130px"><col style="width:56px"><col style="width:50px"><col style="width:105px"><col style="width:56px"><col style="width:118px"><col style="width:118px"></colgroup>
+          <colgroup><col style="width:140px"><col style="width:44px"><col style="width:92px"><col style="width:135px"><col style="width:125px"><col style="width:56px"><col style="width:50px"><col style="width:100px"><col style="width:56px"><col style="width:150px"><col style="width:132px"></colgroup>
           <thead><tr>
             <th>角色</th><th>性别</th><th>种族</th><th>所属</th><th>出生地</th><th>身高</th><th>年龄</th><th>悬赏金</th><th>登场话</th><th>恶魔果实</th><th>霸气</th>
           </tr></thead>
@@ -1012,7 +1041,7 @@ html.night .about-card b{color:#f2e9d8}
       <div class="about-card">
         <h3>猜角色</h3>
         <p>随机抽一名角色作为谜底，搜索并猜测。绿色 = 正确或非常接近，黄色 = 有点接近；身高、年龄、悬赏金、登场话会用 ↑ / ↓ 提示高低。</p>
-        <p>对比项：性别、种族、所属、出生地、身高、年龄、悬赏金、登场话、恶魔果实、霸气。可在猜角色页设置题库排名范围（至少 20 人，如只猜前 1000 名，或第 200–500 名）；3 次猜测后可「给提示」，5 次猜测后可「直接揭晓答案」。猜中时会弹出获得的卡片；猜中或揭晓后，该角色会直接加入图鉴并计入一次抽卡。共 25 项猜角色成就。</p>
+        <p>对比项：性别、种族、所属、出生地、身高、年龄、悬赏金、登场话、恶魔果实（动物系/超人系/自然系+名称）、霸气（霸王色/武装色/见闻色分开提示）。可在猜角色页设置题库排名范围（至少 20 人，如只猜前 1000 名，或第 200–500 名）；3 次猜测后可「给提示」，5 次猜测后可「直接揭晓答案」。猜中时会弹出获得的卡片；猜中或揭晓后，该角色会直接加入图鉴并计入一次抽卡。共 25 项猜角色成就。</p>
       </div>
       <div class="about-card">
         <h3>显示设置</h3>
@@ -1154,6 +1183,7 @@ html.night .about-card b{color:#f2e9d8}
 <script src="mqtt.min.js"></script>
 <script src="data.js"></script>
 <script src="details.js"></script>
+<script src="fruit.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1196,6 +1226,15 @@ html.night .about-card b{color:#f2e9d8}
     { i:15, l:"悬赏金" }, { i:16, l:"声优", w:1 }
   ];
   function detailOf(rank){ return DETAILS[rank] || []; }
+  var FRUIT_TYPE = window.FRUIT_TYPE || {};
+  function fruitTypeOf(rank){ return FRUIT_TYPE[rank] || ""; }
+  function fruitText(rank){
+    var n = detailOf(rank)[2] || "";
+    if(!n) return "";
+    var t = fruitTypeOf(rank);
+    if(t === "未知") return n + "（系别未知）";
+    return t ? t + "·" + n : n;
+  }
 
   /* ---------- storage ---------- */
   function defaultState(){ return { v:1, pulls:0, pity:0, pityHits:0, newPity:0, owned:{}, history:[], ach:{}, stats:{ten:0,single:0}, points:0, quiz:{answered:0,correct:0,wrong:0,streak:0,best:0,perfect:0,runs:0,byRar:{}}, created:Date.now() }; }
@@ -1519,7 +1558,7 @@ html.night .about-card b{color:#f2e9d8}
     var aliasRow = alias ? '<div class="row ali"><span>翻翻译名</span><b>' + esc(alias) + '</b></div>' : "";
     var dt = detailOf(c.rank);
     var moreRows = DFIELDS.map(function(f){
-      var v = dt[f.i] || "";
+      var v = (f.i === 2 ? fruitText(c.rank) : (dt[f.i] || ""));
       if(v && f.l === "悬赏金") v = bountyText(v);
       return v ? '<div class="row"><span>' + f.l + '</span><b>' + esc(v) + '</b></div>' : "";
     }).join("");
@@ -1701,6 +1740,37 @@ html.night .about-card b{color:#f2e9d8}
     var cl = cell.cls === "ok" ? "gok" : (cell.cls === "near" ? "gnear" : "gno");
     return '<td><div class="gcell ' + cl + '">' + esc(cell.text) + (cell.arrow ? '<i>' + cell.arrow + '</i>' : '') + '</div></td>';
   }
+  var HAKI_LIST = ["霸王色","武装色","见闻色"];
+  function hasHaki(v, name){ return String(v || "").indexOf(name) >= 0; }
+  function gHakiCell(gv, sv){
+    var html = HAKI_LIST.map(function(name){
+      var a = hasHaki(gv, name), b = hasHaki(sv, name);
+      var cls = (a && b) ? "hok" : (b && !a ? "hmiss" : (a && !b ? "hno" : "hnone"));
+      return '<span class="hk ' + cls + '">' + name + '</span>';
+    }).join("");
+    return '<td><div class="ghaki">' + html + '</div></td>';
+  }
+  function gFruitCell(c){
+    var st = fruitTypeOf(gState.secret), gt = fruitTypeOf(c.rank);
+    var sf = detailOf(gState.secret)[2] || "", gf = detailOf(c.rank)[2] || "";
+    var tc = "tnone";
+    if(st && gt && st !== "未知" && gt !== "未知"){
+      if(st === gt) tc = "tok";
+      else {
+        var A = st.split("·"), B = gt.split("·"), inter = false;
+        A.forEach(function(x){ if(B.indexOf(x) >= 0) inter = true; });
+        tc = inter ? "tnear" : "tno";
+      }
+    }
+    var fc = "fnone";
+    if(sf && gf){
+      if(sf === gf) fc = "fok";
+      else fc = (gText(sf, gf) === "near") ? "fnear" : "fno";
+    }
+    var th = gt ? '<span class="ftype ' + tc + '">' + esc(gt) + '</span>' : "";
+    var fh = gf ? '<span class="fname ' + fc + '">' + esc(gf) + '</span>' : '<span class="fname fnone">—</span>';
+    return '<td><div class="gfruit">' + th + fh + '</div></td>';
+  }
   function gRow(c){
     var d = DETAILS[c.rank] || [], sd = DETAILS[gState.secret] || [];
     var cells = [
@@ -1712,8 +1782,8 @@ html.night .about-card b{color:#f2e9d8}
       gCell(gNumCell(sd[7], d[7], "age")),
       gCell(gNumCell(sd[15], d[15], "bounty")),
       gCell(gNumCell(sd[0], d[0], "debut")),
-      gCell({ text: d[2] || "—", cls: gText(sd[2], d[2]), arrow: "" }),
-      gCell({ text: d[3] || "—", cls: gText(sd[3], d[3]), arrow: "" })
+      gFruitCell(c),
+      gHakiCell(d[3], sd[3])
     ];
     return '<tr class="guess-row"><td><div class="gname"><img src="' + imgUrl(c.img) + '" alt=""><span><b>' + esc(c.cn) + '</b><em>NO.' + c.rank + '</em></span></div></td>' + cells.join("") + '</tr>';
   }
@@ -2086,7 +2156,7 @@ html.night .about-card b{color:#f2e9d8}
     debut: { l:"登场话", q:"这个角色首次登场于哪一话？",           get:function(c){ return detailOf(c.rank)[0]; } },
     place: { l:"出生地", q:"这个角色的出生地是？",                 get:function(c){ return detailOf(c.rank)[14]; } },
     aff:   { l:"所属",   q:"这个角色属于哪个势力？",               get:function(c){ return c.aff; } },
-    fruit: { l:"恶魔果实", q:"这个角色吃下的是哪种恶魔果实？",       get:function(c){ return detailOf(c.rank)[2]; } },
+    fruit: { l:"恶魔果实", q:"这个角色吃下的是哪种恶魔果实？",       get:function(c){ return fruitText(c.rank); } },
     ship:  { l:"所属船", q:"这个角色搭乘 / 所属的船是？",         get:function(c){ return detailOf(c.rank)[5]; } },
     haki:  { l:"霸气",   q:"这个角色掌握哪种霸气？",               get:function(c){ return detailOf(c.rank)[3]; } },
     bounty:{ l:"悬赏金", q:"这个角色的悬赏金是多少？",             get:function(c){ return detailOf(c.rank)[15]; } },
@@ -2588,7 +2658,7 @@ html.night .about-card b{color:#f2e9d8}
     $("#detailCardSlot").innerHTML = cardHTML(c);
     var dt = detailOf(rank);
     var prof = DFIELDS.map(function(f){
-      var v = dt[f.i] || "";
+      var v = (f.i === 2 ? fruitText(rank) : (dt[f.i] || ""));
       if(v && f.l === "悬赏金") v = bountyText(v);
       return v ? '<div class="pf' + (f.w ? ' wide' : '') + '"><span>' + f.l + '</span><b>' + esc(v) + '</b></div>' : "";
     }).join("");
