@@ -21,6 +21,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
+body.draw-lock{overflow:hidden}
 body{
   display:flex;flex-direction:column;
   margin:0;min-height:100vh;background:
@@ -696,6 +697,19 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
 .ss-link{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--muted);font-size:10px;text-decoration:underline;cursor:pointer}
 @keyframes ssUp{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}
 @media(max-width:430px){.share-title{font-size:20px}.ss-btn{font-size:11px;padding:10px 3px}}
+#drawAnim{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#fffaf0 0%,#f4e7d1 58%,#ead8ba 100%);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;pointer-events:none}
+#drawAnim.show{opacity:1;visibility:visible;pointer-events:auto}
+#drawAnim.out{opacity:0}
+.da-stage{position:relative;width:210px;height:210px;display:grid;place-items:center}
+.da-ring{position:absolute;inset:0;border:2px solid rgba(154,111,31,.22);border-top-color:#9a6f1f;border-radius:50%;animation:daSpin 1.15s linear infinite}
+.da-ring2{inset:22px;border-color:rgba(194,85,47,.2);border-bottom-color:#c2552f;animation:daSpin 1.7s linear infinite reverse}
+.da-core{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;color:#fffdf4;font-size:25px;background:radial-gradient(circle at 35% 30%,#e8bd63,#c78f2b 60%,#9a6f1f);box-shadow:0 0 0 10px rgba(154,111,31,.08),0 12px 34px rgba(154,111,31,.32);animation:daPulse 1.5s ease-in-out infinite}
+.da-title{margin-top:22px;font-family:var(--serif);font-size:17px;letter-spacing:.16em;color:#5b3d16}
+.da-sub{margin-top:7px;font-size:9px;letter-spacing:.32em;color:#9a8056}
+@keyframes daSpin{to{transform:rotate(360deg)}}
+@keyframes daPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.da-ring,.da-ring2,.da-core{animation:none}}
+@media(max-width:500px){.da-stage{width:170px;height:170px}.da-core{width:56px;height:56px;font-size:21px}.da-title{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1021,6 +1035,16 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
 </div>
 
 <!-- result overlay -->
+<div id="drawAnim" aria-hidden="true">
+  <div class="da-stage">
+    <div class="da-ring"></div>
+    <div class="da-ring da-ring2"></div>
+    <div class="da-core">✦</div>
+  </div>
+  <div class="da-title" id="drawAnimTitle">正在展开航海图…</div>
+  <div class="da-sub" id="drawAnimSub">GREAT VOYAGE · 寻找你的伙伴</div>
+</div>
+
 <div class="overlay" id="overlay">
   <div class="result-panel">
     <div class="result-head">
@@ -1996,6 +2020,7 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     return { opts:opts, correct:opts.indexOf(answer) };
   }
   function startQuiz(results, newOnes){
+    closeDrawAnim();
     quizQueue = [];
     results.forEach(function(res){
       var c = res.c;
@@ -2103,6 +2128,8 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     if(busy) return;
     lastQuizSummary = "";
     busy = true;
+    resultPending = true;
+    openDrawAnim(n);
     SFX.draw();
     $("#btn1").disabled = true; $("#btn10").disabled = true;
     var results = [], newOnes = 0, srPlus = false;
@@ -2152,6 +2179,26 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
   }
 
   var lastN = 10, lastResults = [], lastBest = "R", lastQuizSummary = "", resultSeq = 0;
+  var drawAnimStart = 0, drawAnimTimer = 0;
+  function openDrawAnim(n){
+    var el = $("#drawAnim"); if(!el) return;
+    $("#drawAnimTitle").textContent = n === 10 ? "十连航海图展开中…" : "正在展开航海图…";
+    $("#drawAnimSub").textContent = n === 10 ? "TEN VOYAGES · 寻找你的伙伴" : "GREAT VOYAGE · 寻找你的伙伴";
+    el.classList.remove("out");
+    void el.offsetWidth;
+    el.classList.add("show");
+    document.body.classList.add("draw-lock");
+    drawAnimStart = Date.now();
+  }
+  function closeDrawAnim(){
+    var el = $("#drawAnim"); if(!el) return;
+    el.classList.remove("show");
+    el.classList.add("out");
+    document.body.classList.remove("draw-lock");
+    clearTimeout(drawAnimTimer);
+    drawAnimTimer = setTimeout(function(){ el.classList.remove("out"); }, 320);
+    drawAnimStart = 0;
+  }
   function showResults(results, newOnes){
     var seq = ++resultSeq;
     resultPending = true;
@@ -2170,17 +2217,22 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     var summary = (results.length === 1 ? "单抽" : "十连") + " · 最高 <b>" + best + "</b>" + (newOnes ? " · 新角色 <b>" + newOnes + "</b>" : "") + (lastQuizSummary ? " · " + lastQuizSummary : "");
     Promise.all(results.map(function(x){ return preloadImage(imgUrl(x.c.img)); })).then(function(){
       if(seq !== resultSeq) return;
-      grid.innerHTML = cardsHTML;
-      $("#resultSub").innerHTML = summary;
-      $("#overlay").classList.add("show");
-      resultPending = false;
-      SFX.reveal(results.map(function(x){ return x.c.rar; }));
-      if(best === "LR" || best === "UR"){
-        var fl = $("#flash");
-        fl.classList.remove("go");
-        void fl.offsetWidth;
-        fl.classList.add("go");
-      }
+      var wait = drawAnimStart ? Math.max(0, 1250 - (Date.now() - drawAnimStart)) : 0;
+      setTimeout(function(){
+        if(seq !== resultSeq) return;
+        grid.innerHTML = cardsHTML;
+        $("#resultSub").innerHTML = summary;
+        $("#overlay").classList.add("show");
+        closeDrawAnim();
+        resultPending = false;
+        SFX.reveal(results.map(function(x){ return x.c.rar; }));
+        if(best === "LR" || best === "UR"){
+          var fl = $("#flash");
+          fl.classList.remove("go");
+          void fl.offsetWidth;
+          fl.classList.add("go");
+        }
+      }, wait);
     });
   }
 
