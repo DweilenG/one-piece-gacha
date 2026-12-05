@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script>try{if(localStorage.getItem('op_gacha_theme')==='night')document.documentElement.classList.add('night');}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f1e5">
@@ -516,6 +517,8 @@ footer.foot b{color:var(--gold);font-weight:500}
 .gc-ok{margin-top:14px;min-width:170px}
 .gc-slot .card .hint{display:none}
 
+</style>
+<style id="lightTheme">
 /* ---------- light theme ---------- */
   :root{
     --bg:#f7f1e5; --bg2:#efe6d5; --panel:#fffdf7; --panel2:#f7eeda;
@@ -589,7 +592,11 @@ footer.foot b{color:var(--gold);font-weight:500}
   .ach p,.ach-meta{color:#5f503c}
   .ach-stat span,.tile span{color:#5f503c}
 
-  /* ---------- guess game ---------- */
+  </style>
+<script>if(document.documentElement.classList.contains('night')){document.getElementById('lightTheme').disabled=true;}</script>
+
+<style>
+/* ---------- guess game ---------- */
   .guess-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 14px 34px rgba(70,45,10,.08);margin-top:14px}
   .guess-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .guess-meta{display:flex;align-items:center;gap:10px}
@@ -651,8 +658,7 @@ footer.foot b{color:var(--gold);font-weight:500}
   .ach-pop.out{opacity:0;transform:translateY(-8px);transition:.3s}
   @media(max-width:620px){#achPop{top:70px;left:10px;right:10px;transform:none;width:auto}.ach-pop{padding:10px 12px}.ach-pop .nm{font-size:14px}}
 
-</style>
-<style>
+
 .seg{display:flex;gap:8px;margin:10px 0 4px}
 .seg button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 18px;font-size:12px;cursor:pointer;font-family:inherit}
 .seg button.on{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -702,6 +708,45 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
 @keyframes ssUp{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}
 @media(max-width:430px){.share-title{font-size:20px}.ss-btn{font-size:11px;padding:10px 3px}}
 </style>
+
+<style>
+.theme-btn{margin-left:6px;flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;cursor:pointer;transition:.2s}
+.theme-btn:hover{background:rgba(233,200,119,.1);border-color:rgba(233,200,119,.4)}
+@media(max-width:620px){.tabs-in{gap:3px;overflow-x:hidden}.tab{padding:7px 7px;font-size:11px;letter-spacing:.04em;gap:5px}.sound-btn,.theme-btn{width:26px;height:26px;margin-left:2px}}
+@media(max-width:430px){.tabs-in{gap:1px}.tab{padding:7px 5px;font-size:10px;letter-spacing:0;gap:0}.tab .dot{display:none}.sound-btn,.theme-btn{width:24px;height:24px}}
+
+html.night .overlay{background:#070b12}
+html.night .detail-info .pf{border-bottom-color:rgba(255,255,255,.1)}
+html.night .detail-info .pf span{color:#a99a82}
+html.night .detail-info .pf b{color:#e8e0d0}
+html.night .ss-box{background:#0f1726;color:#e8e0d0;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+html.night .ss-head b{color:#f4ead6}
+html.night #ssText{background:#0b1220;border-color:rgba(255,255,255,.12);color:#e8e0d0}
+html.night .ss-btn{background:#111b2b;border-color:rgba(255,255,255,.12);color:#e8e0d0}
+html.night .ss-btn.primary{background:#d94a63;border-color:#d94a63;color:#fff}
+html.night .ss-link{color:#a99a82}
+html.night .ach-pop{background:#0f1726;border-color:rgba(200,160,80,.42);box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 3px rgba(233,200,119,.08)}
+html.night .ach-pop .nm{color:#f2e9d8}
+html.night .ach-pop .ds{color:#a99a82}
+html.night .ach-pop .tag{color:#d8b36a}
+html.night .ach-pop .pt{color:#e0b96a}
+html.night .ach-pop .ico{background:rgba(233,200,119,.14)}
+html.night .fb-form textarea,html.night .fb-form input{background:#0b1220;border-color:rgba(255,255,255,.12);color:#e8e0d0}
+html.night .guess-win{background:#111b2b;border-color:rgba(200,160,80,.35)}
+html.night .guess-win b{color:#f2e9d8}
+html.night .guess-hint{background:rgba(16,24,39,.9);border-color:rgba(200,160,80,.3);color:#e8e0d0}
+html.night .guess-table-wrap{background:#0b1220}
+html.night .gcell.gno{background:#141c2a;color:#a99a82;border-color:rgba(255,255,255,.1)}
+html.night .gcell.gok{background:#15301f;color:#9fe0b4;border-color:#3f8f5f}
+html.night .gcell.gnear{background:#2a2412;color:#e6cf8a;border-color:#8a7430}
+html.night .gname b{color:#f2e9d8}
+html.night .sug img,html.night .gname img{background:#0b1220}
+html.night body.share-mode{background:radial-gradient(900px 500px at 50% 0%,#162033,#0a0f1a 65%,#070b12)}
+html.night .share-kicker{color:#d8b36a}
+html.night .share-title{color:#f2e9d8}
+html.night .share-sub,html.night .share-tap{color:#a99a82}
+html.night .about-card b{color:#f2e9d8}
+</style>
 </head>
 <body>
 <div id="stars" aria-hidden="true"></div>
@@ -741,6 +786,7 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
         <path class="slash" d="M3 3l18 18"/>
       </svg>
     </button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切换夜间模式" title="切换夜间模式">☾</button>
   </div>
 </nav>
 
@@ -2877,6 +2923,27 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     document.body.classList.toggle("muted", !on);
     if(on) SFX.tap();
   });
+  var THEME_KEY = "op_gacha_theme";
+  function setTheme(night, announce){
+    document.documentElement.classList.toggle("night", !!night);
+    var ls = document.getElementById("lightTheme");
+    if(ls) ls.disabled = !!night;
+    var b = document.getElementById("themeBtn");
+    if(b){
+      b.textContent = night ? "☀" : "☾";
+      b.title = night ? "切换白天模式" : "切换夜间模式";
+      b.setAttribute("aria-label", b.title);
+    }
+    if(announce){
+      try{ localStorage.setItem(THEME_KEY, night ? "night" : "day"); }catch(e){}
+      SFX.tap();
+      toast(night ? "已切换到夜间模式" : "已切换到白天模式");
+    }
+  }
+  document.getElementById("themeBtn").addEventListener("click", function(){
+    setTheme(!document.documentElement.classList.contains("night"), true);
+  });
+  try{ setTheme(localStorage.getItem(THEME_KEY) === "night", false); }catch(e){ setTheme(false, false); }
   var shareRank = parseInt(new URLSearchParams(location.search).get("share"), 10);
   if(shareRank && BY_RANK[shareRank]){
     document.body.classList.add("share-mode");
