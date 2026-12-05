@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f1e5">
+<title>ONE PIECE · 角色抽卡 | 第八次人气投票</title>
+<style>
+:root{
+  --bg:#05070d; --bg2:#080d19; --panel:#0c1322; --panel2:#101a2e;
+  --line:rgba(232,201,135,.14); --line2:rgba(232,201,135,.28);
+  --gold:#e9c877; --gold2:#b98d3d; --ink:#f2eee4; --muted:#93a0b8;
+  --r-R1:#6b7788; --r-R2:#39424f; --r-Rc:#9aa8bc;
+  --r-SR1:#5ab6ff; --r-SR2:#1f5fa8; --r-SRc:#6fc4ff;
+  --r-SSR1:#c08bff; --r-SSR2:#6b2ec4; --r-SSRc:#c9a0ff;
+  --r-UR1:#ff9d5c; --r-UR2:#d92b2b; --r-URc:#ffb08a;
+  --r-LR1:#ffe08a; --r-LR2:#ff5f9e; --r-LR3:#9b6bff; --r-LRc:#ffd76a;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  display:flex;flex-direction:column;
+  margin:0;min-height:100vh;background:
+    radial-gradient(1200px 600px at 15% -10%,rgba(38,70,130,.30),transparent 60%),
+    radial-gradient(900px 500px at 85% 0%,rgba(150,60,90,.14),transparent 55%),
+    radial-gradient(1000px 700px at 50% 110%,rgba(180,140,60,.10),transparent 60%),
+    linear-gradient(180deg,#05070d,#070b14 40%,#05070d);
+  color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.75;transform:scale(1.15)}}
+.wrap{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:0 22px}
+
+/* ---------- header ---------- */
+header.top{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(180deg,rgba(5,7,13,.92),rgba(5,7,13,.72));
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:18px;height:70px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand svg{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(233,200,119,.35));flex:none}
+.brand h1{margin:0;font-family:var(--serif);font-size:20px;letter-spacing:.16em;font-weight:700;white-space:nowrap}
+.brand h1 em{font-style:normal;color:var(--gold)}
+.brand p{margin:2px 0 0;font-size:10px;letter-spacing:.28em;color:var(--muted);white-space:nowrap}
+.top-stats{display:flex;gap:22px;align-items:center}
+.tstat{text-align:right;line-height:1.15}
+.tstat b{display:block;font-family:var(--serif);font-size:17px;color:var(--gold)}
+.tstat span{font-size:10px;letter-spacing:.16em;color:var(--muted)}
+.tstat b i{font-style:normal;font-size:11px;color:var(--muted);margin-left:2px}
+
+/* ---------- tabs ---------- */
+nav.tabs{position:sticky;top:70px;z-index:35;background:rgba(5,7,13,.78);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs-in{display:flex;gap:6px;height:52px;align-items:center}
+.tab{
+  appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);
+  font-family:var(--serif);font-size:14px;letter-spacing:.2em;padding:9px 20px;border-radius:999px;
+  cursor:pointer;transition:.25s;display:flex;align-items:center;gap:8px;
+}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.tab.on{color:#231708;background:linear-gradient(135deg,#f0d48d,#c69a45);box-shadow:0 6px 22px rgba(214,170,80,.28);font-weight:700}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+.tab-badge{font-family:var(--sans);font-size:9px;letter-spacing:0;line-height:1.6;background:rgba(233,200,119,.16);color:var(--gold);border:1px solid rgba(233,200,119,.32);border-radius:999px;padding:0 6px}
+.tab.on .tab-badge{background:rgba(35,23,8,.14);color:#231708;border-color:rgba(35,23,8,.24)}
+
+/* ---------- hero ---------- */
+main{padding:26px 0 80px;flex:1 0 auto}
+.hero{display:grid;grid-template-columns:1fr;gap:0;justify-items:center;text-align:center;min-height:0;padding:0 0 14px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.34em;color:var(--gold);border:1px solid var(--line2);padding:7px 13px;border-radius:999px;background:rgba(233,200,119,.05)}
+.kicker::before{content:"";width:18px;height:1px;background:var(--gold);opacity:.7}
+.hero h2{font-family:var(--serif);font-size:clamp(34px,4.6vw,60px);line-height:1.12;margin:20px 0 12px;letter-spacing:.04em;font-weight:700}
+.chip.LR b{color:#b8860b}.chip.UR b{color:#c0562f}.chip.SSR b{color:#7b3fc4}.chip.SR b{color:#2f6fae}.chip.R b{color:#5f6b78}
+  .hero h2 span{color:transparent;background:linear-gradient(100deg,#ffe6a4,#e9c877 40%,#ff8f6b 70%,#ff5f9e);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 22px rgba(255,160,120,.18))}
+.hero p{color:var(--muted);font-size:14px;line-height:1.9;margin:0 0 20px;max-width:420px}
+.rate-chips{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(3px,1vw,8px);max-width:100%}
+.chip{font-size:clamp(8.5px,1.6vw,11px);letter-spacing:.04em;padding:clamp(3px,.8vw,6px) clamp(5px,1.2vw,11px);border-radius:6px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--muted);display:inline-flex;gap:clamp(3px,.6vw,7px);align-items:center;white-space:nowrap}
+.chip b{font-family:var(--serif);font-size:clamp(9px,1.7vw,12px);letter-spacing:.04em}
+.chip.LR b{color:var(--r-LRc)} .chip.UR b{color:var(--r-URc)} .chip.SSR b{color:var(--r-SSRc)} .chip.SR b{color:var(--r-SRc)} .chip.R b{color:var(--r-Rc)}
+.hero-note{margin-top:18px;font-size:11px;color:var(--muted);letter-spacing:.06em;display:flex;gap:16px;flex-wrap:wrap}
+.hero-note i{color:var(--gold);font-style:normal}
+
+/* fan */
+.fan{position:relative;height:430px;perspective:1400px;order:-1;width:100%}
+.hero-copy{display:flex;flex-direction:column;align-items:center}
+.hero-copy .rate-chips{justify-content:center;margin-top:14px}
+.hero-copy .hero-note{justify-content:center;margin-top:8px}
+.fan .card{position:absolute;width:184px;left:50%;top:50%;transform-origin:50% 90%;transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.fan .card:nth-child(1){transform:translate(-50%,-50%) translateX(-168px) rotate(-9deg) scale(.9);z-index:1}
+.fan .card:nth-child(2){transform:translate(-50%,-50%) translateY(-14px) scale(1.03);z-index:3}
+.fan .card:nth-child(3){transform:translate(-50%,-50%) translateX(168px) rotate(9deg) scale(.9);z-index:2}
+.fan .card:hover{transform:translate(-50%,-50%) translateY(-26px) scale(1.06);z-index:6}
+.fan .card.open{transform:translate(-50%,-50%) translateY(-26px) scale(1.06);z-index:7}
+.fan-label{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.3em;color:var(--muted);white-space:nowrap}
+
+/* ---------- draw panel ---------- */
+.draw-panel{
+  margin-top:8px;border:1px solid var(--line2);border-radius:18px;padding:20px 22px;
+  background:linear-gradient(135deg,rgba(233,200,119,.08),rgba(255,255,255,.015) 40%,rgba(90,120,200,.07));
+  box-shadow:0 22px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+  display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;position:relative;overflow:hidden;
+}
+.draw-panel::after{content:"";position:absolute;right:-80px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(233,200,119,.16),transparent 65%);pointer-events:none}
+.pity{max-width:420px}
+.pity-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.pity-top b{color:var(--gold);font-family:var(--serif);font-size:14px}
+.pity-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.07);margin:10px 0 9px;overflow:hidden;position:relative}
+.pity-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#6d4fd0,#ff6b6b 55%,#ffd76a);box-shadow:0 0 14px rgba(255,120,90,.55);transition:width .5s}
+.pity-bar.near .pity-fill{animation:pityPulse 1.2s ease-in-out infinite}
+@keyframes pityPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5)}}
+.pity small{font-size:10px;color:var(--muted);letter-spacing:.06em}
+.pity small b{color:var(--gold)}
+.draw-actions{display:flex;gap:14px;align-items:stretch}
+.draw-btn{
+  appearance:none;cursor:pointer;border:none;border-radius:14px;padding:15px 26px;min-width:150px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;overflow:hidden;
+  transition:transform .18s,box-shadow .25s,filter .25s;font-family:var(--sans);
+}
+.draw-btn:active{transform:scale(.97)}
+.draw-btn:disabled{opacity:.55;cursor:wait;filter:saturate(.6)}
+.draw-btn .t{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.22em;text-indent:.22em}
+.draw-btn .s{font-size:10px;letter-spacing:.12em;opacity:.78}
+.draw-btn.single{background:linear-gradient(135deg,#f4d998,#d3a44d);color:#241708;box-shadow:0 10px 30px rgba(210,165,75,.35)}
+.draw-btn.single:hover{box-shadow:0 14px 40px rgba(210,165,75,.5);transform:translateY(-2px)}
+.draw-btn.ten{background:linear-gradient(135deg,#ff7a59,#c22f3a 60%,#8d1f3a);color:#fff4e6;box-shadow:0 10px 30px rgba(200,50,60,.35)}
+.draw-btn.ten:hover{box-shadow:0 14px 40px rgba(220,70,80,.5);transform:translateY(-2px)}
+.draw-btn::before{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);transition:left .6s}
+.draw-btn:hover::before{left:130%}
+
+/* recent */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:38px 0 14px}
+.section-head h3{font-family:var(--serif);font-size:18px;letter-spacing:.14em;margin:0;font-weight:700}
+.section-head h3::before{content:"";display:inline-block;width:20px;height:1px;background:var(--gold);vertical-align:middle;margin-right:10px;opacity:.8}
+.section-head span{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.recent{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin}
+.recent .card{flex:none;width:112px}
+.recent-empty{color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;letter-spacing:.1em}
+
+/* rules */
+.rules{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.018);overflow:hidden;margin-top:8px}
+.rules summary{cursor:pointer;list-style:none;padding:15px 18px;font-size:13px;letter-spacing:.12em;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.rules summary::-webkit-details-marker{display:none}
+.rules summary::after{content:"＋";color:var(--gold);font-size:16px}
+.rules[open] summary::after{content:"－"}
+.rules .body{padding:0 18px 18px;border-top:1px solid var(--line)}
+.rate-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}
+.rate-table th,.rate-table td{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.rate-table th{color:var(--muted);font-weight:500;letter-spacing:.1em;font-size:10px}
+.rate-table td b{font-family:var(--serif)}
+.rate-table td:nth-child(3),.rate-table td:nth-child(4){font-variant-numeric:tabular-nums}
+.rules p{font-size:12px;line-height:1.9;color:var(--muted);margin:12px 0 0}
+.rules p b{color:var(--gold);font-weight:600}
+
+/* ---------- card ---------- */
+.card{
+  --r1:var(--r-R1);--r2:var(--r-R2);--rc:var(--r-Rc);--glow:rgba(120,140,170,.14);--gs:8px;--edge:2px;
+  position:relative;border-radius:11px;padding:var(--edge);
+  background:linear-gradient(140deg,var(--r1),var(--r2));
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 12px 30px rgba(0,0,0,.45),0 0 var(--gs) var(--glow);
+  perspective:1100px;cursor:pointer;transition:box-shadow .3s,transform .3s;outline:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.card::before{content:"";position:absolute;inset:0;border-radius:11px;pointer-events:none;z-index:6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.card.rar-SR{--r1:var(--r-SR1);--r2:var(--r-SR2);--rc:var(--r-SRc);--glow:rgba(90,182,255,.30);--gs:20px;--edge:3px}
+.card.rar-SSR{--r1:var(--r-SSR1);--r2:var(--r-SSR2);--rc:var(--r-SSRc);--glow:rgba(170,110,255,.36);--gs:30px;--edge:4px}
+.card.rar-UR{--r1:var(--r-UR1);--r2:var(--r-UR2);--rc:var(--r-URc);--glow:rgba(255,90,70,.42);--gs:42px;--edge:5px}
+.card.rar-LR{--r1:var(--r-LR1);--r2:var(--r-LR2);--rc:var(--r-LRc);--glow:rgba(255,150,190,.50);--gs:56px;--edge:6px}
+.card.rar-LR{background:linear-gradient(130deg,#ffe08a,#ff9a5f 28%,#ff5f9e 55%,#9b6bff 82%,#ffe08a);background-size:260% 260%;animation:lrShift 5s linear infinite}
+@keyframes lrShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.card:hover{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.55),0 0 calc(var(--gs) + 14px) var(--glow);transform:translateY(-3px)}
+.card:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--rc)}
+.card-inner{position:relative;width:100%;aspect-ratio:3/4.05;container-type:inline-size;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.25,.8,.25,1)}
+.card.open .card-inner{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;border-radius:8px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:linear-gradient(175deg,#f7ecd3,#ecd9b5 70%,#e3cda4);display:flex;flex-direction:column;padding:7px 7px 0}
+.front::before{content:"";position:absolute;inset:3px;border-radius:6px;border:1px solid rgba(80,50,15,.18);pointer-events:none;z-index:2}
+.rar-SR .front::before{border-color:rgba(31,95,168,.34);box-shadow:inset 0 0 12px rgba(90,182,255,.10)}
+.rar-SSR .front::before{border-color:rgba(107,46,196,.42);box-shadow:inset 0 0 14px rgba(170,110,255,.16)}
+.rar-UR .front::before{border-color:rgba(217,43,43,.55);border-width:2px;box-shadow:inset 0 0 0 1px rgba(255,157,92,.30),inset 0 0 18px rgba(255,90,70,.14)}
+.rar-LR .front::before{border:2px solid rgba(201,154,69,.62);box-shadow:inset 0 0 0 1px rgba(255,224,138,.42),inset 0 0 20px rgba(255,160,190,.16)}
+.rar-LR .rarity::after{content:" ✦";font-size:9px}
+.imgbox{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:4px;background:#fdf8ec;box-shadow:inset 0 0 0 1px rgba(70,45,20,.18)}
+.imgbox img{width:100%;height:100%;object-fit:cover;display:block;mix-blend-mode:multiply;filter:saturate(.96) contrast(1.02)}
+.imgbox::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(90,60,20,.12));pointer-events:none}
+.nameplate{padding:7px 2px 9px;text-align:center;position:relative;min-height:47px}
+.nameplate h3{margin:0;font-family:var(--serif);color:#2b1a09;font-size:15px;line-height:1.25;letter-spacing:.04em;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nameplate .sub{display:block;margin-top:2px;padding:0 12px;font-size:9px;color:#6b4a22;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nameplate .alias{display:block;margin-top:1px;padding:0 10px;font-size:9px;color:#944d14;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{position:absolute;right:2px;bottom:6px;font-size:9px;color:#8a6a3e;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.rarity{
+  position:absolute;left:6px;top:6px;z-index:3;font-family:var(--serif);font-weight:700;font-size:10px;letter-spacing:.1em;
+  color:#1b1108;background:var(--rc);padding:3px 7px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.no{
+  position:absolute;right:6px;top:6px;z-index:3;font-size:8px;letter-spacing:.1em;color:#f3d68b;
+  background:rgba(22,13,5,.86);border:1px solid rgba(243,214,139,.55);padding:3px 6px;border-radius:3px;
+  font-variant-numeric:tabular-nums;
+}
+.no b{font-size:11px;font-family:var(--serif);letter-spacing:.02em;margin-left:2px}
+.new{position:absolute;z-index:3;right:6px;bottom:36px;font-size:8px;letter-spacing:.16em;font-weight:700;color:#241708;background:linear-gradient(135deg,#ffe6a4,#e9c877);padding:2px 6px;border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+/* back */
+.back{
+  transform:rotateX(180deg);
+  background:linear-gradient(170deg,#f2e5c9,#e3cfa9 65%,#d8c096);
+  color:#2a1a08;padding:9px 10px 7px;display:flex;flex-direction:column;gap:3px;
+}
+.back::after{content:"ONE PIECE";position:absolute;left:50%;top:57%;transform:translate(-50%,-50%) rotate(-15deg);font-family:var(--serif);font-size:clamp(15px,13cqw,30px);letter-spacing:.12em;color:rgba(86,54,16,.055);white-space:nowrap;pointer-events:none;z-index:0}
+.back>*{position:relative;z-index:1}
+.back .bk-head{display:flex;justify-content:space-between;align-items:center;font-size:8px;letter-spacing:.18em;color:#7c5a2e}
+.back .bk-rar{font-family:var(--serif);font-weight:700;color:#241505;background:var(--rc);padding:2px 6px;border-radius:3px;font-size:10px;letter-spacing:.08em}
+.back h4{margin:1px 0 0;font-family:var(--serif);font-size:clamp(11.5px,7.8cqw,16px);line-height:1.3;letter-spacing:.02em;border-bottom:1px solid rgba(70,40,10,.25);padding-bottom:4px}
+.back .rows{display:flex;flex-direction:column;gap:1px;overflow:visible;margin-top:2px}
+.back .row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:baseline;min-width:0}
+.back .row span{font-size:clamp(6px,4.2cqw,9px);letter-spacing:.02em;color:#7a5327;white-space:nowrap}
+.back .row b{font-size:clamp(7.5px,5.8cqw,12px);line-height:1.45;font-weight:500;color:#2c1b09;word-break:break-word;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back .row.aff b{font-size:clamp(7px,5.2cqw,10.5px)}
+.bk-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;margin-top:2px}
+.bk-scroll{flex:1;padding:2px 3px 2px 0;border-top:1px dashed rgba(59,35,12,.35);display:flex;flex-direction:column;gap:3px;min-height:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to bottom,#000 calc(100% - 12px),transparent 100%)}
+.bk-scroll::-webkit-scrollbar{display:none}
+.bk-scroll::-webkit-scrollbar-thumb{background:rgba(90,60,20,.4);border-radius:3px}
+.bk-scroll::-webkit-scrollbar-track{background:transparent}
+.bk-hbar{flex:0 0 4px;height:4px;margin:3px 5px 0 0;background:rgba(90,60,20,.2);border-radius:3px;display:none}
+.bk-hbar i{display:block;height:100%;width:30%;background:rgba(90,60,20,.78);border-radius:3px;cursor:grab}
+.bk-hbar i:active{cursor:grabbing}
+.bk-scroll .row.vrow{display:block;min-width:0;height:clamp(11px,8.41cqw,17.4px);line-height:1}
+.bk-scroll .row span{font-size:clamp(6px,4.2cqw,9px);letter-spacing:.02em;color:#7a5327;white-space:nowrap;}
+.bk-scroll .row b{font-size:clamp(7.5px,5.8cqw,12px);line-height:1.45;font-weight:500;color:#3a250f;display:block;white-space:nowrap;overflow:visible;text-overflow:clip;padding-right:2px}
+.bk-hint{margin-left:auto;font-size:clamp(6px,4.2cqw,9px);color:#8a6535;letter-spacing:.08em;white-space:nowrap}
+.back .bk-foot{margin-top:auto;font-size:clamp(6.5px,4.4cqw,9px);color:#7c5a2e;letter-spacing:.1em;display:flex;justify-content:space-between;border-top:1px solid rgba(70,40,10,.2);padding-top:5px}
+.locked{filter:saturate(.4) brightness(.8);}
+.locked .front::after{content:"未获得";position:absolute;z-index:5;bottom:54px;right:6px;background:rgba(6,10,18,.72);color:#dfe6f3;font-family:var(--serif);font-size:9px;letter-spacing:.16em;padding:3px 7px;border-radius:999px;white-space:nowrap}
+.locked .nameplate h3{color:#4c3a22}
+
+/* ---------- collection ---------- */
+.coll-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:20px 0 16px}
+.coll-title h2{font-family:var(--serif);font-size:26px;margin:0 0 4px;letter-spacing:.1em}
+.coll-title p{margin:0;font-size:11px;color:var(--muted);letter-spacing:.12em}
+.progress{display:flex;align-items:center;gap:12px;min-width:260px;flex:1;max-width:420px}
+.progress .bar{flex:1;height:7px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a45,#ffe1a0);border-radius:99px;transition:width .5s}
+.progress b{font-family:var(--serif);font-size:14px;color:var(--gold);white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.fbtn{border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);font-size:11px;letter-spacing:.08em;padding:7px 12px;border-radius:999px;cursor:pointer;transition:.2s}
+.fbtn:hover{color:var(--ink);border-color:var(--line2)}
+.fbtn.on{color:#231708;background:linear-gradient(135deg,#f0d48d,#c69a45);border-color:transparent;font-weight:700}
+.fbtn .n{opacity:.65;margin-left:4px;font-size:10px}
+.search{margin-left:auto;position:relative}
+.search input{width:220px;max-width:60vw;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:9px 14px 9px 34px;color:var(--ink);font-size:12px;outline:none;transition:.2s}
+.search input:focus{border-color:var(--line2);background:rgba(255,255,255,.06)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding-bottom:30px}
+.grid .card:hover{transform:translateY(-4px)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:64px 0;font-size:13px;letter-spacing:.08em}
+.more{display:flex;justify-content:center;padding:8px 0 40px}
+.more button{border:1px solid var(--line2);background:transparent;color:var(--gold);padding:10px 26px;border-radius:999px;font-size:12px;letter-spacing:.14em;cursor:pointer}
+.more button:hover{background:rgba(233,200,119,.08)}
+
+/* ---------- history ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0 26px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:16px;background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.012));position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;right:-20px;bottom:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,var(--tc,rgba(233,200,119,.18)),transparent 70%)}
+.tile b{display:block;font-family:var(--serif);font-size:26px;color:var(--tc,var(--gold));line-height:1}
+.tile span{display:block;margin-top:6px;font-size:10px;letter-spacing:.16em;color:var(--muted)}
+.hist-list{display:flex;flex-direction:column;gap:10px}
+.hist{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.018)}
+.hist-meta b{display:block;font-family:var(--serif);font-size:14px;letter-spacing:.1em;color:var(--gold)}
+.hist-meta span{display:block;font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.05em}
+.hist-cards{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}
+.mini{flex:none;width:42px;border-radius:5px;overflow:hidden;border:1.5px solid var(--mc,#666);position:relative;cursor:pointer;background:#111}
+.mini img{width:100%;display:block;aspect-ratio:1;object-fit:cover;filter:saturate(.9)}
+.mini span{position:absolute;right:2px;bottom:1px;font-size:7px;color:#fff;text-shadow:0 1px 3px #000;font-weight:700}
+.empty{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.1em;padding:60px 20px;border:1px dashed var(--line);border-radius:14px}
+.empty .btn{margin-top:16px;padding:10px 24px;font-size:12px;letter-spacing:.14em}
+.danger{display:flex;gap:10px;justify-content:flex-end;margin-top:26px;flex-wrap:wrap}
+.ghost{border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 16px;border-radius:8px;font-size:11px;letter-spacing:.1em;cursor:pointer}
+.ghost:hover{color:#ff8d8d;border-color:rgba(255,100,100,.4)}
+
+/* ---------- achievements ---------- */
+.ach-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0 18px}
+.ach-stat{border:1px solid var(--line);border-radius:14px;padding:15px 17px;background:linear-gradient(160deg,rgba(233,200,119,.07),rgba(255,255,255,.012)),#0a111e;position:relative;overflow:hidden}
+.ach-stat b{color:#7a5415 !important}
+  .ach-stat:nth-child(2) b{color:#a03a5a !important}
+  .ach-stat:nth-child(3) b{color:#2f6f8f !important}
+  .ach-name .pts{color:#8a5a12}
+  .ach.done .ach-meta{color:#7a5415}
+  .ach-stat b{display:block;font-family:var(--serif);font-size:25px;color:var(--ac,var(--gold));line-height:1}
+.ach-stat span{display:block;margin-top:6px;font-size:10px;letter-spacing:.16em;color:var(--muted)}
+.ach-stat small{position:absolute;right:14px;bottom:12px;font-size:10px;color:var(--muted);letter-spacing:.08em}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding-bottom:30px}
+.ach{display:flex;gap:14px;border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:linear-gradient(160deg,#0d1626,#0a111d);transition:.25s;position:relative;overflow:hidden}
+.ach.done{border-color:rgba(233,200,119,.34);background:linear-gradient(135deg,rgba(233,200,119,.10),rgba(255,255,255,.012) 55%),#0b1220}
+.ach-ico{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:21px;line-height:1;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);filter:grayscale(1);opacity:.5}
+.ach.done .ach-ico{filter:none;opacity:1;border-color:var(--ac,#e9c877);box-shadow:0 0 22px rgba(233,200,119,.16)}
+.ach-body{flex:1;min-width:0}
+.ach-name{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ach-name b{font-family:var(--serif);font-size:14px;letter-spacing:.06em}
+.ach-name .pts{flex:none;font-size:10px;color:var(--gold);letter-spacing:.08em}
+.ach p{margin:3px 0 9px;font-size:11px;color:var(--muted);line-height:1.55}
+.ach-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.ach-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7d612b,var(--ac,#e9c877));transition:width .45s}
+.ach-meta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:9px;color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.ach.done .ach-meta{color:var(--ac)}
+.ach.tier-bronze{--ac:#d09a6a}
+.ach.tier-silver{--ac:#bcc8da}
+.ach.tier-gold{--ac:#e9c877}
+.ach.tier-rainbow{--ac:#ff9ecb}
+.ach.tier-platinum{--ac:#a8e6ff}
+
+/* ---------- overlay / modal ---------- */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(3,5,10,.82);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.show{opacity:1;pointer-events:auto}
+.result-panel{width:min(1080px,100%);max-height:92vh;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(160deg,#0b1220,#0a0f1b 60%,#0d1220);box-shadow:0 40px 120px rgba(0,0,0,.7);transform:translateY(16px) scale(.99);transition:.35s}
+.overlay.show .result-panel{transform:none}
+.result-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.result-head h3{margin:0;font-family:var(--serif);font-size:20px;letter-spacing:.2em;font-weight:700}
+.result-head .sub{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.result-head .sub b{color:var(--gold)}
+.result-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:22px;overflow-y:auto;flex:1;min-height:0}
+.result-grid.one{grid-template-columns:minmax(0,240px);justify-content:center}
+.result-grid .card{width:100%}
+.result-grid .card:nth-child(1){--i:0}.result-grid .card:nth-child(2){--i:1}.result-grid .card:nth-child(3){--i:2}.result-grid .card:nth-child(4){--i:3}.result-grid .card:nth-child(5){--i:4}.result-grid .card:nth-child(6){--i:5}.result-grid .card:nth-child(7){--i:6}.result-grid .card:nth-child(8){--i:7}.result-grid .card:nth-child(9){--i:8}.result-grid .card:nth-child(10){--i:9}
+.result-grid .card{animation:cardIn .6s cubic-bezier(.16,.9,.3,1.15) both;animation-delay:calc(var(--i,0)*75ms + 60ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.86) rotateX(14deg)}to{opacity:1;transform:none}}
+.result-grid .card.rar-LR,.result-grid .card.rar-UR{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.6),0 0 44px var(--glow)}
+.result-foot{display:flex;justify-content:center;gap:12px;padding:0 22px 20px;flex-wrap:wrap}
+.btn{border:none;border-radius:10px;padding:12px 30px;font-family:var(--serif);font-size:14px;letter-spacing:.18em;cursor:pointer;transition:.2s}
+.btn.gold{background:linear-gradient(135deg,#f4d998,#d3a44d);color:#241708;box-shadow:0 8px 24px rgba(210,165,75,.3)}
+.btn.line{background:transparent;border:1px solid var(--line2);color:var(--ink)}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.flash{position:fixed;inset:0;z-index:99;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(255,220,150,.9),rgba(255,120,160,.35) 35%,transparent 70%)}
+.flash.go{animation:flash .8s ease-out}
+@keyframes flash{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.8)}}
+
+.modal{position:fixed;inset:0;z-index:110;background:rgba(3,5,10,.86);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:.25s}
+.modal.show{opacity:1;pointer-events:auto}
+.detail-box{width:min(1000px,100%);max-height:90vh;overflow:auto;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(160deg,#0d1424,#0a0f1b);box-shadow:0 30px 100px rgba(0,0,0,.7);display:grid;grid-template-columns:300px 1fr;gap:26px;padding:26px;position:relative}
+.detail-box .card{width:300px;max-width:100%}
+.detail-info h3{font-family:var(--serif);font-size:24px;margin:0 0 6px;letter-spacing:.06em}
+.detail-info .jp{font-size:13px;color:var(--muted);letter-spacing:.05em;margin-bottom:18px}
+.detail-info .kv{border-top:1px solid var(--line);padding:11px 0;display:grid;grid-template-columns:72px 1fr;gap:12px;font-size:13px;line-height:1.65}
+.detail-info .kv span{color:var(--muted);font-size:11px;letter-spacing:.14em;padding-top:2px}
+.detail-info .kv b{font-weight:500}
+.detail-info .badges{display:flex;gap:8px;margin:16px 0}
+.detail-info .badges .tag{font-size:11px;letter-spacing:.1em;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--gold)}
+.detail-info .hint2{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.06em}
+.detail-info .profile{margin:12px 0 2px;padding-top:10px;border-top:1px solid var(--line)}
+.detail-info .pf{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(90,60,20,.16)}
+.detail-info .pf.wide{grid-column:auto}
+.detail-info .pf span{display:block;font-size:9px;letter-spacing:.1em;color:#8a7a63;padding-top:2px}
+.detail-info .pf b{display:block;font-size:12px;line-height:1.55;font-weight:500;color:#2a1e10;word-break:break-word}
+.close{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font-size:18px;cursor:pointer;line-height:1}
+.close:hover{background:rgba(255,255,255,.08)}
+
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:rgba(18,26,42,.96);border:1px solid var(--line2);color:var(--ink);padding:11px 20px;border-radius:10px;font-size:12px;letter-spacing:.06em;z-index:200;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sound-btn{margin-left:auto;flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.sound-btn:hover{background:rgba(233,200,119,.08);border-color:rgba(233,200,119,.35)}
+.sound-btn .slash{display:none}
+body.muted .sound-btn .wave,body.muted .sound-btn .wave2{display:none}
+body.muted .sound-btn .slash{display:block}
+body.muted .sound-btn{color:#8190a8}
+
+footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:10px;letter-spacing:.1em;line-height:1.9;text-align:center}
+footer.foot b{color:var(--gold);font-weight:500}
+
+@media(max-width:1239px){
+  .hero{grid-template-columns:1fr;min-height:0;padding-top:4px}
+  .fan{height:360px;order:-1;transform:scale(.88);transform-origin:50% 60%}
+  .draw-panel{grid-template-columns:1fr}
+  .draw-actions{width:100%}
+  .draw-btn{flex:1;min-width:0;padding:14px 10px}
+  .result-grid{grid-template-columns:repeat(3,1fr)}
+  .detail-box{grid-template-columns:1fr;padding:20px}
+  .detail-box .card{width:min(280px,80%);margin:0 auto}
+  .hist{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .wrap{padding:0 14px}
+  .sound-btn{width:30px;height:30px;margin-left:auto}
+  .ach-summary{grid-template-columns:repeat(3,1fr);gap:8px}
+  .ach-stat{padding:12px}
+  .ach-stat b{font-size:20px}
+  .ach-stat span{font-size:9px;letter-spacing:.08em}
+  .top-in{height:60px}
+  .brand h1{font-size:16px;letter-spacing:.1em}
+  .brand p{display:none}
+  .brand svg{width:30px;height:30px}
+  .top-stats{gap:12px}
+  .tstat b{font-size:14px}
+  .tstat span{font-size:9px}
+  nav.tabs{top:60px}
+  .tabs-in{height:48px;overflow-x:auto}
+  .tab{padding:8px 14px;font-size:12px;white-space:nowrap}
+  .hero h2{font-size:35px}
+  .fan{height:320px;transform:scale(.76);margin:-30px 0}
+  .result-grid{grid-template-columns:repeat(2,1fr);gap:10px;padding:14px}
+  .result-grid.one{grid-template-columns:minmax(0,200px)}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px}
+  .search{width:100%;margin-left:0}
+  .search input{width:100%;max-width:none}
+  .progress{width:100%;max-width:none}
+  .section-head{margin:28px 0 12px}
+}
+@media(max-width:430px){
+  .brand h1{font-size:14px;letter-spacing:.06em}
+  .brand svg{width:26px;height:26px}
+  .top-stats{gap:10px}
+  .tstat b{font-size:13px}
+  .hero h2{font-size:31px}
+  .fan{height:290px;transform:scale(.64);margin:-26px 0 -34px}
+  .pity{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* ---------- quiz mode ---------- */
+  .quiz-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;max-width:420px}
+  .pt-pill{font-size:11px;color:var(--muted);letter-spacing:.08em;white-space:nowrap}
+  .pt-pill b{font-family:var(--serif);font-size:15px;color:var(--gold);margin-left:3px}
+  .quiz-toggle{display:flex;width:max-content;margin-top:0;font-size:11px;color:var(--muted);letter-spacing:.08em;cursor:pointer;user-select:none}
+  .quiz-toggle input{position:absolute;opacity:0;pointer-events:none}
+  .quiz-toggle i{width:34px;height:18px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);position:relative;transition:.2s;flex:0 0 auto}
+  .quiz-toggle i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#9aa6bb;transition:.2s}
+  .quiz-toggle input:checked + i{background:linear-gradient(90deg,#c8973f,#e9c877);border-color:rgba(233,200,119,.7)}
+  .quiz-toggle input:checked + i::after{left:18px;background:#1b1306}
+  .quiz-toggle input:checked ~ span{color:var(--gold)}
+  #quizOverlay .quiz-panel{width:min(900px,100%);max-height:92vh;overflow:auto;background:linear-gradient(165deg,#0d1626,#0a101c);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.65)}
+  .quiz-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1220;z-index:2}
+  .quiz-head h3{font-family:var(--serif);font-size:18px;letter-spacing:.12em;margin:0}
+  .quiz-head .qprog{margin-left:auto;font-size:11px;color:var(--muted);letter-spacing:.08em}
+  .quiz-head .qskip{font-size:11px;padding:5px 10px;border-radius:7px}
+  .quiz-body{display:grid;grid-template-columns:190px 1fr;gap:22px;padding:20px}
+  .quiz-visual p{font-size:10px;color:var(--muted);line-height:1.7;margin:10px 0 0;text-align:center}
+  .quiz-shot{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(233,200,119,.35);background:#f1e0bd;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .quiz-shot img{display:block;width:100%;aspect-ratio:1/1.16;object-fit:cover;mix-blend-mode:multiply}
+  .quiz-shot .qm{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;align-items:center;justify-content:center;background:rgba(10,7,3,.86);border-top:1px solid rgba(233,200,119,.25);color:#ffe9b8;font-family:var(--serif);font-size:13px;letter-spacing:.32em;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .quiz-rar{position:absolute;left:8px;top:8px;z-index:2;font-family:var(--serif);font-size:10px;font-weight:700;letter-spacing:.1em;padding:2px 7px;border-radius:5px;border:1px solid currentColor;background:rgba(8,10,16,.72)}
+  .quiz-qbox h4{font-family:var(--serif);font-size:17px;line-height:1.5;margin:2px 0 0;letter-spacing:.02em}
+  .quiz-opts{display:grid;gap:8px;margin-top:14px}
+  .qopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.035);color:#e8eefb;font-size:12.5px;line-height:1.5;cursor:pointer;transition:.15s;font-family:inherit}
+  .qopt:hover{border-color:rgba(233,200,119,.55);background:rgba(233,200,119,.07)}
+  .qopt b{flex:0 0 auto;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:11px;color:var(--gold)}
+  .qopt span{min-width:0;overflow-wrap:anywhere}
+  .qopt.ok{border-color:#5bd394;background:rgba(91,211,148,.12)}
+  .qopt.ok b{background:#5bd394;color:#07130c}
+  .qopt.bad{border-color:#ff7a7a;background:rgba(255,122,122,.12)}
+  .qopt.bad b{background:#ff7a7a;color:#1a0505}
+  .qopt:disabled{cursor:default;opacity:.92}
+  .quiz-fb{min-height:20px;margin-top:10px;font-size:12px;letter-spacing:.03em}
+  .quiz-fb.ok{color:#6fe0a0}
+  .quiz-fb.bad{color:#ff9a9a}
+  @media(max-width:620px){
+    .quiz-body{grid-template-columns:1fr;gap:14px;padding:16px}
+    .quiz-visual{display:block;max-width:190px;margin:0 auto}
+    .quiz-head{padding:12px 14px}
+    .quiz-head h3{font-size:16px}
+    .quiz-qbox h4{font-size:15px}
+    .qopt{font-size:12px;padding:9px 10px}
+  }
+
+  /* ---------- about ---------- */
+  .about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 8px;align-items:start}
+  .about-card{background:rgba(255,255,255,.022);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .about-card h3{font-family:var(--serif);font-size:15px;letter-spacing:.08em;margin:0 0 8px;color:var(--gold)}
+  .about-card p,.about-card li{font-size:11.5px;line-height:1.9;color:var(--muted);margin:0 0 6px}
+  .about-card ul{padding-left:16px;margin:0}
+  .about-card b{color:#e9dfc8}
+  .about-card code{color:#c9b27a;font-size:10.5px}
+  .about-table{width:100%;border-collapse:collapse;font-size:11px;color:var(--muted)}
+  .about-table th,.about-table td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+  .about-table th{color:var(--gold);font-weight:500}
+  @media(max-width:620px){
+    .about-grid{grid-template-columns:1fr}
+    .about-card{padding:14px}
+  }
+  @media(max-width:430px){
+    .tabs-in .tab{padding:8px 9px;font-size:11px;letter-spacing:.06em}
+  }
+
+  /* ---------- feedback ---------- */
+  .fb-card{grid-column:1/-1}
+  .fb-form{display:grid;gap:10px;margin-top:4px}
+  .fb-form textarea,.fb-form input{width:100%;background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font-family:inherit;font-size:12px;outline:none;resize:vertical}
+  .fb-form textarea:focus,.fb-form input:focus{border-color:var(--line2)}
+  .fb-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+  .fb-row .btn{white-space:nowrap;padding:10px 20px}
+  .fb-state{font-size:11px;color:var(--muted);margin:0}
+  .fb-state.ok{color:#237a4d}
+  .fb-state.bad{color:#a83a3a}
+  @media(max-width:620px){.fb-row{grid-template-columns:1fr}}
+
+  #guessCardModal{z-index:330}
+.gc-box{width:min(400px,100%);padding:22px 22px 18px;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(160deg,#101827,#0a0f1b);box-shadow:0 30px 90px rgba(0,0,0,.6);text-align:center;position:relative}
+.gc-eyebrow{font-size:10px;letter-spacing:.42em;color:var(--gold);margin:2px 0 10px}
+.gc-slot{display:flex;justify-content:center;margin:0 0 12px}
+.gc-slot .card{width:236px}
+.gc-text b{display:block;font-family:var(--serif);font-size:20px;letter-spacing:.06em;color:var(--ink)}
+.gc-text span{display:block;margin-top:5px;font-size:10px;letter-spacing:.06em;color:var(--muted)}
+.gc-ok{margin-top:14px;min-width:170px}
+.gc-slot .card .hint{display:none}
+
+/* ---------- light theme ---------- */
+  :root{
+    --bg:#f7f1e5; --bg2:#efe6d5; --panel:#fffdf7; --panel2:#f7eeda;
+    --line:rgba(95,65,25,.14); --line2:rgba(150,105,40,.35);
+    --gold:#9a6f1f; --gold2:#7a5415; --ink:#2a1e10; --muted:#726451;
+  }
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%,rgba(236,208,156,.45),transparent 60%),
+      radial-gradient(900px 500px at 85% 0%,rgba(214,178,136,.28),transparent 55%),
+      linear-gradient(180deg,#fcf8ef,#f4ecdd 45%,#efe3d0);
+    color:var(--ink);
+  }
+  body::before{mix-blend-mode:multiply;opacity:.45}
+  #stars{display:none}
+  header.top{background:linear-gradient(180deg,rgba(252,248,240,.96),rgba(252,248,240,.82))}
+  nav.tabs{background:rgba(249,243,232,.9)}
+  .brand svg{filter:drop-shadow(0 0 6px rgba(160,110,40,.25))}
+  .tab:hover{background:rgba(95,65,25,.06)}
+  .kicker{background:rgba(255,255,255,.55)}
+  .chip{background:rgba(255,255,255,.6);border-color:var(--line)}
+  .draw-panel{background:linear-gradient(135deg,rgba(233,200,119,.18),rgba(255,255,255,.62) 45%,rgba(200,214,228,.4));box-shadow:0 18px 50px rgba(85,60,25,.12),inset 0 1px 0 rgba(255,255,255,.8)}
+  .draw-panel::after{background:radial-gradient(circle,rgba(200,150,60,.18),transparent 65%)}
+  .rules{background:rgba(255,255,255,.55)}
+  .search input{background:rgba(255,255,255,.7)}
+  .search input:focus{background:#fff}
+  .fbtn{background:rgba(255,255,255,.5)}
+  .tile,.hist{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.45));box-shadow:0 8px 20px rgba(80,55,20,.05)}
+  .ach-stat{background:linear-gradient(160deg,rgba(233,200,119,.18),rgba(255,255,255,.4)),#fffdf7}
+  .ach{background:linear-gradient(160deg,#fffdf8,#faf3e5)}
+  .ach.done{background:linear-gradient(135deg,rgba(233,200,119,.25),rgba(255,255,255,.5) 55%),#fffaf0}
+  .ach-ico{background:rgba(90,60,20,.06);border-color:rgba(90,60,20,.12)}
+  .ach.tier-bronze{--ac:#a9662b}.ach.tier-silver{--ac:#7d8ca5}.ach.tier-gold{--ac:#b08226}.ach.tier-rainbow{--ac:#c94f86}.ach.tier-platinum{--ac:#3f8fa8}
+  .result-panel{background:linear-gradient(160deg,#fffdf9,#f8f0e1 60%,#fdf8ee);box-shadow:0 40px 100px rgba(50,35,15,.35)}
+  .result-head,.quiz-head{background:#fbf5e8}
+  .detail-box{background:linear-gradient(160deg,#fffdf9,#f7efdf)}
+  .gc-box{background:linear-gradient(160deg,#fffdf9,#f7efdf);border-color:rgba(90,60,20,.22)}
+  .overlay,.modal{background:rgba(35,26,14,.55)}
+  .toast{background:#fffdf7;color:var(--ink);box-shadow:0 12px 40px rgba(60,40,15,.2)}
+  .about-card{background:#fffdf7;box-shadow:0 8px 22px rgba(80,55,20,.05)}
+  .about-card b{color:#3a2a16}
+  .about-card code{color:#8a5f1d}
+  #quizOverlay .quiz-panel{background:linear-gradient(165deg,#fffdf9,#f8f0e1);box-shadow:0 30px 80px rgba(50,35,15,.4)}
+  .qopt{background:#fbf7ee;border-color:rgba(90,60,20,.18);color:#2a1e10}
+  .qopt:hover{background:#f6ecda;border-color:rgba(150,105,40,.5)}
+  .qopt b{background:#efe2c8;color:#7a5415}
+  .qopt.ok{background:#e9f8ef;border-color:#3aa568}
+  .qopt.ok b{background:#3aa568;color:#fff}
+  .qopt.bad{background:#fdeeee;border-color:#c45a5a}
+  .qopt.bad b{background:#c45a5a;color:#fff}
+  .quiz-fb.ok{color:#237a4d}
+  .quiz-fb.bad{color:#a83a3a}
+  .quiz-rar{background:rgba(255,253,247,.88);color:#5a3a0e}
+  .pity-bar,.progress .bar,.ach-bar{background:rgba(90,60,20,.12)}
+  .chip.LR b{color:#b8860b}.chip.UR b{color:#c0562f}.chip.SSR b{color:#7b3fc4}.chip.SR b{color:#2f6fae}.chip.R b{color:#5f6b78}
+  .hero h2 span{color:transparent;background:linear-gradient(100deg,#c08a2a,#9a6f1f 40%,#c2552f 70%,#b23a6a);-webkit-background-clip:text;background-clip:text}
+  .sound-btn{background:#fffdf7}
+  .mini{background:#f2e7d2}
+  @media(max-width:620px){
+    .tabs-in{gap:4px;overflow-x:hidden}
+    .tab{padding:7px 10px;font-size:11.5px;letter-spacing:.08em}
+    .sound-btn{width:30px;height:30px}
+  }
+  @media(max-width:430px){
+    .tabs-in{gap:2px}
+    .tab{padding:7px 7px;font-size:10.5px;letter-spacing:.02em}
+    .sound-btn{width:28px;height:28px}
+  }
+  .tile b{filter:brightness(.55) saturate(1.5)}
+  .ach p,.ach-meta{color:#5f503c}
+  .ach-stat span,.tile span{color:#5f503c}
+
+  /* ---------- guess game ---------- */
+  .guess-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 14px 34px rgba(70,45,10,.08);margin-top:14px}
+  .guess-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .guess-meta{display:flex;align-items:center;gap:10px}
+  .guess-round{font-family:var(--serif);font-size:18px;color:var(--ink);font-weight:700}
+  .guess-tries{font-size:11px;color:var(--muted)}
+  .guess-tip{font-size:11.5px;line-height:1.7;color:var(--muted);margin:9px 0 13px}
+  .guess-tip b{font-weight:600}
+  .g-ok{color:#2f7d4f}.g-near{color:#9a6f1f}
+  .guess-controls{position:relative;display:flex;gap:10px;max-width:720px}
+  #guessInput{flex:1;min-width:0;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:11px;padding:12px 14px;font-size:13px;outline:none}
+  #guessInput:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(154,111,31,.12)}
+  .sug{position:absolute;left:0;right:112px;top:calc(100% + 6px);z-index:40;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 16px 36px rgba(60,40,10,.18);overflow:hidden;max-height:300px;overflow-y:auto}
+  .sug button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;color:var(--ink)}
+  .sug button:last-child{border-bottom:0}
+  .sug button:hover,.sug button.on{background:var(--panel2)}
+  .sug img{width:30px;height:30px;object-fit:cover;border-radius:5px;background:#fff}
+  .sug b{display:block;font-size:12px;line-height:1.4}.sug button span em{display:block;font-style:normal;font-size:9.5px;color:var(--muted);margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sug button>em{flex:none;font-style:normal;font-size:9px;color:var(--muted);margin-left:8px}
+  .guess-msg{font-size:11px;color:var(--muted);margin-top:8px;min-height:16px}
+  .guess-msg.bad{color:#b3453c}
+  .guess-win{display:flex;align-items:center;gap:16px;background:#fff8e4;border:1px solid rgba(154,111,31,.5);border-radius:14px;padding:14px 16px;margin:12px 0 2px}
+  .guess-win img{width:96px;height:120px;object-fit:cover;border-radius:9px;border:2px solid var(--gold);background:#fff}
+  .guess-win b{display:block;font-family:var(--serif);font-size:17px;color:var(--ink)}
+  .guess-win span{font-size:11px;color:var(--muted)}
+  .guess-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:16px;background:var(--panel);-webkit-overflow-scrolling:touch}
+  .guess-table{width:100%;min-width:1100px;box-sizing:border-box;table-layout:fixed;border-collapse:separate;border-spacing:6px;padding:0}
+  .guess-table th{font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:500;text-align:left;padding:5px 8px;white-space:nowrap}
+  .guess-table td{padding:0;vertical-align:middle}
+  .gname{display:flex;align-items:center;gap:8px;min-width:150px;padding:6px 4px}
+  .gname img{width:40px;height:40px;object-fit:cover;border-radius:6px;background:#fff;flex:none}
+  .gname b{font-size:12px;line-height:1.35;color:var(--ink);display:block}
+  .gname em{font-style:normal;font-size:9px;color:var(--muted);display:block}
+  .gcell{display:flex;align-items:center;gap:4px;min-height:40px;border-radius:9px;padding:8px;font-size:10.5px;line-height:1.4;border:1px solid var(--line);background:var(--panel2);color:var(--ink);word-break:break-word;overflow-wrap:anywhere}
+  .gcell.gok{background:#dcefdc;border-color:#6aa77a;color:#245c36}
+  .gcell.gnear{background:#f6e9bd;border-color:#c9a84a;color:#6b4c12}
+  .gcell.gno{background:#f1ece1;color:#8a7a63}
+  .gcell i{font-style:normal;font-weight:700;font-size:13px}
+  .guess-row{animation:gRowIn .35s ease both}
+  @keyframes gRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(max-width:620px){
+    .guess-panel{padding:13px}
+    .guess-head{align-items:flex-start}
+    .guess-controls{flex-direction:column;max-width:none}
+    .sug{right:0;top:calc(100% + 2px)}
+    #guessBtn{width:100%}
+    .guess-tip{font-size:10.5px}
+  }
+
+  /* ---------- achievement popup ---------- */
+  #achPop{position:fixed;top:132px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:9px;width:min(380px,calc(100vw - 24px));pointer-events:none}
+  .ach-pop{pointer-events:auto;display:flex;align-items:center;gap:12px;background:#fffdf7;border:1px solid rgba(168,120,31,.55);border-radius:14px;padding:11px 13px;box-shadow:0 18px 40px rgba(70,45,10,.22),0 0 0 3px rgba(233,200,119,.16);animation:achPopIn .45s cubic-bezier(.2,.9,.3,1.15) both;cursor:pointer}
+  .ach-pop .ico{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:rgba(233,200,119,.18);border:1px solid var(--ac,#b08226);filter:none}
+  .ach-pop .txt{flex:1;min-width:0}
+  .ach-pop .tag{font-size:8.5px;letter-spacing:.22em;color:#a8781f;line-height:1.4}
+  .ach-pop .nm{font-family:var(--serif);font-size:15px;font-weight:700;color:#2a1e10;line-height:1.35}
+  .ach-pop .ds{font-size:10px;color:#726451;line-height:1.45;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ach-pop .pt{flex:none;font-size:11px;color:#8a5a12;font-weight:600;letter-spacing:.04em}
+  .ach-pop.tier-bronze{--ac:#a9662b}.ach-pop.tier-silver{--ac:#7d8ca5}.ach-pop.tier-gold{--ac:#b08226}.ach-pop.tier-rainbow{--ac:#c94f86}.ach-pop.tier-platinum{--ac:#3f8fa8}
+  @keyframes achPopIn{from{opacity:0;transform:translateX(36px) scale(.96)}to{opacity:1;transform:none}}
+  .ach-pop.out{opacity:0;transform:translateY(-8px);transition:.3s}
+  @media(max-width:620px){#achPop{top:70px;left:10px;right:10px;transform:none;width:auto}.ach-pop{padding:10px 12px}.ach-pop .nm{font-size:14px}}
+
+</style>
+<style>
+.seg{display:flex;gap:8px;margin:10px 0 4px}
+.seg button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 18px;font-size:12px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.about-card .about-note{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.6}
+.guess-help{display:flex;gap:10px;margin:8px 0 2px;flex-wrap:wrap;align-items:center}
+  .gr-tip{font-size:10px;color:var(--muted);letter-spacing:.02em}
+.guess-help[hidden]{display:none}
+.guess-hint{margin:8px 0 2px;padding:10px 14px;border:1px dashed rgba(154,111,31,.45);border-radius:10px;background:rgba(255,250,238,.75);color:var(--ink);font-size:13px;line-height:1.6}
+.guess-hint[hidden]{display:none}
+.guess-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;font-size:12px;color:var(--muted)}
+.guess-range input{width:72px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font-size:12px;font-family:inherit}
+.gr-label{color:var(--ink);font-weight:600}
+.gr-min{font-size:9px;color:var(--muted);letter-spacing:.05em;margin-left:5px}
+.gr-presets{display:flex;gap:4px;flex-wrap:wrap}
+.gr-presets button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:inherit}
+.gr-presets button:hover{color:var(--gold);border-color:var(--gold)}
+.gr-now{margin-left:auto;color:var(--gold);font-weight:600}
+@media(max-width:620px){.guess-range input{width:64px}.gr-now{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="#e9c877" aria-hidden="true">
+        <path d="M12 1.6c-4.5 0-7.7 3-7.7 7.1 0 2.6 1.2 4.5 3 5.7v2.2c0 1.2 1 2.2 2.1 2.2h5.2c1.2 0 2.1-1 2.1-2.2v-2.2c1.8-1.2 3-3.1 3-5.7 0-4.1-3.2-7.1-7.7-7.1Zm-3.1 7.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4Zm6.2 0a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4ZM10 15.2h4l-1 1.9h-2l-1-1.9Z"/>
+      </svg>
+      <div>
+        <h1>ONE PIECE <em>·</em> 角色抽卡</h1>
+        <p>8TH POPULARITY POLL · 1567 CHARACTERS</p>
+      </div>
+    </div>
+    <div class="top-stats">
+      <div class="tstat"><b id="statOwned">0<i>/1567</i></b><span>已收集</span></div>
+      <div class="tstat"><b id="statPulls">0</b><span>累计抽卡</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap tabs-in">
+    <button class="tab on" data-tab="gacha"><span class="dot"></span>抽 卡</button>
+        <button class="tab" data-tab="guess"><span class="dot"></span>猜角色</button>
+    <button class="tab" data-tab="collection"><span class="dot"></span>图 鉴</button>
+    <button class="tab" data-tab="ach"><span class="dot"></span>成 就<span class="tab-badge" id="achBadge">0</span></button>
+    <button class="tab" data-tab="history"><span class="dot"></span>记 录</button>
+    <button class="tab" data-tab="about"><span class="dot"></span>关 于</button>
+    <button class="sound-btn" id="soundBtn" type="button" aria-label="音效开关" title="音效开关">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+        <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/>
+        <path class="wave2" d="M19 6a9 9 0 0 1 0 12"/>
+        <path class="slash" d="M3 3l18 18"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- ================= GACHA ================= -->
+  <section id="view-gacha">
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="rate-chips">
+          <span class="chip LR"><b>LR</b>0.5%</span>
+          <span class="chip UR"><b>UR</b>3%</span>
+          <span class="chip SSR"><b>SSR</b>10%</span>
+          <span class="chip SR"><b>SR</b>30%</span>
+          <span class="chip R"><b>R</b>56.5%</span>
+        </div>
+        <div class="hero-note"><span><i>◆</i> 十连必出 SR 以上</span><span><i>◆</i> 90 抽内必出 UR / LR</span></div>
+      </div>
+      <div class="fan" id="heroFan" aria-hidden="true">
+        <div class="fan-label">TOP 3 · 人气角色</div>
+      </div>
+    </div>
+
+    <div class="draw-panel">
+      <div class="pity">
+        <div class="pity-top"><span>UR / LR 硬保底</span><b id="pityText">90 抽</b></div>
+        <div class="pity-bar" id="pityBar"><i class="pity-fill" id="pityFill"></i></div>
+        <small>距离保底还剩 <b id="pityLeft">90</b> 抽 · 第 75 抽起概率逐抽提升 · 出 UR/LR 后重置</small>
+        <div class="quiz-line">
+          <label class="quiz-toggle" title="抽到卡片后先回答 1~2 道选择题">
+            <input type="checkbox" id="quizToggle">
+            <i></i><span>答题模式</span>
+          </label>
+          <span class="pt-pill">积分 <b id="ptsText">0</b></span>
+        </div>
+      </div>
+      <div class="draw-actions">
+        <button class="draw-btn single" id="btn1" type="button"><span class="t">单 抽</span><span class="s">1 次 · 随缘一抽</span></button>
+        <button class="draw-btn ten" id="btn10" type="button"><span class="t">十 连</span><span class="s">10 次 · 必出 SR+</span></button>
+      </div>
+    </div>
+
+    <div class="section-head"><h3>最近获得</h3><span>LAST OBTAINED</span></div>
+    <div class="recent" id="recent"></div>
+
+    <div class="section-head"><h3>概率与保底</h3><span>RATES &amp; PITY</span></div>
+    <details class="rules">
+      <summary>抽卡规则一览</summary>
+      <div class="body">
+        <table class="rate-table">
+          <thead><tr><th>稀有度</th><th>排名区间</th><th>基础概率</th><th>角色数</th></tr></thead>
+          <tbody>
+            <tr><td><b style="color:var(--r-LRc)">LR</b></td><td>第 1 – 8 名</td><td>0.5%</td><td>8</td></tr>
+            <tr><td><b style="color:var(--r-URc)">UR</b></td><td>第 9 – 55 名</td><td>3%</td><td>47</td></tr>
+            <tr><td><b style="color:var(--r-SSRc)">SSR</b></td><td>第 56 – 212 名</td><td>10%</td><td>157</td></tr>
+            <tr><td><b style="color:var(--r-SRc)">SR</b></td><td>第 213 – 682 名</td><td>30%</td><td>470</td></tr>
+            <tr><td><b style="color:var(--r-Rc)">R</b></td><td>第 683 – 1567 名</td><td>56.5%</td><td>885</td></tr>
+          </tbody>
+        </table>
+        <p><b>稀有度判定：</b>按表格投票排名顺序重新编号（并列名次顺延，保证每名角色拥有唯一排名）。排名前 0.5% 为 LR，其后 3% 为 UR、10% 为 SSR、30% 为 SR，其余为 R。</p>
+        <p><b>十连保底：</b>十连抽中若前九抽未出现 SR 及以上，第十抽必定为 SR+。</p>
+        <p><b>硬保底：</b>自上一次获得 UR/LR 起，第 75 抽开始 UR/LR 概率逐抽提升，最多 90 抽必出 UR/LR；获得后计数重置。十连保底与硬保底同时生效。</p>
+        <p><b>本地存档：</b>抽卡记录、保底计数与已收集角色保存在浏览器 localStorage 中，刷新页面不会丢失。无痕模式或清除浏览器数据会重置存档。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= GUESS ================= -->
+  <section id="view-guess" hidden>
+    <div class="coll-title" style="margin:22px 0 0"><h2>猜海贼角色</h2><p>GUESS · 搜索并猜出神秘角色</p></div>
+    <div class="guess-panel">
+      <div class="guess-head">
+        <div class="guess-meta">
+          <span class="guess-round" id="guessRound">第 1 局</span>
+          <span class="guess-tries" id="guessTries">0 次猜测</span>
+        </div>
+        <button class="ghost" id="guessNew" type="button">换一个角色</button>
+      </div>
+      <p class="guess-tip">搜索角色并做出猜测。每次猜测后，下面会显示该角色的信息：<b class="g-ok">绿色</b> = 正确或非常接近，<b class="g-near">黄色</b> = 有点接近；数字列旁的 <b>↑</b> / <b>↓</b> 表示应该往高 / 往低猜。</p>
+      <div class="guess-range">
+        <span class="gr-label">题库范围</span>
+        <input id="guessMin" type="number" min="1" max="1567" inputmode="numeric" aria-label="最小排名">
+        <span>–</span>
+        <input id="guessMax" type="number" min="1" max="1567" inputmode="numeric" aria-label="最大排名">
+        <button class="ghost" id="guessApply" type="button">应用</button>
+        <div class="gr-presets">
+          <button type="button" data-range="1-100">前100</button>
+          <button type="button" data-range="1-500">前500</button>
+          <button type="button" data-range="1-1000">前1000</button>
+          <button type="button" data-range="1-1567">全部</button>
+        </div>
+        <span class="gr-now" id="guessRangeText">第 1–1567 名</span>
+      </div>
+      <div class="guess-controls">
+        <input id="guessInput" autocomplete="off" placeholder="输入中文 / 日文 / 英文名，选择角色…">
+        <button class="btn gold" id="guessBtn" type="button">猜测</button>
+        <div class="sug" id="guessSug" hidden></div>
+      </div>
+      <div class="guess-msg" id="guessMsg"></div>
+      <div class="guess-help" id="guessHelp" hidden>
+        <button class="ghost" id="guessHint" type="button">给提示</button>
+        <span class="gr-tip" id="guessRevealTip" hidden></span>
+        <button class="ghost" id="guessReveal" type="button">直接揭晓答案</button>
+      </div>
+      <div class="guess-hint" id="guessHintBox" hidden></div>
+      <div class="guess-win" id="guessWin" hidden></div>
+      <div class="guess-table-wrap">
+        <table class="guess-table">
+          <colgroup><col style="width:150px"><col style="width:44px"><col style="width:92px"><col style="width:140px"><col style="width:130px"><col style="width:56px"><col style="width:50px"><col style="width:105px"><col style="width:56px"><col style="width:118px"><col style="width:118px"></colgroup>
+          <thead><tr>
+            <th>角色</th><th>性别</th><th>种族</th><th>所属</th><th>出生地</th><th>身高</th><th>年龄</th><th>悬赏金</th><th>登场话</th><th>恶魔果实</th><th>霸气</th>
+          </tr></thead>
+          <tbody id="guessRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= COLLECTION ================= -->
+  <section id="view-collection" hidden>
+    <div class="coll-toolbar">
+      <div class="coll-title">
+        <h2>角色图鉴</h2>
+        <p>COLLECTION · 仅显示已获得的角色 · 按人气投票排名排序</p>
+      </div>
+      <div class="progress">
+        <div class="bar"><i id="collFill"></i></div>
+        <b id="collText">0 / 1567</b>
+      </div>
+    </div>
+    <div class="filters" id="filters">
+      <button class="fbtn on" data-rar="ALL">全部<span class="n" id="cntAll">1567</span></button>
+      <button class="fbtn" data-rar="LR">LR<span class="n" id="cntLR">8</span></button>
+      <button class="fbtn" data-rar="UR">UR<span class="n" id="cntUR">47</span></button>
+      <button class="fbtn" data-rar="SSR">SSR<span class="n" id="cntSSR">157</span></button>
+      <button class="fbtn" data-rar="SR">SR<span class="n" id="cntSR">470</span></button>
+      <button class="fbtn" data-rar="R">R<span class="n" id="cntR">885</span></button>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="搜索中文 / 日文 / 英文名…" autocomplete="off">
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="more" id="moreWrap" hidden><button id="moreBtn" type="button">加载更多</button></div>
+  </section>
+
+  <!-- ================= ACHIEVEMENTS ================= -->
+  <section id="view-ach" hidden>
+    <div class="coll-toolbar">
+      <div class="coll-title">
+        <h2>成就</h2>
+        <p>ACHIEVEMENTS · 航海历程的勋章</p>
+      </div>
+      <div class="progress">
+        <div class="bar"><i id="achFill"></i></div>
+        <b id="achText">0 / 148</b>
+      </div>
+    </div>
+    <div class="ach-summary">
+      <div class="ach-stat" style="--ac:#e9c877"><b id="achDone">0</b><span>已达成成就</span></div>
+      <div class="ach-stat" style="--ac:#ff9ecb"><b id="achScore">0</b><span>成就点数</span></div>
+      <div class="ach-stat" style="--ac:#a8e6ff"><b id="achRate">0%</b><span>完成度</span></div>
+    </div>
+    <div class="filters" id="achFilters">
+      <button class="fbtn on" data-astate="ALL">全部<span class="n" id="acntAll">148</span></button>
+      <button class="fbtn" data-astate="DONE">已达成<span class="n" id="acntDone">0</span></button>
+      <button class="fbtn" data-astate="TODO">未达成<span class="n" id="acntTodo">148</span></button>
+    </div>
+    <div class="ach-grid" id="achGrid"></div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="view-history" hidden>
+    <div class="coll-title" style="margin:22px 0 0"><h2>抽卡记录</h2><p>HISTORY · 最近 200 次记录保存在本地</p></div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="section-head"><h3>记录明细</h3><span id="histCount"></span></div>
+    <div class="hist-list" id="histList"></div>
+    <div class="more" id="histMoreWrap" hidden><button id="histMoreBtn" type="button">显示更多</button></div>
+    <div class="danger">
+      <button class="ghost" id="clearHist" type="button">清空抽卡记录</button>
+      <button class="ghost" id="resetAll" type="button">重置全部存档</button>
+    </div>
+  </section>
+  <!-- ================= ABOUT ================= -->
+  <section id="view-about" hidden>
+    <div class="coll-title" style="margin:22px 0 0"><h2>关于</h2><p>ABOUT · 规则与说明</p></div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>稀有度与概率</h3>
+        <table class="about-table">
+          <tr><th>稀有度</th><th>排名</th><th>概率</th></tr>
+          <tr><td>LR</td><td>1 – 8</td><td>0.5%</td></tr>
+          <tr><td>UR</td><td>9 – 55</td><td>3%</td></tr>
+          <tr><td>SSR</td><td>56 – 212</td><td>10%</td></tr>
+          <tr><td>SR</td><td>213 – 682</td><td>30%</td></tr>
+          <tr><td>R</td><td>683 – 1567</td><td>56.5%</td></tr>
+        </table>
+      </div>
+      <div class="about-card">
+        <h3>抽卡与保底</h3>
+        <ul>
+          <li>单抽 / 十连均按稀有度概率随机抽取。</li>
+          <li>十连第 10 抽若之前没有 SR 及以上，必出 <b>SR+</b>。</li>
+          <li><b>90 抽</b>硬保底必出 UR / LR；第 75 抽起概率逐抽提升。</li>
+          <li>抽到 UR / LR 后保底计数重置。</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>答题模式</h3>
+        <p>抽卡区可随时开关。每张抽到的卡先回答 <b>1~2</b> 道四选一题，答完才展示卡片；可跳过。</p>
+        <p>R：姓名、登场话、出生地、所属、所属船、恶魔果实<br>
+        SR：霸气、所属、所属船、悬赏金、登场话、出生地<br>
+        SSR / UR / LR：霸气、悬赏金、登场话、出生地、年龄、身高</p>
+        <p>答对积分：<b>R +10 · SR +8 · SSR +6 · UR +6 · LR +6</b>；答对登场话题积分翻倍，答错不得分。</p>
+      </div>
+      <div class="about-card">
+        <h3>猜角色</h3>
+        <p>随机抽一名角色作为谜底，搜索并猜测。绿色 = 正确或非常接近，黄色 = 有点接近；身高、年龄、悬赏金、登场话会用 ↑ / ↓ 提示高低。</p>
+        <p>对比项：性别、种族、所属、出生地、身高、年龄、悬赏金、登场话、恶魔果实、霸气。可在猜角色页设置题库排名范围（至少 20 人，如只猜前 1000 名，或第 200–500 名）；3 次猜测后可「给提示」，5 次猜测后可「直接揭晓答案」。猜中时会弹出获得的卡片；猜中或揭晓后，该角色会直接加入图鉴并计入一次抽卡。共 25 项猜角色成就。</p>
+      </div>
+      <div class="about-card">
+        <h3>显示设置</h3>
+        <p>悬赏金显示方式（切换后立即生效）：</p>
+        <div class="seg" id="bountySeg">
+          <button type="button" data-bounty="cn">汉字</button>
+          <button type="button" data-bounty="num">数字</button>
+        </div>
+        <p class="about-note">汉字示例：三十亿贝里；数字示例：3,000,000,000 贝里。</p>
+      </div>
+      <div class="about-card">
+        <h3>图鉴与成就</h3>
+        <p>图鉴只显示已抽到的角色，可按稀有度、名称筛选。共 <b>148</b> 项成就，包含抽卡、收集与答题积分成就；答完一局后统一结算。</p>
+      </div>
+      <div class="about-card">
+        <h3>数据与存档</h3>
+        <p>抽卡记录、保底计数、已收集角色、答题积分与成就保存在 <code>op_gacha_save_v1</code>（localStorage）。无痕模式或清理站点数据会丢失存档。</p>
+      </div>
+      <div class="about-card fb-card">
+        <h3>反馈</h3>
+        <p>遇到问题或有建议？写在这里，可留下联系方式方便回复。</p>
+        <form id="fbForm" class="fb-form">
+          <textarea id="fbMsg" rows="3" maxlength="1000" required placeholder="你的建议或反馈…"></textarea>
+          <div class="fb-row">
+            <input id="fbContact" maxlength="120" placeholder="联系方式（可选，邮箱 / QQ / 微信）">
+            <button class="btn gold" id="fbSend" type="submit">提交反馈</button>
+          </div>
+          <p class="fb-state" id="fbState"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    本页面为粉丝制作的非官方模拟器 · 数据来源：TalkOP 第八次人气投票表 · 角色图仅用于展示<br>
+    存档位置：<b>localStorage</b> · 无痕模式 / 清除站点数据会导致存档丢失
+  </div>
+</footer>
+
+<!-- result overlay -->
+<div class="overlay" id="overlay">
+  <div class="result-panel">
+    <div class="result-head">
+      <h3>抽卡结果</h3>
+      <div class="sub" id="resultSub"></div>
+    </div>
+    <div class="result-grid" id="resultGrid"></div>
+    <div class="result-foot">
+      <button class="btn gold" id="againBtn" type="button">再抽一次</button>
+      <button class="btn line" id="shareBtn" type="button">分享结果</button>
+      <button class="btn line" id="closeResult" type="button">收下</button>
+    </div>
+  </div>
+</div>
+
+<!-- quiz overlay -->
+<div class="overlay" id="quizOverlay">
+  <div class="quiz-panel">
+    <div class="quiz-head">
+      <h3>答题模式</h3>
+      <span class="qprog" id="quizProg"></span>
+      <button class="ghost qskip" id="quizSkip" type="button">跳过答题</button>
+    </div>
+    <div class="quiz-body">
+      <div class="quiz-visual">
+        <div class="quiz-shot">
+          <span class="quiz-rar" id="quizRar"></span>
+          <img id="quizImg" alt="">
+          <div class="qm">？？？</div>
+        </div>
+        <p>根据角色图片选出正确答案</p>
+      </div>
+      <div class="quiz-qbox">
+        <h4 id="quizQ"></h4>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div class="quiz-fb" id="quizFb"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- detail modal -->
+<div class="modal" id="detailModal">
+  <div class="detail-box">
+    <button class="close" id="closeDetail" type="button" aria-label="关闭">×</button>
+    <div id="detailCardSlot"></div>
+    <div class="detail-info" id="detailInfo"></div>
+  </div>
+</div>
+
+<!-- guess win card modal -->
+<div class="modal" id="guessCardModal">
+  <div class="gc-box">
+    <button class="close" id="guessCardClose" type="button" aria-label="关闭">×</button>
+    <div class="gc-eyebrow" id="guessCardEyebrow">猜 中 了</div>
+    <div class="gc-slot" id="guessCardSlot"></div>
+    <div class="gc-text" id="guessCardText"></div>
+    <button class="btn gold gc-ok" id="guessCardOk" type="button">收下卡片</button>
+  </div>
+</div>
+
+<div class="flash" id="flash"></div>
+<div class="toast" id="toast"></div>
+<div id="achPop" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="details.js"></script>
+<script>
+(function(){
+  "use strict";
+  var RAW = window.CHARACTERS || [];
+  var SAVE_KEY = "op_gacha_save_v1";
+  var TOTAL = RAW.length;
+
+  var THRESHOLD = { LR:8, UR:55, SSR:212, SR:682 };
+  var RARITY_ORDER = ["LR","UR","SSR","SR","R"];
+  var RARITY_COLOR = { LR:"#ffd76a", UR:"#ff8a5c", SSR:"#c08bff", SR:"#5ab6ff", R:"#9aa8bc" };
+  var RARITY_GRAD = {
+    LR:"linear-gradient(130deg,#ffe08a,#ff9f5f 30%,#ff5f9e 55%,#9b6bff 80%,#ffe08a)",
+    UR:"linear-gradient(140deg,#ff9d5c,#d92b2b)",
+    SSR:"linear-gradient(140deg,#c08bff,#6b2ec4)",
+    SR:"linear-gradient(140deg,#5ab6ff,#1f5fa8)",
+    R:"linear-gradient(140deg,#6b7788,#39424f)"
+  };
+
+  function rarityOf(rank){
+    if (rank <= THRESHOLD.LR) return "LR";
+    if (rank <= THRESHOLD.UR) return "UR";
+    if (rank <= THRESHOLD.SSR) return "SSR";
+    if (rank <= THRESHOLD.SR) return "SR";
+    return "R";
+  }
+
+  var CHARS = [], BY_RANK = {}, POOL = { LR:[],UR:[],SSR:[],SR:[],R:[] };
+  RAW.forEach(function(a){
+    var c = { rank:a[0], cn:a[1], jp:a[2], en:a[3], aff:a[4], img:a[5], alias:a[6], rar:rarityOf(a[0]) };
+    CHARS.push(c); BY_RANK[c.rank] = c; POOL[c.rar].push(c);
+  });
+  CHARS.sort(function(a,b){ return a.rank - b.rank; });
+
+  var DETAILS = window.DETAILS || {};
+  var DFIELDS = [
+    { i:0, l:"登场话" }, { i:1, l:"绰号", w:1 }, { i:2, l:"恶魔果实", w:1 }, { i:3, l:"霸气", w:1 },
+    { i:4, l:"种族" }, { i:5, l:"所属船", w:1 }, { i:6, l:"性别" }, { i:7, l:"年龄" },
+    { i:8, l:"出生 / 死亡", w:1 }, { i:9, l:"生日" }, { i:10, l:"生日设定来源", w:1 },
+    { i:11, l:"星座" }, { i:12, l:"血型" }, { i:13, l:"身高" }, { i:14, l:"出生地", w:1 },
+    { i:15, l:"悬赏金" }, { i:16, l:"声优", w:1 }
+  ];
+  function detailOf(rank){ return DETAILS[rank] || []; }
+
+  /* ---------- storage ---------- */
+  function defaultState(){ return { v:1, pulls:0, pity:0, pityHits:0, owned:{}, history:[], ach:{}, stats:{ten:0,single:0}, points:0, quiz:{answered:0,correct:0,wrong:0,streak:0,best:0,perfect:0,runs:0,byRar:{}}, created:Date.now() }; }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return defaultState();
+      var s = JSON.parse(raw);
+      if(!s || typeof s !== "object") return defaultState();
+      var d = defaultState();
+      s.pulls = Number(s.pulls) || 0;
+      s.pity = Number(s.pity) || 0;
+      s.pityHits = Number(s.pityHits) || 0;
+      s.owned = (s.owned && typeof s.owned === "object") ? s.owned : {};
+      s.history = Array.isArray(s.history) ? s.history : [];
+      s.ach = (s.ach && typeof s.ach === "object") ? s.ach : {};
+      s.stats = (s.stats && typeof s.stats === "object") ? s.stats : {};
+      s.stats.ten = Number(s.stats.ten) || 0;
+      s.stats.single = Number(s.stats.single) || 0;
+      s.points = Number(s.points) || 0;
+      s.quiz = (s.quiz && typeof s.quiz === "object") ? s.quiz : {};
+      ["answered","correct","wrong","streak","best","perfect","runs"].forEach(function(k){ s.quiz[k] = Number(s.quiz[k]) || 0; });
+      s.quiz.byRar = (s.quiz.byRar && typeof s.quiz.byRar === "object") ? s.quiz.byRar : {};
+      ["R","SR","SSR","UR","LR"].forEach(function(r){
+        var b = s.quiz.byRar[r] || {};
+        s.quiz.byRar[r] = { a:Number(b.a)||0, c:Number(b.c)||0 };
+      });
+      if(!s.stats.ten && s.history.length) s.stats.ten = s.history.filter(function(h){ return h.n === 10; }).length;
+      s.created = s.created || d.created;
+      return s;
+    }catch(e){ return defaultState(); }
+  }
+  var S = loadState();
+  var saveWarned = false;
+  function save(){
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
+    catch(e){
+      if(!saveWarned){ saveWarned = true; toast("存档写入失败：浏览器存储空间不足或被禁用"); }
+    }
+  }
+
+  /* ---------- helpers ---------- */
+  function $(sel, root){ return (root||document).querySelector(sel); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m];
+    });
+  }
+
+  function bindBackBars(root){
+    (root || document).querySelectorAll(".bk-wrap").forEach(function(w){
+      if(w.__barBound) return;
+      w.__barBound = true;
+      var sc = w.querySelector(".bk-scroll"), bar = w.querySelector(".bk-hbar"), th = bar && bar.firstElementChild;
+      if(!sc || !bar || !th) return;
+      function sync(){
+        var max = sc.scrollWidth - sc.clientWidth;
+        if(max <= 2){ bar.style.display = "none"; return; }
+        bar.style.display = "block";
+        var tw = Math.max(18, sc.clientWidth * sc.clientWidth / sc.scrollWidth);
+        th.style.width = tw + "px";
+        th.style.transform = "translateX(" + (sc.scrollLeft / max * Math.max(0, sc.clientWidth - tw)) + "px)";
+      }
+      sc.addEventListener("scroll", sync);
+      requestAnimationFrame(sync);
+      var drag = null;
+      th.addEventListener("pointerdown", function(e){
+        drag = { x: e.clientX, l: sc.scrollLeft };
+        try{ th.setPointerCapture(e.pointerId); }catch(err){}
+        e.preventDefault();
+      });
+      th.addEventListener("pointermove", function(e){
+        if(!drag) return;
+        var max = sc.scrollWidth - sc.clientWidth, tw = th.offsetWidth;
+        sc.scrollLeft = drag.l + (e.clientX - drag.x) * max / Math.max(1, sc.clientWidth - tw);
+      });
+      th.addEventListener("pointerup", function(){ drag = null; });
+      th.addEventListener("pointercancel", function(){ drag = null; });
+    });
+  }
+  var __barObs = new MutationObserver(function(){ bindBackBars(); });
+  __barObs.observe(document.body, { childList: true, subtree: true });
+  bindBackBars();
+
+  /* ---------- sound ---------- */
+  var SFX = (function(){
+    var ctx = null, master = null;
+    var enabled = localStorage.getItem("op_gacha_sound") !== "0";
+    function ensure(){
+      if(!enabled) return null;
+      if(!ctx){
+        var C = window.AudioContext || window.webkitAudioContext;
+        if(!C) return null;
+        ctx = new C();
+        master = ctx.createGain();
+        master.gain.value = 0.5;
+        master.connect(ctx.destination);
+      }
+      if(ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+    function tone(freq, dur, type, vol, delay, endFreq){
+      var c = ensure(); if(!c) return;
+      var t = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if(endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+    function noise(dur, vol, freq, delay){
+      var c = ensure(); if(!c) return;
+      var t = c.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var d = buf.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+      var src = c.createBufferSource(); src.buffer = buf;
+      var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 900; f.Q.value = 0.7;
+      var g = c.createGain(); g.gain.value = vol;
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t);
+    }
+    var REVEAL = {
+      R:   [[196,.10,"triangle",.05]],
+      SR:  [[392,.10,"sine",.06],[523,.16,"sine",.06,.06]],
+      SSR: [[440,.10,"sine",.06],[554,.10,"sine",.06,.06],[659,.20,"sine",.07,.12]],
+      UR:  [[392,.10,"triangle",.07],[523,.10,"triangle",.07,.07],[659,.10,"triangle",.07,.14],[784,.28,"triangle",.08,.21]],
+      LR:  [[523,.10,"sine",.07],[659,.10,"sine",.07,.07],[784,.10,"sine",.07,.14],[1047,.14,"sine",.08,.21],[1319,.36,"sine",.08,.28]]
+    };
+    return {
+      isOn: function(){ return enabled; },
+      toggle: function(){
+        enabled = !enabled;
+        localStorage.setItem("op_gacha_sound", enabled ? "1" : "0");
+        if(enabled) ensure();
+        return enabled;
+      },
+      unlock: function(){ ensure(); },
+      tap: function(){ tone(680,.05,"triangle",.03); },
+      flip: function(){ noise(.07,.028,1700); tone(330,.08,"sine",.03); },
+      draw: function(){ noise(.24,.04,720); tone(180,.22,"sine",.03,0,90); },
+      reveal: function(ranks){
+        var order = ["R","SR","SSR","UR","LR"], best = "R";
+        ranks.forEach(function(r){ if(order.indexOf(r) > order.indexOf(best)) best = r; });
+        ranks.forEach(function(r,i){ tone(500 + i*16,.04,"triangle",.018,i*.055); });
+        var arr = REVEAL[best] || REVEAL.R;
+        arr.forEach(function(n){ tone(n[0],n[1],n[2],n[3],(n[4]||0)+.08); });
+      },
+      ach: function(){ [659,880,1047].forEach(function(f,i){ tone(f,.18,"sine",.05,i*.09); }); },
+      quizOk: function(){ tone(784,.09,"sine",.05); tone(1175,.16,"sine",.055,.08); },
+      quizNo: function(){ tone(220,.16,"triangle",.05,0,150); noise(.08,.02,500); }
+    };
+  })();
+  document.addEventListener("pointerdown", function(){ SFX.unlock(); }, { once:true });
+  document.addEventListener("keydown", function(){ SFX.unlock(); }, { once:true });
+
+  function padRank(n){ return String(n).padStart(3,"0"); }
+  function imgUrl(f){
+    return "EN/" + String(f).split("/").map(function(x){ return encodeURIComponent(x); }).join("/");
+  }
+  function fmtTime(t){
+    var d = new Date(t);
+    var p = function(x){ return String(x).padStart(2,"0"); };
+    return d.getFullYear() + "/" + p(d.getMonth()+1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  var achQueue = [];
+  function achIsBlocked(){
+    var ov = $("#overlay"), q = $("#quizOverlay"), g = $("#guessCardModal");
+    return (ov && ov.classList.contains("show")) || (q && q.classList.contains("show")) || (g && g.classList.contains("show")) || !!gCardTimer;
+  }
+  function flushAch(){
+    if(!achQueue.length || achIsBlocked()) return;
+    var q = achQueue; achQueue = [];
+    achPopup(q);
+  }
+  function achPopup(list){
+    var box = $("#achPop");
+    if(!box || !list || !list.length) return;
+    if(achIsBlocked()){ achQueue = achQueue.concat(list); return; }
+    var show = list.slice(0, 4);
+    show.forEach(function(a, i){
+      var d = document.createElement("div");
+      d.className = "ach-pop tier-" + (a.tier || "gold");
+      d.style.animationDelay = (i * 80) + "ms";
+      d.innerHTML = '<div class="ico">' + esc(a.icon || "★") + '</div><div class="txt"><div class="tag">成 就 解 锁</div><div class="nm">' + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + '</div></div><div class="pt">+' + a.pts + '</div>';
+      d.addEventListener("click", function(){ dismiss(d); });
+      box.appendChild(d);
+      setTimeout(function(){ dismiss(d); }, 4600 + i * 250);
+    });
+    if(list.length > 4){
+      var more = document.createElement("div");
+      more.className = "ach-pop tier-gold";
+      more.innerHTML = '<div class="ico">✦</div><div class="txt"><div class="tag">成 就 解 锁</div><div class="nm">还有 ' + (list.length - 4) + ' 项成就</div><div class="ds">打开「成就」页查看全部</div></div>';
+      more.addEventListener("click", function(){ dismiss(more); });
+      box.appendChild(more);
+      setTimeout(function(){ dismiss(more); }, 5600);
+    }
+    function dismiss(el){
+      if(!el || !el.parentNode) return;
+      el.classList.add("out");
+      setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 320);
+    }
+  }
+  function statOwned(){ return Object.keys(S.owned).length; }
+  /* ---------- feedback ---------- */
+  var FB_ENDPOINT = "https://formsubmit.co/ajax/whozer@163.com";
+  (function(){
+    var f = $("#fbForm");
+    if(!f) return;
+    f.addEventListener("submit", function(e){
+      e.preventDefault();
+      var msg = $("#fbMsg").value.trim();
+      var contact = $("#fbContact").value.trim();
+      var st = $("#fbState"), btn = $("#fbSend");
+      if(!msg){ st.className = "fb-state bad"; st.textContent = "请先写下反馈内容。"; return; }
+      btn.disabled = true; st.className = "fb-state"; st.textContent = "发送中…";
+      var ctrl = new AbortController();
+      var timer = setTimeout(function(){ ctrl.abort(); }, 15000);
+      fetch(FB_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({ message: msg, contact: contact || "（未留）", _subject: "OP Gacha 用户反馈", _template: "table", _captcha: "false" })
+      }).then(function(r){ return r.json(); }).then(function(res){
+        clearTimeout(timer);
+        if(res && (res.success === "true" || res.success === true)){
+          st.className = "fb-state ok"; st.textContent = "反馈已发送，感谢！";
+          $("#fbMsg").value = ""; $("#fbContact").value = "";
+        } else if(res && /activat/i.test(res.message || "")){
+          st.className = "fb-state"; st.textContent = "已提交，请留意邮箱确认。";
+        } else { throw new Error("bad"); }
+      }).catch(function(err){
+        clearTimeout(timer);
+        st.className = "fb-state";
+        st.textContent = "自动发送未成功，已为你打开邮件，请直接发送。";
+        try {
+          var body = "反馈：" + msg + "\n联系方式：" + (contact || "（未留）");
+          location.href = "mailto:whozer@163.com?subject=" + encodeURIComponent("OP Gacha 用户反馈") + "&body=" + encodeURIComponent(body);
+        } catch(e) {}
+      }).then(function(){ btn.disabled = false; });
+    });
+  })();
+
+  /* ---------- card markup ---------- */
+  function cardHTML(c, opt){
+    opt = opt || {};
+    var owned = !!S.owned[c.rank];
+    var cls = "card rar-" + c.rar + (opt.locked && !owned ? " locked" : "");
+    var affLine = c.aff ? '<span class="sub" title="' + esc(c.aff) + '">' + esc(c.aff) + '</span>' : "";
+    var affRow = c.aff ? '<div class="row aff"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : "";
+    var alias = c.alias || "";
+    var aliasLine = alias ? '<span class="alias" title="翻翻译名：' + esc(alias) + '">翻翻译名：' + esc(alias) + '</span>' : "";
+    var aliasRow = alias ? '<div class="row ali"><span>翻翻译名</span><b>' + esc(alias) + '</b></div>' : "";
+    var dt = detailOf(c.rank);
+    var moreRows = DFIELDS.map(function(f){
+      var v = dt[f.i] || "";
+      if(v && f.l === "悬赏金") v = bountyText(v);
+      return v ? '<div class="row"><span>' + f.l + '</span><b>' + esc(v) + '</b></div>' : "";
+    }).join("");
+    var h = '<article class="' + cls + '" data-rank="' + c.rank + '" tabindex="0" role="button" aria-label="' + esc(c.cn) + ' · ' + c.rar + ' · NO.' + c.rank + '">' +
+      '<div class="card-inner">' +
+        '<div class="face front">' +
+          '<div class="imgbox"><img loading="lazy" decoding="async" src="' + imgUrl(c.img) + '" alt="' + esc(c.cn) + '"></div>' +
+          '<span class="rarity">' + c.rar + '</span>' +
+          '<span class="no">NO.<b>' + padRank(c.rank) + '</b></span>' +
+          (opt.isNew ? '<span class="new">NEW</span>' : '') +
+          '<div class="nameplate"><h3>' + esc(c.cn) + '</h3>' + aliasLine + affLine + '<span class="hint">▾</span></div>' +
+        '</div>' +
+        '<div class="face back">' +
+          '<div class="bk-head"><span class="bk-rar">' + c.rar + '</span><span>NO.' + padRank(c.rank) + '</span><span class="bk-hint" title="上下滑动查看完整档案">↔ 全部</span></div>' +
+          '<h4>' + esc(c.cn) + '</h4>' +
+          '<div class="rows">' +
+            '<div class="row"><span>日文名</span><b>' + esc(c.jp) + '</b></div>' +
+            '<div class="row"><span>英文名</span><b>' + esc(c.en) + '</b></div>' +
+            affRow + aliasRow +
+          '</div>' +
+          (moreRows ? '<div class="bk-wrap"><div class="bk-scroll">' + moreRows + '</div><div class="bk-hbar"><i></i></div></div>' : '') +
+          '<div class="bk-foot"><span>第 ' + c.rank + ' 名</span><span>8TH POLL</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+    return h;
+  }
+
+  /* ---------- stars ---------- */
+  (function stars(){
+    var box = $("#stars"), n = 110, html = "";
+    for(var i=0;i<n;i++){
+      var s = (Math.random()*2.2+0.5).toFixed(2);
+      html += '<i class="star" style="left:' + (Math.random()*100).toFixed(2) + '%;top:' + (Math.random()*100).toFixed(2) +
+        '%;width:' + s + 'px;height:' + s + 'px;animation-delay:' + (Math.random()*4).toFixed(2) + 's;opacity:' + (0.15+Math.random()*0.5).toFixed(2) + '"></i>';
+    }
+    box.innerHTML = html;
+  })();
+
+  /* ---------- guess game ---------- */
+  var GUESS_KEY = "op_gacha_guess_v1";
+  var GPOOL = null, guessSel = null, gState = null, gCardTimer = null;
+  var BOUNTY_KEY = "op_gacha_bounty";
+  function bountyMode(){ try{ return localStorage.getItem(BOUNTY_KEY) === "num" ? "num" : "cn"; }catch(e){ return "cn"; } }
+  function cnDigit(d){ return "零一二三四五六七八九".charAt(d); }
+  function cnSection(n){
+    var unit = ["", "十", "百", "千"], out = "", zero = false;
+    for(var i=3;i>=0;i--){
+      var d = Math.floor(n / Math.pow(10,i)) % 10;
+      if(d === 0){ if(out) zero = true; }
+      else { if(zero){ out += "零"; zero = false; } out += cnDigit(d) + unit[i]; }
+    }
+    return out;
+  }
+  function cnNum(n){
+    if(!n) return "零";
+    var yi = Math.floor(n / 100000000), wan = Math.floor(n % 100000000 / 10000), ge = n % 10000, out = "";
+    if(yi){ out += cnSection(yi) + "亿"; }
+    if(wan){ if(out && wan < 1000) out += "零"; out += cnSection(wan) + "万"; }
+    if(ge){ if(out && ge < 1000) out += "零"; out += cnSection(ge); }
+    return out || "零";
+  }
+  function bountyText(v){
+    if(v == null || v === "") return v;
+    if(bountyMode() === "num") return v;
+    var m = String(v).replace(/,/g, "").match(/\d+/);
+    if(!m) return v;
+    return cnNum(parseInt(m[0], 10)) + "贝里";
+  }
+  function gStats(){ if(!gState) return {}; if(!gState.stats) gState.stats = {}; var st = gState.stats;
+    ["played","wins","guesses","hints","reveals","streak","best","fast","perfect"].forEach(function(k){ if(typeof st[k] !== "number") st[k] = 0; });
+    return st;
+  }
+  function gSt(k){ var st = (gState && gState.stats) || {}; return Number(st[k]) || 0; }
+  function gNum(v){ var m = String(v == null ? "" : v).replace(/,/g, "").match(/\d+/); return m ? parseInt(m[0], 10) : null; }
+  function gNorm(s){ return String(s == null ? "" : s).toLowerCase().replace(/[\s·・,，.。()（）]/g, ""); }
+  function gTokens(s){
+    return String(s == null ? "" : s).split(/[\/◄·、,，;；|]+/).map(function(x){ return gNorm(x); }).filter(function(x){ return x.length > 0; });
+  }
+  function gText(a, b){
+    if(!a || !b) return "no";
+    if(gNorm(a) === gNorm(b)) return "ok";
+    var ta = gTokens(a), tb = gTokens(b);
+    for(var i=0;i<ta.length;i++) for(var j=0;j<tb.length;j++){
+      if(ta[i] === tb[j] || (ta[i].length > 1 && tb[j].length > 1 && (ta[i].indexOf(tb[j]) >= 0 || tb[j].indexOf(ta[i]) >= 0))) return "near";
+    }
+    return "no";
+  }
+  var RANGE_KEY = "op_gacha_guess_range";
+  function gRange(){
+    try{
+      var o = JSON.parse(localStorage.getItem(RANGE_KEY) || "null");
+      if(o && o.min >= 1 && o.max <= TOTAL && o.min <= o.max && (o.max - o.min + 1) >= 20 && gPoolFor(o).length >= 20) return { min:o.min, max:o.max };
+    }catch(e){}
+    return { min:1, max:TOTAL };
+  }
+  function gPoolFor(r){
+    return CHARS.filter(function(c){ return c.rank >= r.min && c.rank <= r.max; });
+  }
+  function gPool(){ return gPoolFor(gRange()); }
+  function syncRangeUI(){
+    var r = gRange();
+    if($("#guessMin")) $("#guessMin").value = r.min;
+    if($("#guessMax")) $("#guessMax").value = r.max;
+    if($("#guessRangeText")) $("#guessRangeText").textContent = "第 " + r.min + "–" + r.max + " 名";
+  }
+  function gApplyRange(min, max){
+    min = parseInt(min, 10); max = parseInt(max, 10);
+    if(isNaN(min)) min = 1;
+    if(isNaN(max)) max = TOTAL;
+    min = Math.max(1, Math.min(TOTAL, min));
+    max = Math.max(1, Math.min(TOTAL, max));
+    if(min > max){ var t = min; min = max; max = t; }
+    if(max - min + 1 < 20){
+      var mm = $("#guessMsg"); mm.className = "guess-msg bad"; mm.textContent = "题库范围不能小于 20 人，请扩大范围。";
+      syncRangeUI();
+      return;
+    }
+    var pool = gPoolFor({ min:min, max:max });
+    if(pool.length < 20){
+      var m = $("#guessMsg"); m.className = "guess-msg bad"; m.textContent = "该范围内可用角色不足 20 人，请扩大范围。";
+      syncRangeUI();
+      return;
+    }
+    try{ localStorage.setItem(RANGE_KEY, JSON.stringify({ min:min, max:max })); }catch(e){}
+    syncRangeUI();
+    gNew();
+    var msg = $("#guessMsg"); msg.className = "guess-msg";
+    msg.textContent = "题库已切换为第 " + min + "–" + max + " 名。";
+  }
+  function gLoad(){
+    try{
+      var o = JSON.parse(localStorage.getItem(GUESS_KEY) || "null");
+      if(o && BY_RANK[o.secret] && Array.isArray(o.guesses)){
+        o.stats = o.stats || {};
+        ["played","wins","guesses","hints","reveals","streak","best","fast","perfect"].forEach(function(k){ if(typeof o.stats[k] !== "number") o.stats[k] = 0; });
+        if(typeof o.hintIdx !== "number") o.hintIdx = 0;
+        o.revealed = !!o.revealed;
+        return o;
+      }
+    }catch(e){}
+    return null;
+  }
+  function gSave(){ try{ localStorage.setItem(GUESS_KEY, JSON.stringify(gState)); }catch(e){} }
+  function gNew(){
+    if(gCardTimer){ clearTimeout(gCardTimer); gCardTimer = null; }
+    var pool = gPool();
+    if(!pool.length){
+      var m = $("#guessMsg"); if(m){ m.className = "guess-msg bad"; m.textContent = "这个排名区间没有可用角色，请换一个范围。"; }
+      return;
+    }
+    var oldSecret = gState && gState.secret, pick;
+    do{ pick = pool[Math.floor(Math.random() * pool.length)]; }while(pool.length > 1 && pick.rank === oldSecret);
+    var st = (gState && gState.stats) ? gState.stats : null;
+    if(!st){ st = { played:0, wins:0, guesses:0, hints:0, reveals:0, streak:0, best:0, fast:0, perfect:0 }; }
+    if(gState && !gState.done) st.streak = 0;
+    st.played = (st.played || 0) + 1;
+    gState = { secret: pick.rank, guesses: [], round: (gState ? gState.round : 0) + 1, done: false, revealed: false, hintIdx: 0, granted: false, grantNew: false, stats: st };
+    guessSel = null;
+    var gi = document.getElementById("guessInput"); if(gi) gi.value = "";
+    var gs = document.getElementById("guessSug"); if(gs) gs.hidden = true;
+    var hb = document.getElementById("guessHintBox"); if(hb){ hb.hidden = true; hb.textContent = ""; }
+    gSave();
+    renderGuess();
+  }
+  function gNumCell(secretV, guessV, kind){
+    var a = gNum(secretV), b = gNum(guessV);
+    if(a == null || b == null) return { text: "—", cls: "no", arrow: "" };
+    var diff = Math.abs(a - b), cls = "no";
+    if(diff === 0) cls = "ok";
+    else if(kind === "height" && diff <= 8) cls = "near";
+    else if(kind === "age" && diff <= 2) cls = "near";
+    else if(kind === "debut" && diff <= 12) cls = "near";
+    else if(kind === "bounty" && a > 0 && diff / a <= 0.12) cls = "near";
+    var arrow = a === b ? "" : (a > b ? "↑" : "↓");
+    return { text: kind === "bounty" ? bountyText(guessV || "—") : (guessV || "—"), cls: cls, arrow: arrow };
+  }
+  function gCell(cell){
+    var cl = cell.cls === "ok" ? "gok" : (cell.cls === "near" ? "gnear" : "gno");
+    return '<td><div class="gcell ' + cl + '">' + esc(cell.text) + (cell.arrow ? '<i>' + cell.arrow + '</i>' : '') + '</div></td>';
+  }
+  function gRow(c){
+    var d = DETAILS[c.rank] || [], sd = DETAILS[gState.secret] || [];
+    var cells = [
+      gCell({ text: d[6] || "—", cls: gText(sd[6], d[6]) === "ok" ? "ok" : "no", arrow: "" }),
+      gCell({ text: d[4] || "—", cls: gText(sd[4], d[4]), arrow: "" }),
+      gCell({ text: c.aff || "—", cls: gText((BY_RANK[gState.secret] || {}).aff, c.aff), arrow: "" }),
+      gCell({ text: d[14] || "—", cls: gText(sd[14], d[14]), arrow: "" }),
+      gCell(gNumCell(sd[13], d[13], "height")),
+      gCell(gNumCell(sd[7], d[7], "age")),
+      gCell(gNumCell(sd[15], d[15], "bounty")),
+      gCell(gNumCell(sd[0], d[0], "debut")),
+      gCell({ text: d[2] || "—", cls: gText(sd[2], d[2]), arrow: "" }),
+      gCell({ text: d[3] || "—", cls: gText(sd[3], d[3]), arrow: "" })
+    ];
+    return '<tr class="guess-row"><td><div class="gname"><img src="' + imgUrl(c.img) + '" alt=""><span><b>' + esc(c.cn) + '</b><em>NO.' + c.rank + '</em></span></div></td>' + cells.join("") + '</tr>';
+  }
+  function gGrant(rank){
+    if(!gState || gState.granted) return;
+    var c = BY_RANK[rank];
+    if(!c) return;
+    gState.granted = true;
+    var isNew = !S.owned[rank];
+    gState.grantNew = isNew;
+    if(isNew) S.owned[rank] = { n: 1, t: Date.now() };
+    else S.owned[rank].n = (S.owned[rank].n || 0) + 1;
+    S.pulls += 1;
+    S.history.unshift({ t: Date.now(), n: 1, ranks: [rank], label: "猜角色" });
+    if(S.history.length > 200) S.history.length = 200;
+    save(); updateTop(); renderRecent(); gSave();
+    return { isNew: isNew };
+  }
+  function gShowCard(rank, isNewArg, revealedArg){
+    var c = BY_RANK[rank];
+    if(!c) return;
+    var isNew = (typeof isNewArg === "boolean") ? isNewArg : !!(gState && gState.grantNew);
+    var rev = (typeof revealedArg === "boolean") ? revealedArg : !!(gState && gState.revealed);
+    $("#guessCardEyebrow").textContent = rev ? "答 案 揭 晓" : "猜 中 了";
+    $("#guessCardSlot").innerHTML = cardHTML(c, { isNew: isNew });
+    $("#guessCardText").innerHTML = '<b>' + esc(c.cn) + '</b><span>NO.' + c.rank + ' · ' + esc(c.en) + ' · ' + (isNew ? 'NEW' : '重复获得') + '</span>';
+    $("#guessCardModal").classList.add("show");
+  }
+  function gCloseCard(){ $("#guessCardModal").classList.remove("show"); setTimeout(flushAch, 120); }
+  function renderGuess(){
+    if(!gState || !BY_RANK[gState.secret] || !Array.isArray(gState.guesses)) gState = gLoad();
+    if(!gState) { gNew(); return; }
+    var rr = gRange();
+    if(gState.secret < rr.min || gState.secret > rr.max){ gNew(); return; }
+    if(gState.secret && gState.guesses.indexOf(gState.secret) >= 0) gState.done = true;
+    if(gState.done && !gState.granted) gGrant(gState.secret);
+    var secret = BY_RANK[gState.secret];
+    $("#guessRound").textContent = "第 " + gState.round + " 局";
+    $("#guessTries").textContent = gState.guesses.length + " 次猜测";
+    $("#guessRows").innerHTML = gState.guesses.map(function(r){ return BY_RANK[r] ? gRow(BY_RANK[r]) : ""; }).join("");
+    var win = $("#guessWin");
+    if(gState.done){
+      win.hidden = false;
+      var title = gState.revealed ? "答案揭晓：" : "猜中了：";
+      var tail = gState.revealed ? ('本局已直接揭晓答案。点击「换一个角色」再来一局。') : ('用了 ' + gState.guesses.length + ' 次猜测。点击「换一个角色」再来一局。');
+      var gain = gState.granted ? ('<br>已加入图鉴' + (gState.grantNew ? '（NEW）' : '（重复）')) : '';
+      win.innerHTML = '<img src="' + imgUrl(secret.img) + '" alt=""><div><b>' + title + esc(secret.cn) + '</b><span>答案就是 NO.' + secret.rank + ' · ' + esc(secret.en) + '<br>' + tail + gain + '</span></div>';
+      $("#guessInput").disabled = true;
+      $("#guessBtn").disabled = true;
+    }else{
+      win.hidden = true;
+      $("#guessInput").disabled = false;
+      $("#guessBtn").disabled = false;
+    }
+    var help = $("#guessHelp");
+    if(help) help.hidden = !(gState.guesses.length >= 3 && !gState.done);
+    var rv = $("#guessReveal"), rvt = $("#guessRevealTip");
+    var gN = gState.guesses.length;
+    if(rv) rv.hidden = gN < 5;
+    if(rvt){
+      rvt.hidden = !(gN >= 3 && gN < 5);
+      rvt.textContent = "再猜 " + Math.max(0, 5 - gN) + " 次可揭晓";
+    }
+    var hb = $("#guessHintBox");
+    if(hb && gState.done){ hb.hidden = true; }
+  }
+  function gHideSug(){ $("#guessSug").hidden = true; $("#guessSug").innerHTML = ""; }
+  function gSuggest(){
+    var q = gNorm($("#guessInput").value), box = $("#guessSug");
+    if(!q){ gHideSug(); return; }
+    var list = CHARS.filter(function(c){
+      return gNorm(c.cn).indexOf(q) >= 0 || gNorm(c.jp).indexOf(q) >= 0 || gNorm(c.en).indexOf(q) >= 0 || gNorm(c.alias || "").indexOf(q) >= 0;
+    }).slice(0, 8);
+    if(!list.length){ gHideSug(); return; }
+    box.innerHTML = list.map(function(c){
+      return '<button type="button" data-rank="' + c.rank + '"><img src="' + imgUrl(c.img) + '" alt=""><span><b>' + esc(c.cn) + '</b><em>' + esc(c.en) + '</em></span><em>NO.' + c.rank + '</em></button>';
+    }).join("");
+    box.hidden = false;
+  }
+  function gChoose(rank){
+    guessSel = rank;
+    $("#guessInput").value = BY_RANK[rank].cn;
+    gHideSug();
+  }
+  function gSubmit(){
+    if(!gState || gState.done) return;
+    var rank = guessSel, c = null;
+    if(!rank){
+      var q = gNorm($("#guessInput").value);
+      c = CHARS.filter(function(x){ return gNorm(x.cn) === q || gNorm(x.jp) === q || gNorm(x.en) === q || gNorm(x.alias || "") === q; })[0];
+      if(!c) c = CHARS.filter(function(x){ return gNorm(x.cn).indexOf(q) >= 0 || gNorm(x.en).indexOf(q) >= 0; })[0];
+      if(c) rank = c.rank;
+    }
+    var msg = $("#guessMsg");
+    if(!rank){ msg.className = "guess-msg bad"; msg.textContent = "没有找到这个角色，请从下拉建议中选择。"; return; }
+    if(gState.guesses.indexOf(rank) >= 0){ msg.className = "guess-msg bad"; msg.textContent = "这个角色已经猜过了。"; return; }
+    gState.guesses.push(rank);
+    var st = gStats();
+    st.guesses = (st.guesses || 0) + 1;
+    gState.done = (rank === gState.secret);
+    if(gState.done){
+      st.wins = (st.wins || 0) + 1;
+      st.streak = (st.streak || 0) + 1;
+      st.best = Math.max(st.best || 0, st.streak);
+      if(gState.guesses.length <= 3) st.fast = (st.fast || 0) + 1;
+      if(gState.guesses.length === 1) st.perfect = (st.perfect || 0) + 1;
+      gState.revealed = false;
+    }else{
+      st.streak = 0;
+    }
+    gSave();
+    msg.className = "guess-msg";
+    msg.textContent = gState.done ? "" : "继续猜！绿色 / 黄色表示接近程度，箭头提示高低。";
+    guessSel = null;
+    $("#guessInput").value = "";
+    gHideSug();
+    renderGuess();
+    if(gState.done){
+      SFX.ach();
+      if(!gState.revealed){ var wonRank = gState.secret, wonNew = !!gState.grantNew; gCardTimer = setTimeout(function(){ gCardTimer = null; gShowCard(wonRank, wonNew); }, 420); }
+    }
+    else { SFX.tap(); }
+    gCheck();
+  }
+  function gCheck(){
+    var got = checkAch();
+    if(got.length){ SFX.ach(); achPopup(got); }
+  }
+  function gHint(){
+    if(!gState || gState.done) return;
+    var c = BY_RANK[gState.secret], d = DETAILS[gState.secret] || [];
+    if(!c) return;
+    var hints = [
+      "所属：" + (c.aff || "未知"),
+      "出生地：" + (d[14] || "未知"),
+      "性别：" + (d[6] || "未知"),
+      "年龄：" + (d[7] || "未知"),
+      "身高：" + (d[13] || "未知"),
+      "悬赏金：" + bountyText(d[15] || "未知"),
+      "恶魔果实：" + (d[2] || "未知"),
+      "霸气：" + (d[3] || "未知"),
+      "登场话：" + (d[0] || "未知")
+    ];
+    var i = (gState.hintIdx || 0) % hints.length;
+    gState.hintIdx = i + 1;
+    var st = gStats(); st.hints = (st.hints || 0) + 1;
+    gSave();
+    var box = $("#guessHintBox");
+    box.hidden = false;
+    box.textContent = "提示：" + hints[i];
+    SFX.tap();
+    gCheck();
+  }
+  function gReveal(){
+    if(!gState || gState.done) return;
+    if(gState.guesses.length < 5){
+      var rm = $("#guessMsg"); rm.className = "guess-msg bad";
+      rm.textContent = "再猜 " + (5 - gState.guesses.length) + " 次后才能揭晓答案。";
+      return;
+    }
+    gState.done = true; gState.revealed = true;
+    var st = gStats(); st.reveals = (st.reveals || 0) + 1; st.streak = 0;
+    gSave();
+    renderGuess();
+    SFX.ach();
+    if(gCardTimer){ clearTimeout(gCardTimer); gCardTimer = null; }
+    var rvRank = gState.secret, rvNew = !!gState.grantNew;
+    gCardTimer = setTimeout(function(){ gCardTimer = null; gShowCard(rvRank, rvNew, true); }, 420);
+    gCheck();
+  }
+  $("#guessApply").addEventListener("click", function(){ SFX.tap(); gApplyRange($("#guessMin").value, $("#guessMax").value); });
+  $("#guessMin").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); gApplyRange($("#guessMin").value, $("#guessMax").value); } });
+  $("#guessMax").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); gApplyRange($("#guessMin").value, $("#guessMax").value); } });
+  document.querySelectorAll(".gr-presets button[data-range]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = b.dataset.range.split("-");
+      SFX.tap();
+      gApplyRange(p[0], p[1]);
+    });
+  });
+  syncRangeUI();
+  $("#guessHint").addEventListener("click", gHint);
+  $("#guessReveal").addEventListener("click", gReveal);
+  $("#guessCardClose").addEventListener("click", gCloseCard);
+  $("#guessCardOk").addEventListener("click", gCloseCard);
+  $("#guessCardModal").addEventListener("click", function(e){ if(e.target === this) gCloseCard(); });
+  $("#guessInput").addEventListener("input", function(){ guessSel = null; gSuggest(); $("#guessMsg").textContent = ""; });
+  $("#guessInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); gSubmit(); }
+    if(e.key === "Escape") gHideSug();
+  });
+  $("#guessSug").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-rank]");
+    if(b) gChoose(parseInt(b.dataset.rank, 10));
+  });
+  $("#guessBtn").addEventListener("click", gSubmit);
+  $("#guessNew").addEventListener("click", function(){ SFX.tap(); gNew(); });
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".guess-controls")) gHideSug();
+  });
+
+  function renderBountySeg(){
+    var box = document.getElementById("bountySeg");
+    if(!box) return;
+    var m = bountyMode();
+    box.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.bounty === m); });
+  }
+  var segBox = document.getElementById("bountySeg");
+  if(segBox){
+    segBox.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-bounty]");
+      if(!b) return;
+      try{ localStorage.setItem(BOUNTY_KEY, b.dataset.bounty); }catch(err){}
+      renderBountySeg();
+      if(currentTab === "guess") renderGuess();
+      if(currentTab === "collection") renderCollection();
+      toast("悬赏金显示已切换");
+    });
+  }
+  renderBountySeg();
+
+  /* ---------- tabs ---------- */
+  var currentTab = "gacha";
+  function switchTab(name){
+    currentTab = name;
+    ["gacha","guess","collection","ach","history","about"].forEach(function(k){
+      $("#view-" + k).hidden = (k !== name);
+    });
+    document.querySelectorAll(".tab").forEach(function(b){
+      b.classList.toggle("on", b.dataset.tab === name);
+    });
+    if(name === "guess") renderGuess();
+    if(name === "collection") renderCollection();
+    if(name === "ach") renderAch();
+    if(name === "history") renderHistory();
+    if(name === "about") renderBountySeg();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+  document.querySelectorAll(".tab").forEach(function(b){
+    b.addEventListener("click", function(){ SFX.tap(); switchTab(b.dataset.tab); });
+  });
+
+  /* ---------- pity ---------- */
+  function updatePity(){
+    var left = Math.max(0, 90 - S.pity);
+    $("#pityLeft").textContent = left;
+    $("#pityText").textContent = left <= 0 ? "本抽必出" : left + " 抽";
+    $("#pityFill").style.width = Math.min(100, (S.pity/90)*100) + "%";
+    $("#pityBar").classList.toggle("near", left <= 10);
+  }
+  function updatePts(){
+    var el = $("#ptsText");
+    if(el) el.textContent = S.points || 0;
+  }
+  function updateTop(){
+    updatePts();
+    $("#statOwned").innerHTML = statOwned() + "<i>/" + TOTAL + "</i>";
+    $("#statPulls").textContent = S.pulls;
+    updatePity();
+  }
+
+  /* ---------- recent ---------- */
+  function renderRecent(){
+    var box = $("#recent");
+    var last = S.history[0];
+    if(!last){ box.innerHTML = '<div class="recent-empty" style="flex:1">还没有抽过卡 · 点击上方按钮，开始你的航海</div>'; return; }
+    var seen = {}, list = [];
+    for(var i=0;i<S.history.length && list.length<8;i++){
+      S.history[i].ranks.forEach(function(r){
+        if(list.length<8 && !seen[r]){ seen[r]=1; list.push(r); }
+      });
+    }
+    box.innerHTML = list.map(function(r){ return cardHTML(BY_RANK[r], {locked:true}); }).join("");
+  }
+
+  /* ---------- hero fan ---------- */
+  function renderFan(){
+    var fan = $("#heroFan"), label = fan.querySelector(".fan-label");
+    fan.innerHTML = "";
+    [1,2,3].forEach(function(r){ fan.insertAdjacentHTML("beforeend", cardHTML(BY_RANK[r])); });
+    fan.appendChild(label);
+  }
+
+  /* ---------- gacha ---------- */
+  var busy = false;
+
+  function rollRarity(pity){
+    if(pity >= 89) return Math.random() < (0.5/3.5) ? "LR" : "UR";
+    var lr = 0.5, ur = 3.0;
+    if(pity >= 74){
+      var bonus = Math.min(90, (pity - 73) * 6);
+      lr += bonus * (0.5/3.5);
+      ur += bonus * (3.0/3.5);
+    }
+    var ssr = 10, sr = 30;
+    var r = Math.max(0, 100 - lr - ur - ssr - sr);
+    var total = lr + ur + ssr + sr + r;
+    var x = Math.random() * total;
+    if((x -= lr) < 0) return "LR";
+    if((x -= ur) < 0) return "UR";
+    if((x -= ssr) < 0) return "SSR";
+    if((x -= sr) < 0) return "SR";
+    return "R";
+  }
+  function rollSRPlus(){
+    var x = Math.random() * 100;
+    if(x < 0.5) return "LR";
+    if(x < 4.0) return "UR";
+    if(x < 20.0) return "SSR";
+    return "SR";
+  }
+  function pickChar(rar){
+    var p = POOL[rar];
+    return p[Math.floor(Math.random() * p.length)];
+  }
+
+
+  /* ---------- quiz mode ---------- */
+  var QUIZ_KEY = "op_gacha_quiz";
+  var quizOn = localStorage.getItem(QUIZ_KEY) === "1";
+  var QUIZ_FIELDS = {
+    cn:    { l:"姓名",   q:"这个角色的中文名是？",                 get:function(c){ return c.cn; } },
+    debut: { l:"登场话", q:"这个角色首次登场于哪一话？",           get:function(c){ return detailOf(c.rank)[0]; } },
+    place: { l:"出生地", q:"这个角色的出生地是？",                 get:function(c){ return detailOf(c.rank)[14]; } },
+    aff:   { l:"所属",   q:"这个角色属于哪个势力？",               get:function(c){ return c.aff; } },
+    fruit: { l:"恶魔果实", q:"这个角色吃下的是哪种恶魔果实？",       get:function(c){ return detailOf(c.rank)[2]; } },
+    ship:  { l:"所属船", q:"这个角色搭乘 / 所属的船是？",         get:function(c){ return detailOf(c.rank)[5]; } },
+    haki:  { l:"霸气",   q:"这个角色掌握哪种霸气？",               get:function(c){ return detailOf(c.rank)[3]; } },
+    bounty:{ l:"悬赏金", q:"这个角色的悬赏金是多少？",             get:function(c){ return detailOf(c.rank)[15]; } },
+    age:   { l:"年龄",   q:"这个角色的年龄是？",                   get:function(c){ return detailOf(c.rank)[7]; } },
+    height:{ l:"身高",   q:"这个角色的身高是？",                   get:function(c){ return detailOf(c.rank)[13]; } }
+  };
+  var QUIZ_SETS = {
+    R:   ["cn","debut","place","aff","ship","fruit"],
+    SR:  ["haki","aff","ship","bounty","debut","place"],
+    SSR: ["haki","bounty","debut","place","age","height"],
+    UR:  ["haki","bounty","debut","place","age","height"],
+    LR:  ["haki","bounty","debut","place","age","height"]
+  };
+  var QUIZ_POINTS = { R:10, SR:8, SSR:6, UR:6, LR:6 };
+  var quizQueue = [], quizIdx = 0, quizRight = 0, quizTotal = 0;
+  var quizLocked = false, quizResults = null, quizNew = 0, quizSessionPoints = 0;
+
+  function qShuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function qWeight(key){ return key === "debut" ? 0.7 : 1; }
+  function qPick(pool, n){
+    var rest = pool.slice(), out = [];
+    while(out.length < n && rest.length){
+      var total = 0;
+      rest.forEach(function(k){ total += qWeight(k); });
+      var x = Math.random() * total, idx = 0;
+      for(; idx < rest.length; idx++){ x -= qWeight(rest[idx]); if(x < 0) break; }
+      if(idx >= rest.length) idx = rest.length - 1;
+      out.push(rest.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+  function qVal(key, c){
+    var f = QUIZ_FIELDS[key];
+    if(!f) return "";
+    var v = f.get(c);
+    return v == null ? "" : String(v).trim();
+  }
+  function qOptions(key, answer){
+    var seen = {}, pool = [];
+    CHARS.forEach(function(x){
+      var v = qVal(key, x);
+      if(!v || v === answer || seen[v]) return;
+      seen[v] = 1; pool.push(v);
+    });
+    qShuffle(pool);
+    if(pool.length < 3) return null;
+    var opts = qShuffle([answer].concat(pool.slice(0,3)));
+    return { opts:opts, correct:opts.indexOf(answer) };
+  }
+  function startQuiz(results, newOnes){
+    quizQueue = [];
+    results.forEach(function(res){
+      var c = res.c;
+      var pool = (QUIZ_SETS[c.rar] || QUIZ_SETS.SSR).filter(function(k){
+        return qVal(k, c).length > 0;
+      });
+      var need = pool.length ? (Math.random() < 0.45 ? 1 : 2) : 0;
+      qPick(pool, need).forEach(function(key){
+        var answer = qVal(key, c), made = qOptions(key, answer);
+        if(made) quizQueue.push({ c:c, key:key, answer:answer, opts:made.opts, correct:made.correct });
+      });
+    });
+    if(!quizQueue.length){ showResults(results, newOnes); return; }
+    quizResults = results; quizNew = newOnes; quizIdx = 0; quizRight = 0; quizSessionPoints = 0;
+    quizTotal = quizQueue.length;
+    $("#quizOverlay").classList.add("show");
+    renderQuiz();
+  }
+  function renderQuiz(){
+    var q = quizQueue[quizIdx];
+    quizLocked = false;
+    $("#quizProg").textContent = "第 " + (quizIdx+1) + " / " + quizTotal + " 题";
+    $("#quizRar").textContent = q.c.rar;
+    $("#quizRar").style.color = ({LR:"#ffd76a",UR:"#ff9a6a",SSR:"#c9a8ff",SR:"#8fd0ff",R:"#dfe6f3"})[q.c.rar] || "#dfe6f3";
+    $("#quizImg").src = imgUrl(q.c.img);
+    $("#quizQ").textContent = QUIZ_FIELDS[q.key].q;
+    $("#quizFb").textContent = ""; $("#quizFb").className = "quiz-fb";
+    var box = $("#quizOpts"); box.innerHTML = "";
+    q.opts.forEach(function(v, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "qopt"; b.dataset.i = i;
+      var k = document.createElement("b"); k.textContent = "ABCD"[i];
+      var sp = document.createElement("span"); sp.textContent = v;
+      b.appendChild(k); b.appendChild(sp); box.appendChild(b);
+    });
+  }
+  function finishQuiz(skipped){
+    var res = quizResults, nw = quizNew;
+    var right = quizRight, total = quizTotal, earned = quizSessionPoints;
+    $("#quizOverlay").classList.remove("show");
+    quizResults = null; quizQueue = [];
+    if(!skipped && total > 0 && right === total){
+      S.quiz.perfect = (S.quiz.perfect || 0) + 1;
+      S.quiz.runs = (S.quiz.runs || 0) + 1;
+      save();
+    }
+    var got = checkAch();
+    if(skipped) toast("已跳过答题");
+    else toast("答题结束：答对 " + right + " / " + total + " · 获得 " + earned + " 积分");
+    lastQuizSummary = skipped ? "" : ("答题 " + right + "/" + total + " · +" + earned + " 积分");
+    if(got.length) setTimeout(function(){ SFX.ach(); achPopup(got); }, 1600);
+    updateTop(); renderAch();
+    if(res) showResults(res, nw);
+  }
+  $("#quizOpts").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest(".qopt") : null;
+    if(!b || quizLocked) return;
+    quizLocked = true;
+    var i = Number(b.dataset.i), q = quizQueue[quizIdx], ok = (i === q.correct);
+    var pts = ok ? (QUIZ_POINTS[q.c.rar] || 2) * (q.key === "debut" ? 2 : 1) : 0;
+    Array.prototype.forEach.call(this.children, function(x, j){
+      x.disabled = true;
+      if(j === q.correct) x.classList.add("ok");
+      else if(j === i && !ok) x.classList.add("bad");
+    });
+    S.quiz = S.quiz || {};
+    S.quiz.answered = (S.quiz.answered || 0) + 1;
+    S.quiz.byRar = S.quiz.byRar || {};
+    var br = S.quiz.byRar[q.c.rar] || (S.quiz.byRar[q.c.rar] = { a:0, c:0 });
+    br.a += 1;
+    if(ok){
+      quizRight += 1;
+      quizSessionPoints += pts;
+      S.points = (S.points || 0) + pts;
+      S.quiz.correct = (S.quiz.correct || 0) + 1;
+      S.quiz.streak = (S.quiz.streak || 0) + 1;
+      if(S.quiz.streak > (S.quiz.best || 0)) S.quiz.best = S.quiz.streak;
+      br.c += 1;
+    } else {
+      S.quiz.wrong = (S.quiz.wrong || 0) + 1;
+      S.quiz.streak = 0;
+    }
+    save(); updatePts();
+    var fb = $("#quizFb");
+    fb.className = "quiz-fb " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? ("回答正确！+" + pts + " 积分") : ("正确答案：" + q.answer);
+    if(ok) SFX.quizOk(); else SFX.quizNo();
+    setTimeout(function(){
+      if(!quizResults) return;
+      quizIdx += 1;
+      if(quizIdx >= quizTotal) finishQuiz(false); else renderQuiz();
+    }, 1300);
+  });
+  $("#quizSkip").addEventListener("click", function(){ finishQuiz(true); });
+  document.addEventListener("keydown", function(e){
+    if(!$("#quizOverlay").classList.contains("show")) return;
+    var k = String(e.key).toLowerCase();
+    var map = {a:0,b:1,c:2,d:3,"1":0,"2":1,"3":2,"4":3};
+    var i = map[k]; if(i == null) return;
+    var btns = $("#quizOpts").children;
+    if(btns[i]) btns[i].click();
+  });
+
+  function draw(n){
+    if(busy) return;
+    lastQuizSummary = "";
+    busy = true;
+    SFX.draw();
+    $("#btn1").disabled = true; $("#btn10").disabled = true;
+    var results = [], newOnes = 0, srPlus = false;
+    for(var i=0;i<n;i++){
+      if(S.pity >= 89) S.pityHits += 1;
+      var force = (n === 10 && i === 9 && !srPlus);
+      var rar = force ? rollSRPlus() : rollRarity(S.pity);
+      var c = pickChar(rar);
+      if(c.rar !== "R") srPlus = true;
+      var isNew = !S.owned[c.rank];
+      if(isNew) newOnes++;
+      var rec = S.owned[c.rank] || { n:0, t:Date.now() };
+      rec.n += 1;
+      if(!rec.t) rec.t = Date.now();
+      S.owned[c.rank] = rec;
+      S.pulls += 1;
+      S.pity = (c.rar === "UR" || c.rar === "LR") ? 0 : S.pity + 1;
+      results.push({ c:c, isNew:isNew });
+    }
+    S.stats = S.stats || {};
+    if(n === 1){
+      S.stats.single = (S.stats.single || 0) + 1;
+      if(results[0].c.rar !== "R") S.stats.singleHigh = 1;
+    }
+    if(n === 10){
+      S.stats.ten = (S.stats.ten || 0) + 1;
+      var cr = { R:0, SR:0, SSR:0, UR:0, LR:0 };
+      results.forEach(function(x){ cr[x.c.rar] = (cr[x.c.rar] || 0) + 1; });
+      var highSR = cr.SR + cr.SSR + cr.UR + cr.LR;
+      if(cr.LR) S.stats.tenLR = 1;
+      if(cr.SSR + cr.UR + cr.LR >= 2) S.stats.tenSSR2 = 1;
+      if(highSR >= 3) S.stats.tenSR3 = 1;
+      if(cr.R === 10) S.stats.tenAllR = 1;
+      if(highSR >= 9) S.stats.ten9SR = 1;
+    }
+    S.history.unshift({ t:Date.now(), n:n, ranks:results.map(function(x){ return x.c.rank; }) });
+    if(S.history.length > 200) S.history.length = 200;
+    save();
+    updateTop(); renderRecent();
+    var got = checkAch();
+    if(got.length){ SFX.ach(); setTimeout(function(){ achPopup(got); }, 30); }
+    if(quizOn) startQuiz(results, newOnes); else showResults(results, newOnes);
+    setTimeout(function(){
+      busy = false;
+      $("#btn1").disabled = false; $("#btn10").disabled = false;
+    }, 600);
+  }
+
+  var lastN = 10, lastResults = [], lastBest = "R", lastQuizSummary = "";
+  function showResults(results, newOnes){
+    lastN = results.length;
+    lastResults = results;
+    var grid = $("#resultGrid");
+    var best = "R";
+    results.forEach(function(x){
+      if(RARITY_ORDER.indexOf(x.c.rar) < RARITY_ORDER.indexOf(best)) best = x.c.rar;
+    });
+    lastBest = best;
+    grid.className = "result-grid" + (results.length === 1 ? " one" : "");
+    grid.innerHTML = results.map(function(x){
+      return cardHTML(x.c, { isNew:x.isNew });
+    }).join("");
+    var summary = (results.length === 1 ? "单抽" : "十连") + " · 最高 <b>" + best + "</b>" + (newOnes ? " · 新角色 <b>" + newOnes + "</b>" : "") + (lastQuizSummary ? " · " + lastQuizSummary : "");
+    $("#resultSub").innerHTML = summary;
+    $("#overlay").classList.add("show");
+    SFX.reveal(results.map(function(x){ return x.c.rar; }));
+    if(best === "LR" || best === "UR"){
+      var fl = $("#flash");
+      fl.classList.remove("go");
+      void fl.offsetWidth;
+      fl.classList.add("go");
+    }
+  }
+
+  var quizToggle = $("#quizToggle");
+  if(quizToggle){
+    quizToggle.checked = quizOn;
+    quizToggle.addEventListener("change", function(){
+      quizOn = quizToggle.checked;
+      localStorage.setItem(QUIZ_KEY, quizOn ? "1" : "0");
+      SFX.tap();
+      toast(quizOn ? "答题模式已开启：抽卡后先回答 1~2 题" : "答题模式已关闭");
+    });
+  }
+  $("#btn1").addEventListener("click", function(){ draw(1); });
+  $("#btn10").addEventListener("click", function(){ draw(10); });
+
+  /* ---------- share result ---------- */
+  function shareRR(ctx, x, y, w, h, r){
+    if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+  }
+  function shareFit(ctx, text, max){
+    text = String(text || "");
+    if(ctx.measureText(text).width <= max) return text;
+    while(text.length > 1 && ctx.measureText(text + "…").width > max) text = text.slice(0, -1);
+    return text + "…";
+  }
+  function shareCover(ctx, img, x, y, w, h){
+    var s = Math.max(w / img.width, h / img.height);
+    var sw = w / s, sh = h / s;
+    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  }
+  function shareCard(ctx, x, y, w, h, item, img){
+    var col = RARITY_COLOR[item.c.rar] || "#777";
+    var r = Math.max(5, w * 0.035);
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = Math.max(8, w * 0.09); ctx.shadowOffsetY = Math.max(3, w * 0.035);
+    shareRR(ctx, x, y, w, h, r + 2); ctx.fillStyle = col; ctx.fill();
+    ctx.restore();
+    shareRR(ctx, x + 3, y + 3, w - 6, h - 6, r); ctx.fillStyle = "#f2e4c6"; ctx.fill();
+    var pad = Math.max(5, w * 0.035), iw = w - pad * 2;
+    if(img){ ctx.save(); ctx.globalCompositeOperation = "multiply"; shareCover(ctx, img, x + pad, y + pad, iw, iw); ctx.restore(); }
+    else { ctx.fillStyle = "#e2d0ad"; ctx.fillRect(x + pad, y + pad, iw, iw); }
+    var bw = Math.max(30, w * 0.25), bh = Math.max(15, w * 0.1);
+    shareRR(ctx, x + pad, y + pad, bw, bh, 3); ctx.fillStyle = col; ctx.fill();
+    ctx.fillStyle = "#160f06"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "700 " + Math.max(9, w * 0.06) + "px system-ui,sans-serif";
+    ctx.fillText(item.c.rar, x + pad + bw / 2, y + pad + bh / 2 + 1);
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    var fs = Math.max(11, w * 0.105);
+    ctx.font = "700 " + fs + "px 'Noto Serif SC','Songti SC',serif";
+    ctx.fillStyle = "#2a1908";
+    ctx.fillText(shareFit(ctx, item.c.cn, w - pad * 2), x + w / 2, y + h - Math.max(18, h * 0.09));
+    ctx.font = Math.max(8, w * 0.052) + "px system-ui,sans-serif";
+    ctx.fillStyle = "#8a6535";
+    ctx.fillText("NO." + String(item.c.rank).padStart(3, "0"), x + w / 2, y + h - Math.max(6, h * 0.032));
+  }
+  function shareImage(src){
+    return new Promise(function(res){
+      var im = new Image();
+      im.onload = function(){ res(im); };
+      im.onerror = function(){ res(null); };
+      im.src = src;
+    });
+  }
+  function buildShareCanvas(results, best){
+    var W = 1080, H = 1200;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#05070d"); g.addColorStop(.55, "#0a1222"); g.addColorStop(1, "#140d08");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for(var i=0;i<170;i++){
+      ctx.globalAlpha = .12 + Math.random() * .5;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(Math.random() * W, Math.random() * H, Math.random() * 2 + .6, Math.random() * 2 + .6);
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "rgba(233,200,119,.35)"; ctx.lineWidth = 2;
+    ctx.strokeRect(26, 26, W - 52, H - 52);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#e9c877"; ctx.font = "600 42px 'Noto Serif SC','Songti SC',serif";
+    ctx.fillText("ONE PIECE · 角色抽卡", W / 2, 106);
+    ctx.fillStyle = "#93a0b8"; ctx.font = "20px system-ui,sans-serif";
+    ctx.fillText("第 8 次人气投票 · 1567 名角色", W / 2, 146);
+    ctx.fillStyle = "#f3f6fc"; ctx.font = "700 34px 'Noto Serif SC','Songti SC',serif";
+    ctx.fillText((results.length === 1 ? "单抽" : "十连") + " · 最高 " + best, W / 2, 228);
+    ctx.fillStyle = "#8b96ac"; ctx.font = "18px system-ui,sans-serif";
+    ctx.fillText(new Date().toLocaleString("zh-CN", { hour12:false }), W / 2, 262);
+    var imgs = results.map(function(x){ return shareImage(imgUrl(x.c.img)); });
+    return Promise.all(imgs).then(function(list){
+      if(results.length === 1){
+        shareCard(ctx, W / 2 - 210, 320, 420, 567, results[0], list[0]);
+      } else {
+        var cw = 190, ch = 256, gap = 16, x0 = (W - (5 * cw + 4 * gap)) / 2, y0 = 320;
+        results.forEach(function(x, idx){
+          var col = idx % 5, row = Math.floor(idx / 5);
+          shareCard(ctx, x0 + col * (cw + gap), y0 + row * (ch + gap), cw, ch, x, list[idx]);
+        });
+      }
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      var rc = { LR:0, UR:0, SSR:0, SR:0, R:0 };
+      var newN = 0;
+      results.forEach(function(x){ rc[x.c.rar] = (rc[x.c.rar] || 0) + 1; if(x.isNew) newN++; });
+      var stat = ["LR","UR","SSR","SR","R"].filter(function(k){ return rc[k]; }).map(function(k){ return k + " " + rc[k]; }).join("  ·  ");
+      ctx.fillStyle = "#e9c877"; ctx.font = "600 26px 'Noto Serif SC','Songti SC',serif";
+      ctx.fillText(stat, W / 2, 946);
+      ctx.fillStyle = "#8b96ac"; ctx.font = "18px system-ui,sans-serif";
+      ctx.fillText("新角色 ×" + newN + "　·　结果为随机抽取，仅供娱乐", W / 2, 982);
+      ctx.fillStyle = "#7d8aa3"; ctx.font = "18px system-ui,sans-serif";
+      ctx.fillText("op-gacha-1567.surge.sh", W / 2, H - 52);
+      return cv;
+    });
+  }
+  function shareCurrent(){
+    if(!lastResults.length) return;
+    var btn = $("#shareBtn");
+    if(btn.disabled) return;
+    btn.disabled = true; btn.textContent = "生成中…";
+    var restore = function(){ btn.disabled = false; btn.textContent = "分享结果"; };
+    var download = function(blob){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "onepiece-gacha-" + Date.now() + ".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 8000);
+      toast("分享图已保存，可发送给朋友");
+    };
+    buildShareCanvas(lastResults, lastBest).then(function(cv){
+      cv.toBlob(function(blob){
+        restore();
+        if(!blob){ toast("分享图生成失败"); return; }
+        var text = (lastResults.length === 1 ? "单抽" : "十连") + " · 最高 " + lastBest + "｜" +
+          lastResults.map(function(x){ return x.c.cn; }).join("、");
+        var file = null;
+        try{ file = new File([blob], "onepiece-gacha.png", { type:"image/png" }); }catch(e){}
+        var can = false;
+        try{ can = !!(file && navigator.canShare && navigator.canShare({ files:[file] })); }catch(e){}
+        if(can){
+          navigator.share({ files:[file], title:"我的海贼王抽卡结果", text:text }).catch(function(err){
+            if(err && err.name === "AbortError") return;
+            download(blob);
+          });
+          return;
+        }
+        download(blob);
+      }, "image/png");
+    }).catch(function(){ restore(); toast("分享图生成失败"); });
+  }
+  $("#shareBtn").addEventListener("click", function(){ SFX.tap(); shareCurrent(); });
+  $("#againBtn").addEventListener("click", function(){
+    $("#overlay").classList.remove("show");
+    var n = lastN;
+    setTimeout(function(){ draw(n); }, 220);
+  });
+  $("#closeResult").addEventListener("click", function(){ $("#overlay").classList.remove("show"); setTimeout(flushAch, 120); });
+  $("#overlay").addEventListener("click", function(e){ if(e.target === this){ this.classList.remove("show"); setTimeout(flushAch, 120); } });
+
+  /* ---------- flip / detail delegation ---------- */
+  document.addEventListener("click", function(e){
+    var card = e.target.closest(".card");
+    if(!card) return;
+    if(card.closest(".result-grid") || card.closest(".fan") || card.closest("#detailCardSlot") || card.closest("#guessCardSlot")){
+      SFX.flip();
+      card.classList.toggle("open");
+      return;
+    }
+    if(card.closest("#grid") || card.closest(".recent")){
+      SFX.tap();
+      openDetail(Number(card.dataset.rank));
+      return;
+    }
+    if(card.closest(".hist-cards")){
+      SFX.tap();
+      openDetail(Number(card.dataset.rank));
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){
+      $("#overlay").classList.remove("show");
+      $("#detailModal").classList.remove("show");
+    }
+    if(e.key === "Enter" || e.key === " "){
+      var card = e.target.closest && e.target.closest(".card");
+      if(card){ e.preventDefault(); card.click(); }
+    }
+  });
+
+  /* ---------- detail ---------- */
+  function openDetail(rank){
+    var c = BY_RANK[rank];
+    if(!c) return;
+    var own = S.owned[rank];
+    $("#detailCardSlot").innerHTML = cardHTML(c);
+    var dt = detailOf(rank);
+    var prof = DFIELDS.map(function(f){
+      var v = dt[f.i] || "";
+      if(v && f.l === "悬赏金") v = bountyText(v);
+      return v ? '<div class="pf' + (f.w ? ' wide' : '') + '"><span>' + f.l + '</span><b>' + esc(v) + '</b></div>' : "";
+    }).join("");
+    var html = '<h3>' + esc(c.cn) + '</h3><div class="jp">' + esc(c.jp) + ' · ' + esc(c.en) + '</div>' +
+      '<div class="badges"><span class="tag" style="color:' + RARITY_COLOR[c.rar] + ';border-color:' + RARITY_COLOR[c.rar] + '">' + c.rar + '</span>' +
+      '<span class="tag">NO.' + padRank(c.rank) + '</span>' +
+      '<span class="tag">' + (own ? "已收集 ×" + own.n : "未获得") + '</span></div>' +
+      '<div class="kv"><span>日文名</span><b>' + esc(c.jp) + '</b></div>' +
+      '<div class="kv"><span>英文名</span><b>' + esc(c.en) + '</b></div>' +
+      (c.aff ? '<div class="kv"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : '') +
+      (c.alias ? '<div class="kv"><span>翻翻译名</span><b>' + esc(c.alias) + '</b></div>' : '') +
+      (prof ? '<div class="profile">' + prof + '</div>' : '') +
+      '<div class="kv"><span>排 名</span><b>第 ' + c.rank + ' 名 / 1567</b></div>' +
+      (own ? '<div class="kv"><span>获得时间</span><b>' + fmtTime(own.t) + '</b></div>' : '<div class="kv"><span>获得时间</span><b>—</b></div>') +
+      '<p class="hint2">点击卡面可翻至背面，查看所属与角色档案。</p>';
+    $("#detailInfo").innerHTML = html;
+    $("#detailModal").classList.add("show");
+  }
+  $("#closeDetail").addEventListener("click", function(){ $("#detailModal").classList.remove("show"); });
+  $("#detailModal").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("show"); });
+
+  /* ---------- collection ---------- */
+  var collState = { rar:"ALL", q:"", limit:120 };
+  var collTimer = null;
+  function filtered(){
+    var q = collState.q.trim().toLowerCase();
+    return CHARS.filter(function(c){
+      if(!S.owned[c.rank]) return false;
+      if(collState.rar !== "ALL" && c.rar !== collState.rar) return false;
+      if(q){
+        var hay = (c.cn + " " + c.jp + " " + c.en).toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function ownedByRar(){
+    var o = { LR:0, UR:0, SSR:0, SR:0, R:0 };
+    Object.keys(S.owned).forEach(function(k){
+      var c = BY_RANK[k];
+      if(c) o[c.rar] += 1;
+    });
+    return o;
+  }
+  function renderCollection(){
+    var list = filtered();
+    var grid = $("#grid");
+    var own = statOwned();
+    if(!own){
+      grid.innerHTML = '<div class="empty">还没有抽到任何角色，图鉴只收录已获得的伙伴<br><button class="btn gold" id="goDraw" type="button">去抽卡</button></div>';
+    }else if(!list.length){
+      grid.innerHTML = '<div class="empty">' + (collState.q.trim() ? "没有找到匹配的角色，试试其他关键词" : "这个稀有度下还没有抽到角色") + '</div>';
+    }else{
+      grid.innerHTML = list.slice(0, collState.limit).map(function(c){
+        return cardHTML(c, { locked:true });
+      }).join("");
+    }
+    $("#moreWrap").hidden = !list.length || list.length <= collState.limit;
+    $("#collText").textContent = own + " / " + TOTAL;
+    $("#collFill").style.width = (own / TOTAL * 100) + "%";
+    var oc = ownedByRar();
+    $("#cntAll").textContent = own;
+    $("#cntLR").textContent = oc.LR;
+    $("#cntUR").textContent = oc.UR;
+    $("#cntSSR").textContent = oc.SSR;
+    $("#cntSR").textContent = oc.SR;
+    $("#cntR").textContent = oc.R;
+  }
+  $("#filters").addEventListener("click", function(e){
+    var b = e.target.closest(".fbtn");
+    if(!b) return;
+    collState.rar = b.dataset.rar;
+    collState.limit = 120;
+    document.querySelectorAll("#filters .fbtn").forEach(function(x){ x.classList.toggle("on", x === b); });
+    renderCollection();
+  });
+  $("#search").addEventListener("input", function(e){
+    clearTimeout(collTimer);
+    collTimer = setTimeout(function(){
+      collState.q = e.target.value;
+      collState.limit = 120;
+      renderCollection();
+    }, 120);
+  });
+  $("#moreBtn").addEventListener("click", function(){
+    collState.limit += 180;
+    renderCollection();
+  });
+  $("#grid").addEventListener("click", function(e){
+    if(e.target.id === "goDraw") switchTab("gacha");
+  });
+
+  /* ---------- achievements ---------- */
+  function ownRarCount(r){
+    var oc = ownedByRar();
+    return oc[r] || 0;
+  }
+  function singleMiracle(){
+    var hit = 0;
+    S.history.forEach(function(h){
+      if(h.n !== 1 || !h.ranks.length) return;
+      var c = BY_RANK[h.ranks[0]];
+      if(c && (c.rar === "LR" || c.rar === "UR")) hit = 1;
+    });
+    return hit;
+  }
+  function tenAllSRPlus(){
+    var hit = 0;
+    S.history.forEach(function(h){
+      if(h.n !== 10) return;
+      var ok = h.ranks.every(function(r){ return BY_RANK[r] && BY_RANK[r].rar !== "R"; });
+      if(ok) hit = 1;
+    });
+    return hit;
+  }
+  function tenDouble(){
+    var best = 0;
+    S.history.forEach(function(h){
+      if(h.n !== 10) return;
+      var n = 0;
+      h.ranks.forEach(function(r){
+        var c = BY_RANK[r];
+        if(c && (c.rar === "UR" || c.rar === "LR")) n += 1;
+      });
+      if(n > best) best = n;
+    });
+    return best;
+  }
+  function maxDup(){
+    var best = 0;
+    Object.keys(S.owned).forEach(function(k){ best = Math.max(best, Number(S.owned[k].n) || 0); });
+    return best;
+  }
+
+  function ownAffCount(sub){
+    var n = 0;
+    Object.keys(S.owned).forEach(function(k){
+      var c = BY_RANK[k];
+      if(c && c.aff && c.aff.indexOf(sub) >= 0) n++;
+    });
+    return n;
+  }
+  function ownRankAtMost(k){
+    var n = 0;
+    Object.keys(S.owned).forEach(function(r){ if(Number(r) <= k) n++; });
+    return n;
+  }
+  function ownedPct(){
+    return Math.floor(statOwned() * 100 / TOTAL);
+  }
+  function tenStat(k){
+    return (S.stats && S.stats[k]) || 0;
+  }
+  function qz(k){ return (S.quiz && S.quiz[k]) || 0; }
+  function qzRar(r){ var b = S.quiz && S.quiz.byRar && S.quiz.byRar[r]; return (b && b.c) || 0; }
+  function qzAcc(){ var a = qz("answered"); return a >= 50 ? Math.round(qz("correct") * 100 / a) : 0; }
+  function qzRarTypes(){ var n = 0; ["R","SR","SSR","UR","LR"].forEach(function(r){ if(qzRar(r) > 0) n++; }); return n; }
+
+  var ACH_DEFS = [
+    { id:"first_pull", name:"扬帆起航", desc:"完成第 1 次抽卡", icon:"⚓", tier:"bronze", pts:10, goal:1, cur:function(){ return Math.min(S.pulls,1); } },
+    { id:"pull_10", name:"初窥门径", desc:"累计抽卡 10 次", icon:"🎯", tier:"bronze", pts:10, goal:10, cur:function(){ return S.pulls; } },
+    { id:"pull_100", name:"百抽老手", desc:"累计抽卡 100 次", icon:"🧭", tier:"silver", pts:20, goal:100, cur:function(){ return S.pulls; } },
+    { id:"pull_500", name:"远洋航行", desc:"累计抽卡 500 次", icon:"🌊", tier:"gold", pts:30, goal:500, cur:function(){ return S.pulls; } },
+    { id:"pull_1000", name:"千抽传说", desc:"累计抽卡 1000 次", icon:"👑", tier:"platinum", pts:50, goal:1000, cur:function(){ return S.pulls; } },
+    { id:"own_1", name:"第一位伙伴", desc:"收集 1 名角色", icon:"🤝", tier:"bronze", pts:10, goal:1, cur:function(){ return statOwned(); } },
+    { id:"own_10", name:"草帽小队", desc:"收集 10 名角色", icon:"🏴", tier:"bronze", pts:15, goal:10, cur:function(){ return statOwned(); } },
+    { id:"own_50", name:"五十人舰队", desc:"收集 50 名角色", icon:"⛵", tier:"silver", pts:20, goal:50, cur:function(){ return statOwned(); } },
+    { id:"own_100", name:"百人海贼团", desc:"收集 100 名角色", icon:"🚢", tier:"gold", pts:30, goal:100, cur:function(){ return statOwned(); } },
+    { id:"own_500", name:"大船团", desc:"收集 500 名角色", icon:"🏆", tier:"platinum", pts:50, goal:500, cur:function(){ return statOwned(); } },
+    { id:"rar_LR", name:"传说降临", desc:"获得 1 名 LR 角色", icon:"✨", tier:"gold", pts:30, goal:1, cur:function(){ return ownRarCount("LR"); } },
+    { id:"rar_UR", name:"皇级战力", desc:"获得 1 名 UR 角色", icon:"🔥", tier:"silver", pts:20, goal:1, cur:function(){ return ownRarCount("UR"); } },
+    { id:"rar_SSR", name:"精英集结", desc:"收集 5 名 SSR 角色", icon:"💠", tier:"silver", pts:15, goal:5, cur:function(){ return ownRarCount("SSR"); } },
+    { id:"rar_SR", name:"中坚力量", desc:"收集 10 名 SR 角色", icon:"🛡", tier:"bronze", pts:10, goal:10, cur:function(){ return ownRarCount("SR"); } },
+    { id:"lr_all", name:"传说全制霸", desc:"集齐 8 名 LR 角色", icon:"🌈", tier:"rainbow", pts:80, goal:8, cur:function(){ return ownRarCount("LR"); } },
+    { id:"ur_all", name:"海上皇帝", desc:"集齐 47 名 UR 角色", icon:"☠", tier:"gold", pts:60, goal:47, cur:function(){ return ownRarCount("UR"); } },
+    { id:"single_lr", name:"一发入魂", desc:"单抽获得 LR 或 UR", icon:"🎲", tier:"gold", pts:30, goal:1, cur:singleMiracle },
+    { id:"ten_all_sr", name:"全员精锐", desc:"一次十连全部 SR 以上", icon:"⭐", tier:"gold", pts:30, goal:1, cur:tenAllSRPlus },
+    { id:"ten_double", name:"双黄蛋", desc:"一次十连获得 2 名以上 UR / LR", icon:"✌", tier:"rainbow", pts:40, goal:2, cur:tenDouble },
+    { id:"dup_10", name:"老熟人", desc:"同一角色累计获得 10 次", icon:"🔁", tier:"silver", pts:20, goal:10, cur:maxDup },
+    { id:"hard_pity", name:"保底救星", desc:"触发 90 抽硬保底", icon:"🛟", tier:"gold", pts:40, goal:1, cur:function(){ return S.pityHits; } },
+    { id:"complete", name:"全图鉴", desc:"集齐全部 1567 名角色", icon:"🗺", tier:"rainbow", pts:100, goal:TOTAL, cur:function(){ return statOwned(); } },
+    { id:"pull_5", name:"初出茅庐", desc:"累计抽卡 5 次", icon:"🪝", tier:"bronze", pts:5, goal:5, cur:function(){ return S.pulls; } },
+    { id:"pull_25", name:"渐入佳境", desc:"累计抽卡 25 次", icon:"🧭", tier:"bronze", pts:10, goal:25, cur:function(){ return S.pulls; } },
+    { id:"pull_50", name:"熟能生巧", desc:"累计抽卡 50 次", icon:"⚓", tier:"silver", pts:15, goal:50, cur:function(){ return S.pulls; } },
+    { id:"pull_200", name:"两百抽", desc:"累计抽卡 200 次", icon:"🌊", tier:"silver", pts:20, goal:200, cur:function(){ return S.pulls; } },
+    { id:"pull_300", name:"三百抽", desc:"累计抽卡 300 次", icon:"🐚", tier:"gold", pts:25, goal:300, cur:function(){ return S.pulls; } },
+    { id:"pull_750", name:"七百五十抽", desc:"累计抽卡 750 次", icon:"🏴", tier:"gold", pts:35, goal:750, cur:function(){ return S.pulls; } },
+    { id:"pull_1500", name:"千五抽", desc:"累计抽卡 1500 次", icon:"👑", tier:"platinum", pts:50, goal:1500, cur:function(){ return S.pulls; } },
+    { id:"pull_3000", name:"三千抽", desc:"累计抽卡 3000 次", icon:"🌋", tier:"rainbow", pts:80, goal:3000, cur:function(){ return S.pulls; } },
+    { id:"own_3", name:"三人成行", desc:"收集 3 名角色", icon:"🤝", tier:"bronze", pts:10, goal:3, cur:function(){ return statOwned(); } },
+    { id:"own_5", name:"五人小队", desc:"收集 5 名角色", icon:"⛵", tier:"bronze", pts:10, goal:5, cur:function(){ return statOwned(); } },
+    { id:"own_20", name:"二十位伙伴", desc:"收集 20 名角色", icon:"🚩", tier:"silver", pts:15, goal:20, cur:function(){ return statOwned(); } },
+    { id:"own_25", name:"渐成气候", desc:"收集 25 名角色", icon:"🧭", tier:"silver", pts:15, goal:25, cur:function(){ return statOwned(); } },
+    { id:"own_75", name:"七十五人", desc:"收集 75 名角色", icon:"🌊", tier:"gold", pts:25, goal:75, cur:function(){ return statOwned(); } },
+    { id:"own_150", name:"百五舰队", desc:"收集 150 名角色", icon:"🚢", tier:"gold", pts:30, goal:150, cur:function(){ return statOwned(); } },
+    { id:"own_300", name:"三百勇士", desc:"收集 300 名角色", icon:"⚔", tier:"platinum", pts:40, goal:300, cur:function(){ return statOwned(); } },
+    { id:"own_600", name:"六百麾下", desc:"收集 600 名角色", icon:"👑", tier:"platinum", pts:55, goal:600, cur:function(){ return statOwned(); } },
+    { id:"own_1000", name:"千人群像", desc:"收集 1000 名角色", icon:"🌟", tier:"rainbow", pts:80, goal:1000, cur:function(){ return statOwned(); } },
+    { id:"own_1200", name:"千二传奇", desc:"收集 1200 名角色", icon:"🗺", tier:"rainbow", pts:90, goal:1200, cur:function(){ return statOwned(); } },
+    { id:"lr_3", name:"传说三人", desc:"收集 3 名 LR 角色", icon:"✨", tier:"gold", pts:40, goal:3, cur:function(){ return ownRarCount("LR"); } },
+    { id:"lr_5", name:"传说五人", desc:"收集 5 名 LR 角色", icon:"🌈", tier:"rainbow", pts:60, goal:5, cur:function(){ return ownRarCount("LR"); } },
+    { id:"ur_10", name:"十位皇级", desc:"收集 10 名 UR 角色", icon:"🔥", tier:"gold", pts:25, goal:10, cur:function(){ return ownRarCount("UR"); } },
+    { id:"ur_25", name:"二十五皇", desc:"收集 25 名 UR 角色", icon:"☠", tier:"platinum", pts:40, goal:25, cur:function(){ return ownRarCount("UR"); } },
+    { id:"ssr_10", name:"十名精英", desc:"收集 10 名 SSR 角色", icon:"💠", tier:"silver", pts:15, goal:10, cur:function(){ return ownRarCount("SSR"); } },
+    { id:"ssr_25", name:"二十五精英", desc:"收集 25 名 SSR 角色", icon:"💎", tier:"silver", pts:20, goal:25, cur:function(){ return ownRarCount("SSR"); } },
+    { id:"ssr_50", name:"五十精英", desc:"收集 50 名 SSR 角色", icon:"🔷", tier:"gold", pts:25, goal:50, cur:function(){ return ownRarCount("SSR"); } },
+    { id:"ssr_100", name:"百名精英", desc:"收集 100 名 SSR 角色", icon:"🏅", tier:"gold", pts:35, goal:100, cur:function(){ return ownRarCount("SSR"); } },
+    { id:"sr_50", name:"五十中坚", desc:"收集 50 名 SR 角色", icon:"🛡", tier:"bronze", pts:15, goal:50, cur:function(){ return ownRarCount("SR"); } },
+    { id:"sr_100", name:"百名中坚", desc:"收集 100 名 SR 角色", icon:"⚔", tier:"silver", pts:20, goal:100, cur:function(){ return ownRarCount("SR"); } },
+    { id:"sr_200", name:"两百中坚", desc:"收集 200 名 SR 角色", icon:"🗡", tier:"gold", pts:25, goal:200, cur:function(){ return ownRarCount("SR"); } },
+    { id:"sr_300", name:"三百中坚", desc:"收集 300 名 SR 角色", icon:"🏹", tier:"gold", pts:30, goal:300, cur:function(){ return ownRarCount("SR"); } },
+    { id:"r_100", name:"百名杂兵", desc:"收集 100 名 R 角色", icon:"🪨", tier:"bronze", pts:10, goal:100, cur:function(){ return ownRarCount("R"); } },
+    { id:"r_500", name:"五百杂兵", desc:"收集 500 名 R 角色", icon:"🧱", tier:"silver", pts:25, goal:500, cur:function(){ return ownRarCount("R"); } },
+    { id:"dup_2", name:"双胞胎", desc:"同一角色累计获得 2 次", icon:"👥", tier:"bronze", pts:10, goal:2, cur:function(){ return maxDup(); } },
+    { id:"dup_3", name:"三连", desc:"同一角色累计获得 3 次", icon:"🎯", tier:"bronze", pts:15, goal:3, cur:function(){ return maxDup(); } },
+    { id:"dup_5", name:"老主顾", desc:"同一角色累计获得 5 次", icon:"🔁", tier:"silver", pts:20, goal:5, cur:function(){ return maxDup(); } },
+    { id:"dup_20", name:"常客", desc:"同一角色累计获得 20 次", icon:"♻", tier:"gold", pts:40, goal:20, cur:function(){ return maxDup(); } },
+    { id:"ten_lr", name:"十连传说", desc:"一次十连获得 LR", icon:"🌟", tier:"rainbow", pts:60, goal:1, cur:function(){ return tenStat("tenLR"); } },
+    { id:"ten_ssr2", name:"双SSR", desc:"一次十连获得 2 名以上 SSR+", icon:"💠", tier:"gold", pts:40, goal:1, cur:function(){ return tenStat("tenSSR2"); } },
+    { id:"ten_sr3", name:"三SR", desc:"一次十连获得 3 名以上 SR+", icon:"🛡", tier:"gold", pts:30, goal:1, cur:function(){ return tenStat("tenSR3"); } },
+    { id:"ten_all_r", name:"十连全R", desc:"一次十连全部为 R", icon:"🪨", tier:"silver", pts:20, goal:1, cur:function(){ return tenStat("tenAllR"); } },
+    { id:"ten_9sr", name:"九星连珠", desc:"一次十连获得 9 名以上 SR+", icon:"🌌", tier:"rainbow", pts:60, goal:1, cur:function(){ return tenStat("ten9SR"); } },
+    { id:"single_ssr", name:"单抽精英", desc:"单抽获得 SSR 或更高", icon:"🎲", tier:"gold", pts:25, goal:1, cur:function(){ return tenStat("singleHigh"); } },
+    { id:"pity_3", name:"保底常客", desc:"累计触发 3 次硬保底", icon:"🛟", tier:"gold", pts:30, goal:3, cur:function(){ return S.pityHits; } },
+    { id:"ten_10", name:"十连十次", desc:"累计完成 10 次十连", icon:"🎰", tier:"silver", pts:20, goal:10, cur:function(){ return tenStat("ten"); } },
+    { id:"ten_50", name:"十连五十次", desc:"累计完成 50 次十连", icon:"🎟", tier:"gold", pts:40, goal:50, cur:function(){ return tenStat("ten"); } },
+    { id:"ten_100", name:"十连百次", desc:"累计完成 100 次十连", icon:"🎪", tier:"platinum", pts:60, goal:100, cur:function(){ return tenStat("ten"); } },
+    { id:"strawhat_5", name:"草帽一伙", desc:"收集 5 名草帽一伙成员", icon:"🏴", tier:"silver", pts:20, goal:5, cur:function(){ return ownAffCount("草帽一伙"); } },
+    { id:"strawhat_10", name:"草帽全员", desc:"收集 10 名草帽一伙成员", icon:"👒", tier:"gold", pts:40, goal:10, cur:function(){ return ownAffCount("草帽一伙"); } },
+    { id:"marine_10", name:"海军新星", desc:"收集 10 名海军成员", icon:"⚓", tier:"silver", pts:20, goal:10, cur:function(){ return ownAffCount("海军"); } },
+    { id:"marine_30", name:"海军中坚", desc:"收集 30 名海军成员", icon:"🎖", tier:"gold", pts:40, goal:30, cur:function(){ return ownAffCount("海军"); } },
+    { id:"shichibukai_7", name:"七武海", desc:"收集 7 名王下七武海相关角色", icon:"🐍", tier:"gold", pts:50, goal:7, cur:function(){ return ownAffCount("七武海"); } },
+    { id:"yonko_4", name:"四皇", desc:"收集 4 名四皇相关角色", icon:"👑", tier:"gold", pts:50, goal:4, cur:function(){ return ownAffCount("四皇"); } },
+    { id:"worst_5", name:"最恶世代", desc:"收集 5 名最恶世代成员", icon:"🌪", tier:"gold", pts:40, goal:5, cur:function(){ return ownAffCount("最恶世代"); } },
+    { id:"cp_5", name:"CP 谍报", desc:"收集 5 名 CP 相关角色", icon:"🕵", tier:"gold", pts:40, goal:5, cur:function(){ return ownAffCount("CP"); } },
+    { id:"top3", name:"三甲", desc:"收集排名前 3 的角色", icon:"🥇", tier:"rainbow", pts:80, goal:3, cur:function(){ return ownRankAtMost(3); } },
+    { id:"top10", name:"十强", desc:"收集排名前 10 的角色", icon:"🥈", tier:"platinum", pts:60, goal:10, cur:function(){ return ownRankAtMost(10); } },
+    { id:"top50", name:"五十强", desc:"收集排名前 50 的角色", icon:"🥉", tier:"gold", pts:40, goal:50, cur:function(){ return ownRankAtMost(50); } },
+    { id:"top100", name:"百强", desc:"收集排名前 100 的角色", icon:"🏅", tier:"gold", pts:30, goal:100, cur:function(){ return ownRankAtMost(100); } },
+    { id:"last_rank", name:"倒数第一", desc:"收集排名第 1567 名的角色", icon:"🐌", tier:"rainbow", pts:50, goal:1, cur:function(){ return S.owned[1567] ? 1 : 0; } },
+    { id:"pct_25", name:"图鉴四分之一", desc:"图鉴完成度达到 25%", icon:"📖", tier:"silver", pts:30, goal:25, cur:function(){ return ownedPct(); } },
+    { id:"pct_50", name:"图鉴半程", desc:"图鉴完成度达到 50%", icon:"📚", tier:"gold", pts:50, goal:50, cur:function(){ return ownedPct(); } },
+    { id:"pct_75", name:"图鉴四分之三", desc:"图鉴完成度达到 75%", icon:"🏛", tier:"rainbow", pts:80, goal:75, cur:function(){ return ownedPct(); } },
+    { id:"pct_90", name:"图鉴九成", desc:"图鉴完成度达到 90%", icon:"🌍", tier:"rainbow", pts:120, goal:90, cur:function(){ return ownedPct(); } },
+    { id:"pts_50", name:"初露锋芒", desc:"累计获得 50 答题积分", icon:"🪙", tier:"bronze", pts:5, goal:50, cur:function(){ return S.points; } },
+    { id:"pts_200", name:"小有积蓄", desc:"累计获得 200 答题积分", icon:"💰", tier:"bronze", pts:10, goal:200, cur:function(){ return S.points; } },
+    { id:"pts_500", name:"积分行家", desc:"累计获得 500 答题积分", icon:"🏦", tier:"silver", pts:15, goal:500, cur:function(){ return S.points; } },
+    { id:"pts_1000", name:"千分航海", desc:"累计获得 1000 答题积分", icon:"💎", tier:"gold", pts:25, goal:1000, cur:function(){ return S.points; } },
+    { id:"pts_3000", name:"积分巨匠", desc:"累计获得 3000 答题积分", icon:"👑", tier:"rainbow", pts:50, goal:3000, cur:function(){ return S.points; } },
+    { id:"pts_10000", name:"万分传说", desc:"累计获得 10000 答题积分", icon:"🌟", tier:"platinum", pts:100, goal:10000, cur:function(){ return S.points; } },
+    { id:"quiz_1", name:"初次作答", desc:"完成第 1 道答题", icon:"✏️", tier:"bronze", pts:5, goal:1, cur:function(){ return qz("answered"); } },
+    { id:"quiz_10", name:"答题新手", desc:"累计回答 10 道题", icon:"📝", tier:"bronze", pts:8, goal:10, cur:function(){ return qz("answered"); } },
+    { id:"quiz_50", name:"勤学好问", desc:"累计回答 50 道题", icon:"📖", tier:"silver", pts:12, goal:50, cur:function(){ return qz("answered"); } },
+    { id:"quiz_100", name:"百题斩", desc:"累计回答 100 道题", icon:"🗡", tier:"gold", pts:20, goal:100, cur:function(){ return qz("answered"); } },
+    { id:"quiz_250", name:"答题达人", desc:"累计回答 250 道题", icon:"🎓", tier:"gold", pts:25, goal:250, cur:function(){ return qz("answered"); } },
+    { id:"quiz_500", name:"学识渊博", desc:"累计回答 500 道题", icon:"📚", tier:"rainbow", pts:40, goal:500, cur:function(){ return qz("answered"); } },
+    { id:"quiz_1000", name:"题海王者", desc:"累计回答 1000 道题", icon:"🌊", tier:"platinum", pts:60, goal:1000, cur:function(){ return qz("answered"); } },
+    { id:"qcorrect_10", name:"答对十题", desc:"累计答对 10 道题", icon:"✅", tier:"bronze", pts:10, goal:10, cur:function(){ return qz("correct"); } },
+    { id:"qcorrect_50", name:"五十正确", desc:"累计答对 50 道题", icon:"🎯", tier:"silver", pts:15, goal:50, cur:function(){ return qz("correct"); } },
+    { id:"qcorrect_100", name:"百题百中", desc:"累计答对 100 道题", icon:"🏹", tier:"gold", pts:25, goal:100, cur:function(){ return qz("correct"); } },
+    { id:"qcorrect_250", name:"精准无误", desc:"累计答对 250 道题", icon:"🧠", tier:"rainbow", pts:40, goal:250, cur:function(){ return qz("correct"); } },
+    { id:"qcorrect_500", name:"答题宗师", desc:"累计答对 500 道题", icon:"🥇", tier:"platinum", pts:60, goal:500, cur:function(){ return qz("correct"); } },
+    { id:"qstreak_3", name:"三连正确", desc:"答题连续答对 3 题", icon:"🔥", tier:"bronze", pts:10, goal:3, cur:function(){ return qz("best"); } },
+    { id:"qstreak_5", name:"五连正确", desc:"答题连续答对 5 题", icon:"⚡", tier:"silver", pts:15, goal:5, cur:function(){ return qz("best"); } },
+    { id:"qstreak_10", name:"十连正确", desc:"答题连续答对 10 题", icon:"💥", tier:"gold", pts:25, goal:10, cur:function(){ return qz("best"); } },
+    { id:"qstreak_20", name:"二十连正确", desc:"答题连续答对 20 题", icon:"🌠", tier:"rainbow", pts:50, goal:20, cur:function(){ return qz("best"); } },
+    { id:"qperfect_1", name:"全对一次", desc:"一次答题全部答对", icon:"💯", tier:"silver", pts:15, goal:1, cur:function(){ return qz("perfect"); } },
+    { id:"qperfect_5", name:"五次全对", desc:"五次答题全部答对", icon:"🏅", tier:"gold", pts:30, goal:5, cur:function(){ return qz("perfect"); } },
+    { id:"qperfect_20", name:"二十次全对", desc:"二十次答题全部答对", icon:"🏆", tier:"platinum", pts:60, goal:20, cur:function(){ return qz("perfect"); } },
+    { id:"qr_R_10", name:"R 题专家", desc:"答对 10 道 R 角色题", icon:"🪨", tier:"bronze", pts:10, goal:10, cur:function(){ return qzRar("R"); } },
+    { id:"qr_R_50", name:"R 题大师", desc:"答对 50 道 R 角色题", icon:"🧱", tier:"silver", pts:20, goal:50, cur:function(){ return qzRar("R"); } },
+    { id:"qr_R_100", name:"R 题传说", desc:"答对 100 道 R 角色题", icon:"🗿", tier:"gold", pts:35, goal:100, cur:function(){ return qzRar("R"); } },
+    { id:"qr_SR_10", name:"SR 题行家", desc:"答对 10 道 SR 角色题", icon:"🔹", tier:"bronze", pts:10, goal:10, cur:function(){ return qzRar("SR"); } },
+    { id:"qr_SR_50", name:"SR 题大师", desc:"答对 50 道 SR 角色题", icon:"🔷", tier:"gold", pts:30, goal:50, cur:function(){ return qzRar("SR"); } },
+    { id:"qr_SSR_10", name:"SSR 题行家", desc:"答对 10 道 SSR 角色题", icon:"🔸", tier:"silver", pts:15, goal:10, cur:function(){ return qzRar("SSR"); } },
+    { id:"qr_SSR_30", name:"SSR 题大师", desc:"答对 30 道 SSR 角色题", icon:"🔶", tier:"gold", pts:35, goal:30, cur:function(){ return qzRar("SSR"); } },
+    { id:"qr_UR_5", name:"UR 题达人", desc:"答对 5 道 UR 角色题", icon:"🔺", tier:"gold", pts:25, goal:5, cur:function(){ return qzRar("UR"); } },
+    { id:"qr_UR_10", name:"UR 题大师", desc:"答对 10 道 UR 角色题", icon:"🔻", tier:"rainbow", pts:45, goal:10, cur:function(){ return qzRar("UR"); } },
+    { id:"qr_LR_1", name:"LR 题破冰", desc:"答对 1 道 LR 角色题", icon:"🌟", tier:"gold", pts:25, goal:1, cur:function(){ return qzRar("LR"); } },
+    { id:"qr_LR_3", name:"LR 题收藏家", desc:"答对 3 道 LR 角色题", icon:"✨", tier:"rainbow", pts:60, goal:3, cur:function(){ return qzRar("LR"); } },
+    { id:"qacc_80", name:"神准答题", desc:"答题正确率达到 80%（至少 50 题）", icon:"🎖", tier:"gold", pts:40, goal:80, cur:function(){ return qzAcc(); } },
+    { id:"qall_rar", name:"全稀有度制霸", desc:"五种稀有度的题目都至少答对 1 道", icon:"🌈", tier:"platinum", pts:50, goal:5, cur:function(){ return qzRarTypes(); } },
+    { id:"guess_play_1", name:"初试猜谜", desc:"完成第 1 局猜角色", icon:"🔎", tier:"bronze", pts:5, goal:1, cur:function(){ return gSt("played"); } },
+    { id:"guess_play_5", name:"猜谜新手", desc:"累计完成 5 局猜角色", icon:"🕵", tier:"bronze", pts:10, goal:5, cur:function(){ return gSt("played"); } },
+    { id:"guess_play_15", name:"猜谜常客", desc:"累计完成 15 局猜角色", icon:"🧭", tier:"silver", pts:15, goal:15, cur:function(){ return gSt("played"); } },
+    { id:"guess_play_30", name:"猜谜老手", desc:"累计完成 30 局猜角色", icon:"🗺", tier:"gold", pts:25, goal:30, cur:function(){ return gSt("played"); } },
+    { id:"guess_total_10", name:"十次试探", desc:"累计做出 10 次猜测", icon:"❓", tier:"bronze", pts:5, goal:10, cur:function(){ return gSt("guesses"); } },
+    { id:"guess_total_30", name:"三十次试探", desc:"累计做出 30 次猜测", icon:"🔍", tier:"bronze", pts:10, goal:30, cur:function(){ return gSt("guesses"); } },
+    { id:"guess_total_100", name:"百次推理", desc:"累计做出 100 次猜测", icon:"🧠", tier:"silver", pts:20, goal:100, cur:function(){ return gSt("guesses"); } },
+    { id:"guess_total_300", name:"三百次推理", desc:"累计做出 300 次猜测", icon:"📚", tier:"gold", pts:35, goal:300, cur:function(){ return gSt("guesses"); } },
+    { id:"guess_win_1", name:"首次命中", desc:"猜中第 1 个角色", icon:"🎯", tier:"bronze", pts:10, goal:1, cur:function(){ return gSt("wins"); } },
+    { id:"guess_win_3", name:"小有名气", desc:"累计猜中 3 个角色", icon:"🏅", tier:"bronze", pts:15, goal:3, cur:function(){ return gSt("wins"); } },
+    { id:"guess_win_10", name:"推理高手", desc:"累计猜中 10 个角色", icon:"🏆", tier:"silver", pts:25, goal:10, cur:function(){ return gSt("wins"); } },
+    { id:"guess_win_25", name:"猜谜大师", desc:"累计猜中 25 个角色", icon:"👑", tier:"gold", pts:40, goal:25, cur:function(){ return gSt("wins"); } },
+    { id:"guess_win_50", name:"猜谜传说", desc:"累计猜中 50 个角色", icon:"🌟", tier:"rainbow", pts:60, goal:50, cur:function(){ return gSt("wins"); } },
+    { id:"guess_streak_2", name:"连中两元", desc:"连续猜中 2 局", icon:"🔥", tier:"bronze", pts:10, goal:2, cur:function(){ return gSt("best"); } },
+    { id:"guess_streak_3", name:"三连胜", desc:"连续猜中 3 局", icon:"⚡", tier:"silver", pts:20, goal:3, cur:function(){ return gSt("best"); } },
+    { id:"guess_streak_5", name:"五连胜", desc:"连续猜中 5 局", icon:"💥", tier:"gold", pts:35, goal:5, cur:function(){ return gSt("best"); } },
+    { id:"guess_hint_1", name:"求助提示", desc:"使用第 1 次提示", icon:"💡", tier:"bronze", pts:5, goal:1, cur:function(){ return gSt("hints"); } },
+    { id:"guess_hint_10", name:"提示常客", desc:"累计使用 10 次提示", icon:"🔔", tier:"silver", pts:15, goal:10, cur:function(){ return gSt("hints"); } },
+    { id:"guess_hint_30", name:"提示达人", desc:"累计使用 30 次提示", icon:"📣", tier:"gold", pts:30, goal:30, cur:function(){ return gSt("hints"); } },
+    { id:"guess_reveal_1", name:"直面答案", desc:"第 1 次直接揭晓答案", icon:"👁", tier:"bronze", pts:10, goal:1, cur:function(){ return gSt("reveals"); } },
+    { id:"guess_reveal_5", name:"不再纠结", desc:"累计直接揭晓 5 次答案", icon:"🫣", tier:"silver", pts:20, goal:5, cur:function(){ return gSt("reveals"); } },
+    { id:"guess_fast_1", name:"三猜即中", desc:"3 次以内猜中 1 个角色", icon:"⚡", tier:"silver", pts:20, goal:1, cur:function(){ return gSt("fast"); } },
+    { id:"guess_fast_10", name:"神速推理", desc:"3 次以内猜中 10 个角色", icon:"🚀", tier:"gold", pts:40, goal:10, cur:function(){ return gSt("fast"); } },
+    { id:"guess_perfect_1", name:"一猜即中", desc:"第 1 次猜测就猜中", icon:"💯", tier:"gold", pts:30, goal:1, cur:function(){ return gSt("perfect"); } },
+    { id:"guess_perfect_3", name:"直觉三重", desc:"3 局都在第 1 次猜中", icon:"🔮", tier:"rainbow", pts:60, goal:3, cur:function(){ return gSt("perfect"); } },
+  ];
+  var ACH_FILTER = "ALL";
+
+  function achRows(){
+    return ACH_DEFS.map(function(a){
+      var raw = 0;
+      try{ raw = Number(a.cur()) || 0; }catch(e){ raw = 0; }
+      var cur = Math.max(0, Math.min(a.goal, raw));
+      return { a:a, cur:cur, done:!!S.ach[a.id], at:S.ach[a.id] || 0 };
+    });
+  }
+  function renderAchBadge(){
+    var n = 0;
+    ACH_DEFS.forEach(function(a){ if(S.ach[a.id]) n += 1; });
+    var b = $("#achBadge");
+    if(b){ b.textContent = n; b.hidden = (n === 0); }
+  }
+  function checkAch(){
+    var got = [];
+    ACH_DEFS.forEach(function(a){
+      if(S.ach[a.id]) return;
+      var cur = 0;
+      try{ cur = Number(a.cur()) || 0; }catch(e){ cur = 0; }
+      if(cur >= a.goal){ S.ach[a.id] = Date.now(); got.push(a); }
+    });
+    if(got.length){
+      save(); renderAchBadge();
+      if(currentTab === "ach") renderAch();
+    }
+    return got;
+  }
+  function renderAch(){
+    var rows = achRows();
+    var done = rows.filter(function(r){ return r.done; }).length;
+    var score = 0, totalPts = 0;
+    rows.forEach(function(r){ totalPts += r.a.pts; if(r.done) score += r.a.pts; });
+    $("#achDone").textContent = done;
+    $("#achScore").textContent = score;
+    $("#achRate").textContent = Math.round(done / rows.length * 100) + "%";
+    $("#achText").textContent = done + " / " + rows.length;
+    $("#achFill").style.width = (done / rows.length * 100) + "%";
+    $("#acntAll").textContent = rows.length;
+    $("#acntDone").textContent = done;
+    $("#acntTodo").textContent = rows.length - done;
+
+    var list = rows.filter(function(r){
+      if(ACH_FILTER === "DONE") return r.done;
+      if(ACH_FILTER === "TODO") return !r.done;
+      return true;
+    });
+    var grid = $("#achGrid");
+    if(!list.length){
+      grid.innerHTML = '<div class="empty">暂无该状态的成就</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function(r){
+      var a = r.a, pct = Math.round(r.cur / a.goal * 100);
+      return '<div class="ach tier-' + a.tier + (r.done ? ' done' : '') + '">' +
+        '<div class="ach-ico">' + a.icon + '</div>' +
+        '<div class="ach-body">' +
+          '<div class="ach-name"><b>' + a.name + '</b><span class="pts">+' + a.pts + '</span></div>' +
+          '<p>' + a.desc + '</p>' +
+          '<div class="ach-bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="ach-meta"><span>' + r.cur + ' / ' + a.goal + '</span><span>' + (r.done ? '已达成 · ' + fmtTime(r.at).slice(0,10) : '未达成') + '</span></div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+  $("#achFilters").addEventListener("click", function(e){
+    var b = e.target.closest(".fbtn");
+    if(!b) return;
+    ACH_FILTER = b.dataset.astate;
+    document.querySelectorAll("#achFilters .fbtn").forEach(function(x){ x.classList.toggle("on", x === b); });
+    renderAch();
+  });
+
+  /* ---------- history ---------- */
+  var histLimit = 40;
+  function renderHistory(){
+    var counts = { LR:0, UR:0, SSR:0, SR:0, R:0 };
+    S.history.forEach(function(h){
+      h.ranks.forEach(function(r){ counts[BY_RANK[r].rar] += 1; });
+    });
+    var tiles = [
+      { v:S.pulls, l:"累计抽卡", c:"#e9c877" },
+      { v:statOwned(), l:"已收集角色", c:"#8fd0ff" },
+      { v:counts.LR, l:"LR 获得", c:"#ffd76a" },
+      { v:counts.UR, l:"UR 获得", c:"#ff9d7a" },
+      { v:counts.SSR, l:"SSR 获得", c:"#c9a0ff" },
+      { v:counts.SR, l:"SR 获得", c:"#6fc4ff" },
+      { v:counts.R, l:"R 获得", c:"#9aa8bc" }
+    ];
+    $("#statsGrid").innerHTML = tiles.map(function(t){
+      return '<div class="tile" style="--tc:' + t.c + '"><b>' + t.v + '</b><span>' + t.l + '</span></div>';
+    }).join("");
+
+    var list = $("#histList");
+    if(!S.history.length){
+      list.innerHTML = '<div class="empty">暂无抽卡记录 · 去抽一发给海贼团添点新面孔吧</div>';
+      $("#histCount").textContent = "";
+      $("#histMoreWrap").hidden = true;
+      return;
+    }
+    $("#histCount").textContent = "共 " + S.history.length + " 条";
+    list.innerHTML = S.history.slice(0, histLimit).map(function(h){
+      var minis = h.ranks.map(function(r){
+        var c = BY_RANK[r];
+        var col = RARITY_COLOR[c.rar];
+        return '<div class="mini" data-rank="' + r + '" style="--mc:' + col + '" title="' + esc(c.cn) + '"><img loading="lazy" src="' + imgUrl(c.img) + '" alt=""><span style="color:' + col + '">' + c.rar + '</span></div>';
+      }).join("");
+      return '<div class="hist"><div class="hist-meta"><b>' + (h.label || (h.n === 1 ? "单抽" : "十连")) + '</b><span>' + fmtTime(h.t) + '</span></div><div class="hist-cards">' + minis + '</div></div>';
+    }).join("");
+    $("#histMoreWrap").hidden = S.history.length <= histLimit;
+  }
+  $("#histMoreBtn").addEventListener("click", function(){
+    histLimit += 40;
+    renderHistory();
+  });
+  $("#clearHist").addEventListener("click", function(){
+    if(!S.history.length) return toast("暂无记录");
+    if(!confirm("确定清空抽卡记录？已收集角色与保底计数会保留。")) return;
+    S.history = [];
+    save(); renderHistory(); renderRecent();
+    toast("抽卡记录已清空");
+  });
+  $("#resetAll").addEventListener("click", function(){
+    if(!confirm("确定重置全部存档？抽卡记录、已收集角色与保底计数都会被清空，且无法恢复。")) return;
+    S = defaultState();
+    save(); updateTop(); renderRecent(); renderHistory(); renderCollection();
+    renderAch(); renderAchBadge();
+    toast("存档已重置");
+  });
+
+  /* ---------- boot ---------- */
+  if(!SFX.isOn()) document.body.classList.add("muted");
+  $("#soundBtn").addEventListener("click", function(){
+    var on = SFX.toggle();
+    document.body.classList.toggle("muted", !on);
+    if(on) SFX.tap();
+  });
+  renderFan();
+  renderRecent();
+  updateTop();
+  renderCollection();
+  checkAch();
+  renderAchBadge();
+  renderAch();
+  if(!TOTAL){
+    document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#05070d;color:#e9c877;font-size:16px;text-align:center;padding:30px">角色数据加载失败：请确认 data.js 与 EN 文件夹位于同一目录。</div>');
+  }
+})();
+</script>
+</body>
+</html>
