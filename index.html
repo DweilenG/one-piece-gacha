@@ -478,6 +478,8 @@ footer.foot b{color:var(--gold);font-weight:500}
 
   /* ---------- about ---------- */
   .about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 8px;align-items:start}
+  .demo-card{grid-column:1/-1}
+  .demo-video{display:block;width:100%;max-width:720px;margin:0 auto;border-radius:12px;background:#000;border:1px solid var(--line);box-shadow:0 12px 30px rgba(50,35,15,.18)}
   .about-card{background:rgba(255,255,255,.022);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
   .about-card h3{font-family:var(--serif);font-size:15px;letter-spacing:.08em;margin:0 0 8px;color:var(--gold)}
   .about-card p,.about-card li{font-size:11.5px;line-height:1.9;color:var(--muted);margin:0 0 6px}
@@ -1022,10 +1024,24 @@ html.night .about-card b{color:#f2e9d8}
           <button type="button" data-bounty="num">数字</button>
         </div>
         <p class="about-note">汉字示例：三十亿贝里；数字示例：3,000,000,000 贝里。</p>
+        <p style="margin-top:14px">角色图片加载方式（切换后立即生效）：</p>
+        <div class="seg" id="imgSeg">
+          <button type="button" data-img="thumb">缩略图</button>
+          <button type="button" data-img="orig">原图</button>
+        </div>
+        <p class="about-note">缩略图为 220px WebP，加载更快、更省电，适合手机长期游玩；原图为 400px PNG，最清晰但更耗流量与内存。</p>
       </div>
       <div class="about-card">
         <h3>图鉴与成就</h3>
         <p>图鉴只显示已抽到的角色，可按稀有度、名称筛选。共 <b>148</b> 项成就，包含抽卡、收集与答题积分成就；答完一局后统一结算。</p>
+      </div>
+      <div class="about-card demo-card">
+        <h3>演示视频</h3>
+        <p>约 25 秒，快速了解抽卡、翻卡、图鉴、猜角色与夜间模式。点击播放。</p>
+        <video class="demo-video" controls preload="metadata" playsinline poster="media/poster.jpg">
+          <source src="media/demo.mp4" type="video/mp4">
+          你的浏览器不支持视频播放。
+        </video>
       </div>
       <div class="about-card">
         <h3>数据与存档</h3>
@@ -1395,8 +1411,20 @@ html.night .about-card b{color:#f2e9d8}
   document.addEventListener("keydown", function(){ SFX.unlock(); }, { once:true });
 
   function padRank(n){ return String(n).padStart(3,"0"); }
+  var IMG_KEY = "op_gacha_img";
+  function useThumbs(){
+    try{ return localStorage.getItem(IMG_KEY) !== "orig"; }catch(e){ return true; }
+  }
+  function encPath(f){
+    return String(f).split("/").map(function(x){ return encodeURIComponent(x); }).join("/");
+  }
   function imgUrl(f){
-    return "EN/" + String(f).split("/").map(function(x){ return encodeURIComponent(x); }).join("/");
+    var s = String(f);
+    if(useThumbs() && /\.png$/i.test(s)) s = "t/" + s.replace(/\.png$/i, ".webp");
+    return "EN/" + encPath(s);
+  }
+  function origUrl(f){
+    return "EN/" + encPath(f);
   }
   function fmtTime(t){
     var d = new Date(t);
@@ -1917,6 +1945,31 @@ html.night .about-card b{color:#f2e9d8}
   }
   renderBountySeg();
 
+  function renderImgSeg(){
+    var box = document.getElementById("imgSeg");
+    if(!box) return;
+    var m = useThumbs() ? "thumb" : "orig";
+    box.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.dataset.img === m); });
+  }
+  var imgBox = document.getElementById("imgSeg");
+  if(imgBox){
+    imgBox.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-img]");
+      if(!b) return;
+      try{
+        if(b.dataset.img === "orig") localStorage.setItem(IMG_KEY, "orig");
+        else localStorage.removeItem(IMG_KEY);
+      }catch(err){}
+      renderImgSeg();
+      renderFan(); renderRecent();
+      if(currentTab === "collection") renderCollection();
+      if(currentTab === "history") renderHistory();
+      if(currentTab === "guess") renderGuess();
+      toast(b.dataset.img === "orig" ? "已切换为原图" : "已切换为缩略图");
+    });
+  }
+  renderImgSeg();
+
   /* ---------- tabs ---------- */
   var currentTab = "gacha";
   function switchTab(name){
@@ -1931,7 +1984,7 @@ html.night .about-card b{color:#f2e9d8}
     if(name === "collection") renderCollection();
     if(name === "ach") renderAch();
     if(name === "history") renderHistory();
-    if(name === "about") renderBountySeg();
+    if(name === "about"){ renderBountySeg(); renderImgSeg(); }
     window.scrollTo({ top:0, behavior:"smooth" });
   }
   document.querySelectorAll(".tab").forEach(function(b){
@@ -2389,7 +2442,7 @@ html.night .about-card b{color:#f2e9d8}
     ctx.fillText((results.length === 1 ? "单抽" : "十连") + " · 最高 " + best, W / 2, 228);
     ctx.fillStyle = "#8b96ac"; ctx.font = "18px system-ui,sans-serif";
     ctx.fillText(new Date().toLocaleString("zh-CN", { hour12:false }), W / 2, 262);
-    var imgs = results.map(function(x){ return shareImage(imgUrl(x.c.img)); });
+    var imgs = results.map(function(x){ return shareImage(origUrl(x.c.img)); });
     return Promise.all(imgs).then(function(list){
       if(results.length === 1){
         shareCard(ctx, W / 2 - 210, 320, 420, 567, results[0], list[0]);
