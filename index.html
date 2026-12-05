@@ -1278,6 +1278,7 @@ html.night .about-card b{color:#f2e9d8}
     catch(e){
       if(!saveWarned){ saveWarned = true; toast("存档写入失败：浏览器存储空间不足或被禁用"); }
     }
+    try{ if(window.__opStats) window.__opStats(); }catch(e){}
   }
 
   /* ---------- helpers ---------- */
@@ -3175,8 +3176,51 @@ html.night .about-card b{color:#f2e9d8}
   var el = document.getElementById("onlineNum");
   if(!el || typeof mqtt === "undefined") return;
   var NS = "opgacha/online/v1";
+  var STAT_NS = "opgacha/stats/v1";
   var id = "c" + Math.random().toString(36).slice(2, 10);
-  var seen = {}, client = null;
+  var seen = {}, client = null, statClient = null;
+  var statsPid = "", statsLast = 0;
+
+  function localGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function localSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function getStatsPid(){
+    var p = localGet("op_gacha_pid");
+    if(!p){
+      p = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      localSet("op_gacha_pid", p);
+    }
+    return p;
+  }
+  function publishStats(force){
+    if(!statClient || !statClient.connected) return "offline";
+    var now = Date.now();
+    if(!force && now - statsLast < 5000) return "throttle";
+    var raw = localGet("op_gacha_save_v1");
+    var s = null;
+    try{ s = raw ? JSON.parse(raw) : null; }catch(e){ return "parsefail"; }
+    if(!s) return "nosave";
+    var pulls = Number(s.pulls) || 0;
+    var first = Number(localGet("op_gacha_first")) || 0;
+    if(pulls > 0 && !first){
+      first = now;
+      localSet("op_gacha_first", String(first));
+    }
+    if(!pulls && !first) return "noplay";
+    statsPid = getStatsPid();
+    var owned = s.owned ? Object.keys(s.owned).length : 0;
+    var ach = s.ach ? Object.keys(s.ach).length : 0;
+    var msg = {
+      v: 1, id: statsPid, pulls: pulls, owned: owned, ach: ach,
+      first: first || now, last: now
+    };
+    try{
+      statClient.publish(STAT_NS + "/" + statsPid, JSON.stringify(msg), {qos:0, retain:true});
+      statsLast = now;
+      return "ok";
+    }catch(e){ return "err:" + e.message; }
+  }
+  window.__opStats = function(){ publishStats(true); };
+  window.__opStatsDebug = function(){ return publishStats(true); };
   function render(){
     var now = Date.now(), n = 0;
     for(var k in seen){ if(now - seen[k] < 65000) n++; }
@@ -3199,6 +3243,7 @@ html.night .about-card b{color:#f2e9d8}
     el.classList.remove("off");
     client.subscribe(NS + "/#", {qos:0});
     beat();
+    publishStats(true);
   });
   client.on("message", function(topic, payload){
     var key = topic.slice(NS.length + 1);
@@ -3209,7 +3254,20 @@ html.night .about-card b{color:#f2e9d8}
     render();
   });
   client.on("error", function(){ el.classList.add("off"); el.textContent = "—"; });
+  try{
+    statClient = mqtt.connect("wss://test.mosquitto.org:8081/mqtt", {
+      clientId: "opstat_" + id, clean: true, connectTimeout: 8000,
+      reconnectPeriod: 6000, keepalive: 30, protocolVersion: 4
+    });
+    statClient.on("connect", function(){ publishStats(true); });
+    statClient.on("error", function(){});
+  }catch(e){ statClient = null; }
   setInterval(beat, 20000);
+  setInterval(function(){ publishStats(false); }, 30000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") publishStats(true);
+  });
+  window.addEventListener("pagehide", function(){ publishStats(true); });
   setInterval(function(){
     var now = Date.now(), changed = false;
     for(var k in seen){ if(now - seen[k] > 65000){ delete seen[k]; changed = true; } }
