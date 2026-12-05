@@ -37,7 +37,7 @@ body::before{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
   mix-blend-mode:overlay;
 }
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
 .star{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:twinkle 4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.75;transform:scale(1.15)}}
 .wrap{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:0 22px}
@@ -740,6 +740,12 @@ html.night .gcell.gno{background:#141c2a;color:#a99a82;border-color:rgba(255,255
 html.night .gcell.gok{background:#15301f;color:#9fe0b4;border-color:#3f8f5f}
 html.night .gcell.gnear{background:#2a2412;color:#e6cf8a;border-color:#8a7430}
 html.night .gname b{color:#f2e9d8}
+.ach{content-visibility:auto;contain-intrinsic-size:120px}
+.hist-row{content-visibility:auto;contain-intrinsic-size:90px}
+@media(prefers-reduced-motion:reduce){.star{animation:none}}
+.tab-hidden .star{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.star{animation:none}}
+.tab-hidden .star{animation-play-state:paused}
 html.night .sug img,html.night .gname img{background:#0b1220}
 html.night body.share-mode{background:radial-gradient(900px 500px at 50% 0%,#162033,#0a0f1a 65%,#070b12)}
 html.night .share-kicker{color:#d8b36a}
@@ -1292,9 +1298,17 @@ html.night .about-card b{color:#f2e9d8}
       }
     });
   }
-  var __barObs = new MutationObserver(function(){ bindBackBars(); });
+  var __barRaf = 0;
+  var __barObs = new MutationObserver(function(){
+    if(__barRaf) return;
+    __barRaf = requestAnimationFrame(function(){ __barRaf = 0; bindBackBars(); });
+  });
   __barObs.observe(document.body, { childList: true, subtree: true });
   bindBackBars();
+
+  document.addEventListener("visibilitychange", function(){
+    document.body.classList.toggle("tab-hidden", document.hidden);
+  });
 
   /* ---------- sound ---------- */
   var SFX = (function(){
@@ -1313,6 +1327,13 @@ html.night .about-card b{color:#f2e9d8}
       if(ctx.state === "suspended") ctx.resume();
       return ctx;
     }
+    var idleTimer = null;
+    function armIdle(){
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function(){
+        if(ctx && ctx.state === "running"){ try{ ctx.suspend(); }catch(e){} }
+      }, 3000);
+    }
     function tone(freq, dur, type, vol, delay, endFreq){
       var c = ensure(); if(!c) return;
       var t = c.currentTime + (delay || 0);
@@ -1324,7 +1345,7 @@ html.night .about-card b{color:#f2e9d8}
       g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(master);
-      o.start(t); o.stop(t + dur + 0.03);
+      o.start(t); o.stop(t + dur + 0.03); armIdle();
     }
     function noise(dur, vol, freq, delay){
       var c = ensure(); if(!c) return;
@@ -1337,7 +1358,7 @@ html.night .about-card b{color:#f2e9d8}
       var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 900; f.Q.value = 0.7;
       var g = c.createGain(); g.gain.value = vol;
       src.connect(f); f.connect(g); g.connect(master);
-      src.start(t);
+      src.start(t); armIdle();
     }
     var REVEAL = {
       R:   [[196,.10,"triangle",.05]],
@@ -1511,7 +1532,7 @@ html.night .about-card b{color:#f2e9d8}
 
   /* ---------- stars ---------- */
   (function stars(){
-    var box = $("#stars"), n = 110, html = "";
+    var box = $("#stars"), n = window.matchMedia("(max-width:700px)").matches ? 36 : 90, html = "";
     for(var i=0;i<n;i++){
       var s = (Math.random()*2.2+0.5).toFixed(2);
       html += '<i class="star" style="left:' + (Math.random()*100).toFixed(2) + '%;top:' + (Math.random()*100).toFixed(2) +
@@ -2475,8 +2496,16 @@ html.night .about-card b{color:#f2e9d8}
     var n = lastN;
     draw(n, true);
   });
-  $("#closeResult").addEventListener("click", function(){ $("#overlay").classList.remove("show"); setTimeout(flushAch, 120); });
-  $("#overlay").addEventListener("click", function(e){ if(e.target === this){ this.classList.remove("show"); setTimeout(flushAch, 120); } });
+  function releaseResultImages(){
+    if($("#overlay").classList.contains("show")) return;
+    var g = $("#resultGrid"); if(g) g.innerHTML = "";
+  }
+  $("#closeResult").addEventListener("click", function(){
+    $("#overlay").classList.remove("show"); setTimeout(flushAch, 120); setTimeout(releaseResultImages, 450);
+  });
+  $("#overlay").addEventListener("click", function(e){
+    if(e.target === this){ this.classList.remove("show"); setTimeout(flushAch, 120); setTimeout(releaseResultImages, 450); }
+  });
 
   /* ---------- flip / detail delegation ---------- */
   document.addEventListener("click", function(e){
@@ -2535,11 +2564,19 @@ html.night .about-card b{color:#f2e9d8}
     $("#detailInfo").innerHTML = html;
     $("#detailModal").classList.add("show");
   }
-  $("#closeDetail").addEventListener("click", function(){ $("#detailModal").classList.remove("show"); });
-  $("#detailModal").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("show"); });
+  function releaseDetailImages(){
+    if($("#detailModal").classList.contains("show")) return;
+    $("#detailCardSlot").innerHTML = ""; $("#detailInfo").innerHTML = "";
+  }
+  $("#closeDetail").addEventListener("click", function(){
+    $("#detailModal").classList.remove("show"); setTimeout(releaseDetailImages, 350);
+  });
+  $("#detailModal").addEventListener("click", function(e){
+    if(e.target === this){ this.classList.remove("show"); setTimeout(releaseDetailImages, 350); }
+  });
 
   /* ---------- collection ---------- */
-  var collState = { rar:"ALL", q:"", limit:120 };
+  var collState = { rar:"ALL", q:"", limit:80 };
   var collTimer = null;
   function filtered(){
     var q = collState.q.trim().toLowerCase();
@@ -2602,7 +2639,7 @@ html.night .about-card b{color:#f2e9d8}
     }, 120);
   });
   $("#moreBtn").addEventListener("click", function(){
-    collState.limit += 180;
+    collState.limit += 120;
     renderCollection();
   });
   $("#grid").addEventListener("click", function(e){
