@@ -1388,6 +1388,22 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
   })();
 
   /* ---------- card markup ---------- */
+  var IMG_WARM = {}, gCardSeq = 0, detailSeq = 0;
+  function preloadImage(src){
+    return new Promise(function(resolve){
+      if(!src || IMG_WARM[src]) return resolve();
+      var done = false, im = new Image();
+      function fin(){ if(done) return; done = true; IMG_WARM[src] = "ok"; resolve(); }
+      im.onload = function(){
+        if(im.decode) im.decode().then(fin, fin); else fin();
+      };
+      im.onerror = function(){ IMG_WARM[src] = "err"; done = true; resolve(); };
+      im.src = src;
+      if(im.complete && im.naturalWidth) fin();
+      setTimeout(fin, 1600);
+    });
+  }
+
   function cardHTML(c, opt){
     opt = opt || {};
     var owned = !!S.owned[c.rank];
@@ -1406,7 +1422,7 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     var h = '<article class="' + cls + '" data-rank="' + c.rank + '" tabindex="0" role="button" aria-label="' + esc(c.cn) + ' · ' + c.rar + ' · NO.' + c.rank + '">' +
       '<div class="card-inner">' +
         '<div class="face front">' +
-          '<div class="imgbox"><img loading="lazy" decoding="async" src="' + imgUrl(c.img) + '" alt="' + esc(c.cn) + '"></div>' +
+          '<div class="imgbox"><img loading="' + (opt.eager ? "eager" : "lazy") + '" decoding="async" src="' + imgUrl(c.img) + '" alt="' + esc(c.cn) + '"></div>' +
           '<span class="rarity">' + c.rar + '</span>' +
           '<span class="no">NO.<b>' + padRank(c.rank) + '</b></span>' +
           (opt.isNew ? '<span class="new">NEW</span>' : '') +
@@ -1615,14 +1631,20 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
   function gShowCard(rank, isNewArg, revealedArg){
     var c = BY_RANK[rank];
     if(!c) return;
+    var seq = ++gCardSeq;
     var isNew = (typeof isNewArg === "boolean") ? isNewArg : !!(gState && gState.grantNew);
     var rev = (typeof revealedArg === "boolean") ? revealedArg : !!(gState && gState.revealed);
-    $("#guessCardEyebrow").textContent = rev ? "答 案 揭 晓" : "猜 中 了";
-    $("#guessCardSlot").innerHTML = cardHTML(c, { isNew: isNew });
-    $("#guessCardText").innerHTML = '<b>' + esc(c.cn) + '</b><span>NO.' + c.rank + ' · ' + esc(c.en) + ' · ' + (isNew ? 'NEW' : '重复获得') + '</span>';
-    $("#guessCardModal").classList.add("show");
+    preloadImage(imgUrl(c.img)).then(function(){
+      if(seq !== gCardSeq) return;
+      $("#guessCardEyebrow").textContent = rev ? "答 案 揭 晓" : "猜 中 了";
+      $("#guessCardSlot").innerHTML = cardHTML(c, { isNew: isNew });
+      var im = $("#guessCardSlot img");
+      if(im) im.loading = "eager";
+      $("#guessCardText").innerHTML = '<b>' + esc(c.cn) + '</b><span>NO.' + c.rank + ' · ' + esc(c.en) + ' · ' + (isNew ? 'NEW' : '重复获得') + '</span>';
+      $("#guessCardModal").classList.add("show");
+    });
   }
-  function gCloseCard(){ $("#guessCardModal").classList.remove("show"); setTimeout(flushAch, 120); }
+  function gCloseCard(){ gCardSeq++; $("#guessCardModal").classList.remove("show"); setTimeout(flushAch, 120); }
   function renderGuess(){
     if(!gState || !BY_RANK[gState.secret] || !Array.isArray(gState.guesses)) gState = gLoad();
     if(!gState) { gNew(); return; }
@@ -2140,7 +2162,7 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     lastBest = best;
     grid.className = "result-grid" + (results.length === 1 ? " one" : "");
     grid.innerHTML = results.map(function(x){
-      return cardHTML(x.c, { isNew:x.isNew });
+      return cardHTML(x.c, { isNew:x.isNew, eager:true });
     }).join("");
     var summary = (results.length === 1 ? "单抽" : "十连") + " · 最高 <b>" + best + "</b>" + (newOnes ? " · 新角色 <b>" + newOnes + "</b>" : "") + (lastQuizSummary ? " · " + lastQuizSummary : "");
     $("#resultSub").innerHTML = summary;
@@ -2389,8 +2411,11 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
   function openDetail(rank){
     var c = BY_RANK[rank];
     if(!c) return;
-    var own = S.owned[rank];
-    $("#detailCardSlot").innerHTML = cardHTML(c);
+    var seq = ++detailSeq;
+    preloadImage(imgUrl(c.img)).then(function(){
+      if(seq !== detailSeq) return;
+      var own = S.owned[rank];
+      $("#detailCardSlot").innerHTML = cardHTML(c, { eager:true });
     var dt = detailOf(rank);
     var prof = DFIELDS.map(function(f){
       var v = dt[f.i] || "";
@@ -2409,11 +2434,12 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
       '<div class="kv"><span>排 名</span><b>第 ' + c.rank + ' 名 / 1567</b></div>' +
       (own ? '<div class="kv"><span>获得时间</span><b>' + fmtTime(own.t) + '</b></div>' : '<div class="kv"><span>获得时间</span><b>—</b></div>') +
       '<p class="hint2">点击卡面可翻至背面，查看所属与角色档案。</p>';
-    $("#detailInfo").innerHTML = html;
-    $("#detailModal").classList.add("show");
+      $("#detailInfo").innerHTML = html;
+      $("#detailModal").classList.add("show");
+    });
   }
-  $("#closeDetail").addEventListener("click", function(){ $("#detailModal").classList.remove("show"); });
-  $("#detailModal").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("show"); });
+  $("#closeDetail").addEventListener("click", function(){ detailSeq++; $("#detailModal").classList.remove("show"); });
+  $("#detailModal").addEventListener("click", function(e){ if(e.target === this){ detailSeq++; this.classList.remove("show"); } });
 
   /* ---------- collection ---------- */
   var collState = { rar:"ALL", q:"", limit:120 };
@@ -2845,7 +2871,7 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
   if(shareRank && BY_RANK[shareRank]){
     document.body.classList.add("share-mode");
     document.title = "有人分享了这张卡｜ONE PIECE 角色抽卡";
-    $("#shareCardSlot").innerHTML = cardHTML(BY_RANK[shareRank], { isNew:false });
+    $("#shareCardSlot").innerHTML = cardHTML(BY_RANK[shareRank], { isNew:false, eager:true });
     $("#shareCta").addEventListener("click", function(){ location.href = location.pathname; });
   }
   renderFan();
