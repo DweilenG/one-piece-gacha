@@ -1310,9 +1310,10 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
   }
   var achQueue = [];
+  var resultPending = false;
   function achIsBlocked(){
     var ov = $("#overlay"), q = $("#quizOverlay"), g = $("#guessCardModal");
-    return (ov && ov.classList.contains("show")) || (q && q.classList.contains("show")) || (g && g.classList.contains("show")) || !!gCardTimer;
+    return resultPending || (ov && ov.classList.contains("show")) || (q && q.classList.contains("show")) || (g && g.classList.contains("show")) || !!gCardTimer;
   }
   function flushAch(){
     if(!achQueue.length || achIsBlocked()) return;
@@ -2150,8 +2151,10 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     }, 600);
   }
 
-  var lastN = 10, lastResults = [], lastBest = "R", lastQuizSummary = "";
+  var lastN = 10, lastResults = [], lastBest = "R", lastQuizSummary = "", resultSeq = 0;
   function showResults(results, newOnes){
+    var seq = ++resultSeq;
+    resultPending = true;
     lastN = results.length;
     lastResults = results;
     var grid = $("#resultGrid");
@@ -2161,19 +2164,24 @@ body.share-mode #shareView{display:flex;flex-direction:column;align-items:center
     });
     lastBest = best;
     grid.className = "result-grid" + (results.length === 1 ? " one" : "");
-    grid.innerHTML = results.map(function(x){
+    var cardsHTML = results.map(function(x){
       return cardHTML(x.c, { isNew:x.isNew, eager:true });
     }).join("");
     var summary = (results.length === 1 ? "单抽" : "十连") + " · 最高 <b>" + best + "</b>" + (newOnes ? " · 新角色 <b>" + newOnes + "</b>" : "") + (lastQuizSummary ? " · " + lastQuizSummary : "");
-    $("#resultSub").innerHTML = summary;
-    $("#overlay").classList.add("show");
-    SFX.reveal(results.map(function(x){ return x.c.rar; }));
-    if(best === "LR" || best === "UR"){
-      var fl = $("#flash");
-      fl.classList.remove("go");
-      void fl.offsetWidth;
-      fl.classList.add("go");
-    }
+    Promise.all(results.map(function(x){ return preloadImage(imgUrl(x.c.img)); })).then(function(){
+      if(seq !== resultSeq) return;
+      grid.innerHTML = cardsHTML;
+      $("#resultSub").innerHTML = summary;
+      $("#overlay").classList.add("show");
+      resultPending = false;
+      SFX.reveal(results.map(function(x){ return x.c.rar; }));
+      if(best === "LR" || best === "UR"){
+        var fl = $("#flash");
+        fl.classList.remove("go");
+        void fl.offsetWidth;
+        fl.classList.add("go");
+      }
+    });
   }
 
   var quizToggle = $("#quizToggle");
