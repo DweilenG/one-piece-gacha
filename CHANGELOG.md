@@ -5,7 +5,18 @@
 - 主站：<https://dweileng.github.io/one-piece-gacha/>
 - 备用站：<https://op-gacha-1567.surge.sh/>
 - 存档键：`op_gacha_save_v1`
-- 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`
+- 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`
+- 匿名键：`op_gacha_pid`、`op_gacha_first`
+
+## 2026-12-05 · v1.1
+
+### 公开排行榜
+- 新增「排行」页：全站累计抽卡榜 TOP 50、上榜玩家数、全站总抽数、自己的排名。
+- 玩家可填写最多 12 字的公开昵称，保存在 `op_gacha_nick`；保存后立即上报并刷新榜单。
+- 匿名统计通过 MQTT 保留消息汇总，约每 30 秒更新；清除站点数据后会以新玩家身份重新上榜。
+
+### 数据与合规
+- 仅上报抽卡数、收集数、成就数与昵称，不采集账号或设备信息；公共主题数据可被伪造，榜单为近似统计。
 
 ## 2026-12-05 · v1.0
 

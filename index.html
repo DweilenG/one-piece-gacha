@@ -784,6 +784,41 @@ html.night .share-kicker{color:#d8b36a}
 html.night .share-title{color:#f2e9d8}
 html.night .share-sub,html.night .share-tap{color:#a99a82}
 html.night .about-card b{color:#f2e9d8}
+  .rank-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 14px}
+  .rank-stat{padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+  .rank-stat span{font-size:10px;color:var(--muted);letter-spacing:.08em}
+  .rank-stat b{display:block;margin-top:6px;font-family:Georgia,serif;font-size:24px;color:var(--gold)}
+  .rank-nick{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:8px}
+  .rank-nick-copy b{font-size:14px}
+  .rank-nick-copy p{font-size:11px;color:var(--muted);margin-top:4px}
+  .nick-form{display:flex;gap:8px;flex:1;max-width:430px}
+  .nick-form input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:12px;outline:none}
+  .nick-form input:focus{border-color:var(--gold)}
+  .nick-form button{flex:none;padding:10px 16px;border:1px solid var(--gold);border-radius:10px;background:var(--gold);color:#1a1206;font-size:12px;font-weight:600;cursor:pointer}
+  .rank-list{display:flex;flex-direction:column;gap:6px}
+  .rank-row{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .rank-row.me{border-color:rgba(154,111,31,.6);box-shadow:0 0 0 2px rgba(154,111,31,.12)}
+  .rank-no{font-family:Georgia,serif;font-size:16px;color:var(--muted);text-align:center}
+  .rank-row:nth-child(1) .rank-no{color:#c9942b;font-size:20px}
+  .rank-row:nth-child(2) .rank-no{color:#8a8f98;font-size:18px}
+  .rank-row:nth-child(3) .rank-no{color:#a9743f;font-size:18px}
+  .rank-name{min-width:0}
+  .rank-name b{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rank-name small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+  .rank-pull{font-family:Georgia,serif;font-size:18px;color:var(--gold);white-space:nowrap}
+  .rank-pull small{font-size:9px;color:var(--muted);margin-left:2px}
+  .rank-empty{padding:26px;text-align:center;color:var(--muted);font-size:12px;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+  .rank-note{margin:10px 0 24px;font-size:10px;color:var(--muted);line-height:1.7}
+  @media(max-width:620px){
+    .rank-summary{gap:6px}
+    .rank-stat{padding:10px 11px}
+    .rank-stat span{font-size:9px}
+    .rank-stat b{font-size:18px;margin-top:4px}
+    .rank-nick{flex-direction:column;align-items:stretch;gap:10px;padding:13px}
+    .nick-form{max-width:none}
+    .rank-row{grid-template-columns:30px 1fr auto;gap:8px;padding:10px 12px}
+    .rank-pull{font-size:15px}
+  }
 </style>
 </head>
 <body>
@@ -815,6 +850,7 @@ html.night .about-card b{color:#f2e9d8}
     <button class="tab" data-tab="collection"><span class="dot"></span>图 鉴</button>
     <button class="tab" data-tab="ach"><span class="dot"></span>成 就<span class="tab-badge" id="achBadge">0</span></button>
     <button class="tab" data-tab="history"><span class="dot"></span>记 录</button>
+    <button class="tab" data-tab="rank"><span class="dot"></span>排 行</button>
     <button class="tab" data-tab="about"><span class="dot"></span>关 于</button>
     <button class="sound-btn" id="soundBtn" type="button" aria-label="音效开关" title="音效开关">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -1008,6 +1044,25 @@ html.night .about-card b{color:#f2e9d8}
       <button class="ghost" id="resetAll" type="button">重置全部存档</button>
     </div>
   </section>
+  <!-- ================= RANK ================= -->
+  <section id="view-rank" hidden>
+    <div class="coll-title" style="margin:22px 0 0"><h2>排行榜</h2><p>LEADERBOARD · 全站玩家累计抽卡</p></div>
+    <div class="rank-summary">
+      <div class="rank-stat"><span>上榜玩家</span><b id="rankPlayers">0</b></div>
+      <div class="rank-stat"><span>全站累计抽卡</span><b id="rankTotal">0</b></div>
+      <div class="rank-stat"><span>你的排名</span><b id="rankMe">—</b></div>
+    </div>
+    <div class="rank-nick">
+      <div class="rank-nick-copy"><b>你的昵称</b><p>保存后会公开展示在排行榜上，最多 12 个字</p></div>
+      <div class="nick-form">
+        <input id="nickInput" maxlength="12" placeholder="输入昵称，例如：草帽小子" autocomplete="nickname">
+        <button id="nickSave" type="button">保存昵称</button>
+      </div>
+    </div>
+    <div class="section-head"><h3>累计抽卡榜</h3><span>TOP 50</span></div>
+    <div class="rank-list" id="rankList"></div>
+    <p class="rank-note">排行榜来自玩家匿名上报，昵称会公开展示；数据约每 30 秒更新，清除浏览器数据后会以新玩家身份重新上榜。</p>
+  </section>
   <!-- ================= ABOUT ================= -->
   <section id="view-about" hidden>
     <div class="coll-title" style="margin:22px 0 0"><h2>关于</h2><p>ABOUT · 规则与说明</p></div>
@@ -1063,7 +1118,7 @@ html.night .about-card b{color:#f2e9d8}
       </div>
       <div class="about-card">
         <h3>图鉴与成就</h3>
-        <p>图鉴只显示已抽到的角色，可按稀有度、名称筛选。共 <b>148</b> 项成就，包含抽卡、收集与答题积分成就；答完一局后统一结算。</p>
+        <p>图鉴只显示已抽到的角色，可按稀有度、名称筛选。共 <b>148</b> 项成就，包含抽卡、收集与答题积分成就；答完一局后统一结算。排行榜会公开显示玩家昵称与累计抽卡数，可在“排行”页填写或修改昵称。</p>
       </div>
       <div class="about-card">
         <h3>数据与存档</h3>
@@ -2043,7 +2098,7 @@ html.night .about-card b{color:#f2e9d8}
   var currentTab = "gacha";
   function switchTab(name){
     currentTab = name;
-    ["gacha","guess","collection","ach","history","about"].forEach(function(k){
+    ["gacha","guess","collection","ach","history","rank","about"].forEach(function(k){
       $("#view-" + k).hidden = (k !== name);
     });
     document.querySelectorAll(".tab").forEach(function(b){
@@ -3178,6 +3233,7 @@ html.night .about-card b{color:#f2e9d8}
   var STAT_NS = "opgacha/stats/v1";
   var id = "c" + Math.random().toString(36).slice(2, 10);
   var seen = {}, client = null, statClient = null;
+  var rankMap = {};
   var statsPid = "", statsLast = 0;
 
   function localGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -3189,6 +3245,11 @@ html.night .about-card b{color:#f2e9d8}
       localSet("op_gacha_pid", p);
     }
     return p;
+  }
+  function getNick(){
+    var n = localGet("op_gacha_nick") || "";
+    n = n.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 12);
+    return n;
   }
   function publishStats(force){
     if(!statClient || !statClient.connected) return "offline";
@@ -3210,11 +3271,13 @@ html.night .about-card b{color:#f2e9d8}
     var ach = s.ach ? Object.keys(s.ach).length : 0;
     var msg = {
       v: 1, id: statsPid, pulls: pulls, owned: owned, ach: ach,
-      first: first || now, last: now
+      nick: getNick(), first: first || now, last: now
     };
     try{
       statClient.publish(STAT_NS + "/" + statsPid, JSON.stringify(msg), {qos:0, retain:true});
       statsLast = now;
+      rankMap[statsPid] = msg;
+      if(window.__rank && window.__rank.render) window.__rank.render();
       return "ok";
     }catch(e){ return "err:" + e.message; }
   }
@@ -3258,8 +3321,22 @@ html.night .about-card b{color:#f2e9d8}
       clientId: "opstat_" + id, clean: true, connectTimeout: 8000,
       reconnectPeriod: 6000, keepalive: 30, protocolVersion: 4
     });
-    statClient.on("connect", function(){ publishStats(true); });
+    statClient.on("connect", function(){
+      statClient.subscribe(STAT_NS + "/#", {qos:0});
+      publishStats(true);
+    });
+    statClient.on("message", function(topic, payload){
+      if(topic.indexOf(STAT_NS + "/") !== 0) return;
+      try{
+        var o = JSON.parse(payload.toString());
+        if(o && o.id){
+          rankMap[o.id] = o;
+          if(window.__rank && window.__rank.render) window.__rank.render();
+        }
+      }catch(e){}
+    });
     statClient.on("error", function(){});
+    window.__rank = { map: rankMap, publish: function(){ return publishStats(true); }, pid: getStatsPid };
   }catch(e){ statClient = null; }
   setInterval(beat, 20000);
   setInterval(function(){ publishStats(false); }, 30000);
@@ -3273,6 +3350,81 @@ html.night .about-card b{color:#f2e9d8}
     if(changed) render();
   }, 10000);
   render();
+})();
+</script>
+<script>
+(function(){
+  var KEY = "op_gacha_nick", MAX = 12, toastTimer = 0;
+  function $(id){ return document.getElementById(id); }
+  function n(v){ return (Number(v) || 0).toLocaleString("zh-CN"); }
+  function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function getNick(){
+    try{
+      var v = localStorage.getItem(KEY) || "";
+      return v.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, MAX);
+    }catch(e){ return ""; }
+  }
+  function tip(text){
+    var el = $("toast");
+    if(!el) return;
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1800);
+  }
+  function render(){
+    var map = (window.__rank && window.__rank.map) || {};
+    var pid = window.__rank && window.__rank.pid ? window.__rank.pid() : "";
+    var rows = Object.keys(map).map(function(k){ return map[k]; }).filter(function(v){ return v && v.id && Number(v.pulls) > 0; });
+    rows.sort(function(a, b){
+      return (b.pulls - a.pulls) || (b.owned - a.owned) || (b.ach - a.ach);
+    });
+    var total = rows.reduce(function(s, v){ return s + (Number(v.pulls) || 0); }, 0);
+    var me = -1;
+    for(var i = 0; i < rows.length; i++){ if(rows[i].id === pid){ me = i; break; } }
+    $("rankPlayers").textContent = n(rows.length);
+    $("rankTotal").textContent = n(total);
+    $("rankMe").textContent = me >= 0 ? "#" + (me + 1) : "未上榜";
+    if(!rows.length){
+      $("rankList").innerHTML = '<div class="rank-empty">还没有玩家上榜，抽一次卡、等约 30 秒后就会出现在这里。</div>';
+      return;
+    }
+    var top = rows.slice(0, 50);
+    $("rankList").innerHTML = top.map(function(v, i){
+      var name = v.nick ? esc(v.nick) : "匿名玩家";
+      return '<div class="rank-row' + (v.id === pid ? " me" : "") + '">' +
+        '<span class="rank-no">' + (i + 1) + '</span>' +
+        '<div class="rank-name"><b>' + name + '</b><small>已收集 ' + n(v.owned) + ' · 成就 ' + n(v.ach) + '</small></div>' +
+        '<span class="rank-pull">' + n(v.pulls) + '<small>抽</small></span>' +
+        '</div>';
+    }).join("");
+  }
+  function init(){
+    if(!window.__rank) window.__rank = { map: {}, publish: function(){}, pid: function(){ return ""; } };
+    window.__rank.render = render;
+    var input = $("nickInput");
+    if(input) input.value = getNick();
+    var btn = $("nickSave");
+    if(btn) btn.addEventListener("click", function(){
+      var v = input ? input.value : "";
+      v = String(v).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, MAX);
+      if(!v){ tip("请先输入昵称"); if(input) input.focus(); return; }
+      try{ localStorage.setItem(KEY, v); }catch(e){}
+      if(input) input.value = v;
+      if(window.__rank && window.__rank.publish) window.__rank.publish();
+      render();
+      tip("昵称已保存，正在更新排行榜");
+    });
+    if(input) input.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); if(btn) btn.click(); }
+    });
+    var tab = document.querySelector('[data-tab="rank"]');
+    if(tab) tab.addEventListener("click", function(){ setTimeout(render, 0); });
+    render();
+    setTimeout(render, 1200);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
 </script>
 </body>
