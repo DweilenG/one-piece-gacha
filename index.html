@@ -58,6 +58,10 @@ header.top{
 .tstat b{display:block;font-family:var(--serif);font-size:17px;color:var(--gold)}
 .tstat span{font-size:10px;letter-spacing:.16em;color:var(--muted)}
 .tstat b i{font-style:normal;font-size:11px;color:var(--muted);margin-left:2px}
+.tstat.online b{color:#3f8f5f;display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.tstat.online b::before{content:"";width:6px;height:6px;border-radius:50%;background:#3f8f5f;box-shadow:0 0 0 3px rgba(63,143,95,.16)}
+.tstat.online b.off{color:var(--muted)}
+.tstat.online b.off::before{background:#9aa3a0;box-shadow:none}
 
 /* ---------- tabs ---------- */
 nav.tabs{position:sticky;top:70px;z-index:35;background:rgba(5,7,13,.78);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -412,10 +416,11 @@ footer.foot b{color:var(--gold);font-weight:500}
   .section-head{margin:28px 0 12px}
 }
 @media(max-width:430px){
-  .brand h1{font-size:14px;letter-spacing:.06em}
+  .brand h1{font-size:13.5px;letter-spacing:.05em}
   .brand svg{width:26px;height:26px}
-  .top-stats{gap:10px}
-  .tstat b{font-size:13px}
+  .top-stats{gap:8px}
+  .tstat b{font-size:12px}
+  .tstat span{font-size:8px;letter-spacing:.03em}
   .hero h2{font-size:31px}
   .fan{height:290px;transform:scale(.64);margin:-26px 0 -34px}
   .pity{padding:14px}
@@ -678,6 +683,7 @@ footer.foot b{color:var(--gold);font-weight:500}
       </div>
     </div>
     <div class="top-stats">
+      <div class="tstat online"><b id="onlineNum">—</b><span>当前在线</span></div>
       <div class="tstat"><b id="statOwned">0<i>/1567</i></b><span>已收集</span></div>
       <div class="tstat"><b id="statPulls">0</b><span>累计抽卡</span></div>
     </div>
@@ -1026,6 +1032,7 @@ footer.foot b{color:var(--gold);font-weight:500}
 <div class="toast" id="toast"></div>
 <div id="achPop" aria-live="polite"></div>
 
+<script src="mqtt.min.js"></script>
 <script src="data.js"></script>
 <script src="details.js"></script>
 <script>
@@ -2204,7 +2211,7 @@ footer.foot b{color:var(--gold);font-weight:500}
       ctx.fillStyle = "#8b96ac"; ctx.font = "18px system-ui,sans-serif";
       ctx.fillText("新角色 ×" + newN + "　·　结果为随机抽取，仅供娱乐", W / 2, 982);
       ctx.fillStyle = "#7d8aa3"; ctx.font = "18px system-ui,sans-serif";
-      ctx.fillText("op-gacha-1567.surge.sh", W / 2, H - 52);
+      ctx.fillText("dweileng.github.io/one-piece-gacha", W / 2, H - 52);
       return cv;
     });
   }
@@ -2748,6 +2755,54 @@ footer.foot b{color:var(--gold);font-weight:500}
   if(!TOTAL){
     document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#05070d;color:#e9c877;font-size:16px;text-align:center;padding:30px">角色数据加载失败：请确认 data.js 与 EN 文件夹位于同一目录。</div>');
   }
+})();
+</script>
+<script>
+(function(){
+  var el = document.getElementById("onlineNum");
+  if(!el || typeof mqtt === "undefined") return;
+  var NS = "opgacha/online/v1";
+  var id = "c" + Math.random().toString(36).slice(2, 10);
+  var seen = {}, client = null;
+  function render(){
+    var now = Date.now(), n = 0;
+    for(var k in seen){ if(now - seen[k] < 65000) n++; }
+    el.textContent = n > 0 ? n : "—";
+    el.classList.toggle("off", n === 0);
+  }
+  function beat(){
+    if(!client || !client.connected) return;
+    seen[id] = Date.now();
+    render();
+    try{ client.publish(NS + "/" + id, JSON.stringify({t: Date.now()}), {qos:0, retain:false}); }catch(e){}
+  }
+  try{
+    client = mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
+      clientId: "opg_" + id, clean: true, connectTimeout: 8000,
+      reconnectPeriod: 6000, keepalive: 30, protocolVersion: 4
+    });
+  }catch(e){ return; }
+  client.on("connect", function(){
+    el.classList.remove("off");
+    client.subscribe(NS + "/#", {qos:0});
+    beat();
+  });
+  client.on("message", function(topic, payload){
+    var key = topic.slice(NS.length + 1);
+    if(!key) return;
+    var txt = payload.toString();
+    if(!txt){ delete seen[key]; render(); return; }
+    try{ var o = JSON.parse(txt); if(o && o.t) seen[key] = o.t; }catch(e){}
+    render();
+  });
+  client.on("error", function(){ el.classList.add("off"); el.textContent = "—"; });
+  setInterval(beat, 20000);
+  setInterval(function(){
+    var now = Date.now(), changed = false;
+    for(var k in seen){ if(now - seen[k] > 65000){ delete seen[k]; changed = true; } }
+    if(changed) render();
+  }, 10000);
+  render();
 })();
 </script>
 </body>
