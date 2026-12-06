@@ -8,6 +8,14 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.3
+
+### 异画
+- 为 98 名角色加入异画版本，图片存放于 `EN/alt/` 与 `EN/alt/t/`。
+- 抽到带有异画的角色时，有 5% 概率显示异画；异画不改变稀有度与保底概率，单独计入收集数。
+- 图鉴顶部增加「显示异画」开关，角色详情支持逐张切换原画 / 异画。
+- 新增收集榜：按收集角色数排序，角色数相同再按异画数排序。
+
 ## 2026-12-06 · v1.2
 
 ### 猜角色积分

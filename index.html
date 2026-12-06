@@ -259,6 +259,12 @@ main{padding:26px 0 80px;flex:1 0 auto}
 .progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a45,#ffe1a0);border-radius:99px;transition:width .5s}
 .progress b{font-family:var(--serif);font-size:14px;color:var(--gold);white-space:nowrap}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.alt-bar{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;flex-wrap:wrap}
+.alt-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;font-family:inherit;letter-spacing:.06em;cursor:pointer;transition:.2s}
+.alt-btn .n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--line);color:var(--ink);font-size:9px}
+.alt-btn.on{background:var(--gold);border-color:var(--gold);color:#1a1206;font-weight:700}
+.alt-btn.on .n{background:rgba(26,18,6,.22);color:#1a1206}
+.alt-hint{font-size:10px;color:var(--muted)}
 .fbtn{border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);font-size:11px;letter-spacing:.08em;padding:7px 12px;border-radius:999px;cursor:pointer;transition:.2s}
 .fbtn:hover{color:var(--ink);border-color:var(--line2)}
 .fbtn.on{color:#231708;background:linear-gradient(135deg,#f0d48d,#c69a45);border-color:transparent;font-weight:700}
@@ -286,6 +292,7 @@ main{padding:26px 0 80px;flex:1 0 auto}
 .hist-meta span{display:block;font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.05em}
 .hist-cards{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}
 .mini{flex:none;width:42px;border-radius:5px;overflow:hidden;border:1.5px solid var(--mc,#666);position:relative;cursor:pointer;background:#111}
+.mini.alt-mini{border-color:#d9b35f;box-shadow:0 0 0 1px rgba(217,179,95,.35)}
 .mini img{width:100%;display:block;aspect-ratio:1;object-fit:cover;filter:saturate(.9)}
 .mini span{position:absolute;right:2px;bottom:1px;font-size:7px;color:#fff;text-shadow:0 1px 3px #000;font-weight:700}
 .empty{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.1em;padding:60px 20px;border:1px dashed var(--line);border-radius:14px}
@@ -361,6 +368,7 @@ main{padding:26px 0 80px;flex:1 0 auto}
 .detail-info .kv b{font-weight:500}
 .detail-info .badges{display:flex;gap:8px;margin:16px 0}
 .detail-info .badges .tag{font-size:11px;letter-spacing:.1em;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--gold)}
+.detail-info .badges .tag.alt-tag{color:#d9b35f;border-color:rgba(217,179,95,.6);background:rgba(217,179,95,.1)}
 .detail-info .hint2{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.06em}
 .detail-info .profile{margin:12px 0 2px;padding-top:10px;border-top:1px solid var(--line)}
 .detail-info .pf{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(90,60,20,.16)}
@@ -788,6 +796,7 @@ html.night .about-card b{color:#f2e9d8}
   .avatar-btn{padding:7px 14px;border:1px solid var(--gold);border-radius:9px;background:transparent;color:var(--gold);font-size:12px;cursor:pointer}
   .avatar-btn.on{background:var(--gold);color:#1a1206;font-weight:600}
   .avatar-actions span{font-size:10px;color:var(--muted)}
+  .alt-flag{position:absolute;left:8px;top:34px;z-index:3;font-size:8px;letter-spacing:.08em;padding:2px 7px;border-radius:999px;background:#26364d;color:#ffe6a6;border:1px solid rgba(255,230,166,.55);font-weight:700}
   .avatar-badge{position:absolute;left:8px;bottom:44px;top:auto;z-index:3;font-size:8px;letter-spacing:.06em;padding:2px 6px;border-radius:999px;background:var(--gold);color:#1a1206;font-weight:700}
   .rank-me-avatar{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#f7f1e5;display:flex;align-items:center;justify-content:center;color:#8a7a63;font-size:18px}
   .rank-me-avatar img{width:100%;height:100%;object-fit:cover}
@@ -1020,6 +1029,10 @@ html.night .about-card b{color:#f2e9d8}
         <input id="search" type="search" placeholder="搜索中文 / 日文 / 英文名 / 称号…" autocomplete="off">
       </div>
     </div>
+    <div class="alt-bar">
+      <button id="altViewBtn" class="alt-btn" type="button" aria-pressed="false">显示异画<span class="n" id="altOwnedCnt">0</span></button>
+      <span class="alt-hint" id="altHint">开启后，已获得异画的角色优先显示异画版本</span>
+    </div>
     <div class="grid" id="grid"></div>
     <div class="more" id="moreWrap" hidden><button id="moreBtn" type="button">加载更多</button></div>
   </section>
@@ -1067,6 +1080,7 @@ html.night .about-card b{color:#f2e9d8}
     <div class="rank-tabs" id="rankTabs">
       <button type="button" class="on" data-rmode="pulls">累计抽卡</button>
       <button type="button" data-rmode="points">积分榜</button>
+      <button type="button" data-rmode="collect">收集榜</button>
     </div>
     <div class="rank-summary">
       <div class="rank-stat"><span>上榜玩家</span><b id="rankPlayers">0</b></div>
@@ -1264,6 +1278,7 @@ html.night .about-card b{color:#f2e9d8}
 <script src="data.js"></script>
 <script src="details.js"></script>
 <script src="fruit.js"></script>
+<script src="alt.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1317,7 +1332,7 @@ html.night .about-card b{color:#f2e9d8}
   }
 
   /* ---------- storage ---------- */
-  function defaultState(){ return { v:1, pulls:0, pity:0, pityHits:0, newPity:0, owned:{}, history:[], ach:{}, stats:{ten:0,single:0}, points:0, quiz:{answered:0,correct:0,wrong:0,streak:0,best:0,perfect:0,runs:0,byRar:{}}, created:Date.now() }; }
+  function defaultState(){ return { v:1, pulls:0, pity:0, pityHits:0, newPity:0, owned:{}, altOwned:{}, history:[], ach:{}, stats:{ten:0,single:0}, points:0, quiz:{answered:0,correct:0,wrong:0,streak:0,best:0,perfect:0,runs:0,byRar:{}}, created:Date.now() }; }
   function loadState(){
     try{
       var raw = localStorage.getItem(SAVE_KEY);
@@ -1330,6 +1345,7 @@ html.night .about-card b{color:#f2e9d8}
       s.pityHits = Number(s.pityHits) || 0;
       s.newPity = Number(s.newPity) || 0;
       s.owned = (s.owned && typeof s.owned === "object") ? s.owned : {};
+      s.altOwned = (s.altOwned && typeof s.altOwned === "object") ? s.altOwned : {};
       s.history = Array.isArray(s.history) ? s.history : [];
       s.ach = (s.ach && typeof s.ach === "object") ? s.ach : {};
       s.stats = (s.stats && typeof s.stats === "object") ? s.stats : {};
@@ -1542,6 +1558,18 @@ html.night .about-card b{color:#f2e9d8}
   function origUrl(f){
     return "EN/" + encPath(f);
   }
+  var ALT_SET = {};
+  (window.ALT_ART || []).forEach(function(r){ ALT_SET[r] = 1; });
+  function hasAlt(rank){ return !!ALT_SET[rank]; }
+  function altUrl(rank){
+    return "EN/alt/" + (useThumbs() ? "t/" : "") + Number(rank) + ".webp";
+  }
+  function altOrigUrl(rank){
+    return "EN/alt/" + Number(rank) + ".webp";
+  }
+  function altOwnedCount(){
+    return S.altOwned ? Object.keys(S.altOwned).length : 0;
+  }
   function fmtTime(t){
     var d = new Date(t);
     var p = function(x){ return String(x).padStart(2,"0"); };
@@ -1637,7 +1665,8 @@ html.night .about-card b{color:#f2e9d8}
   function cardHTML(c, opt){
     opt = opt || {};
     var owned = !!S.owned[c.rank];
-    var cls = "card rar-" + c.rar + (opt.locked && !owned ? " locked" : "");
+    var useAlt = !!opt.alt && hasAlt(c.rank);
+    var cls = "card rar-" + c.rar + (useAlt ? " alt-art" : "") + (opt.locked && !owned ? " locked" : "");
     var affLine = c.aff ? '<span class="sub" title="' + esc(c.aff) + '">' + esc(c.aff) + '</span>' : "";
     var affRow = c.aff ? '<div class="row aff"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : "";
     var alias = c.alias || "";
@@ -1652,8 +1681,9 @@ html.night .about-card b{color:#f2e9d8}
     var h = '<article class="' + cls + '" data-rank="' + c.rank + '" tabindex="0" role="button" aria-label="' + esc(c.cn) + ' · ' + c.rar + ' · NO.' + c.rank + '">' +
       '<div class="card-inner">' +
         '<div class="face front">' +
-          '<div class="imgbox"><img loading="lazy" decoding="async" src="' + imgUrl(c.img) + '" alt="' + esc(c.cn) + '"></div>' +
+          '<div class="imgbox"><img loading="lazy" decoding="async" src="' + (useAlt ? altUrl(c.rank) : imgUrl(c.img)) + '" alt="' + esc(c.cn) + '"></div>' +
           '<span class="rarity">' + c.rar + '</span>' +
+          (useAlt ? '<span class="alt-flag">异画</span>' : '') +
           '<span class="no">NO.<b>' + padRank(c.rank) + '</b></span>' +
           (opt.isNew ? '<span class="new">NEW</span>' : '') +
           (opt.avatar ? '<span class="avatar-badge">头像</span>' : '') +
@@ -2173,13 +2203,14 @@ html.night .about-card b{color:#f2e9d8}
     var box = $("#recent");
     var last = S.history[0];
     if(!last){ box.innerHTML = '<div class="recent-empty" style="flex:1">还没有抽过卡 · 点击上方按钮，开始你的航海</div>'; return; }
-    var seen = {}, list = [];
+    var seen = {}, list = [], alts = {};
     for(var i=0;i<S.history.length && list.length<8;i++){
+      (S.history[i].alts || []).forEach(function(r){ alts[r] = 1; });
       S.history[i].ranks.forEach(function(r){
         if(list.length<8 && !seen[r]){ seen[r]=1; list.push(r); }
       });
     }
-    box.innerHTML = list.map(function(r){ return cardHTML(BY_RANK[r], {locked:true}); }).join("");
+    box.innerHTML = list.map(function(r){ return cardHTML(BY_RANK[r], {locked:true, alt:!!alts[r] && hasAlt(r)}); }).join("");
   }
 
   /* ---------- hero fan ---------- */
@@ -2445,9 +2476,16 @@ html.night .about-card b{color:#f2e9d8}
       rec.n += 1;
       if(!rec.t) rec.t = Date.now();
       S.owned[c.rank] = rec;
+      var alt = false, altNew = false;
+      if(hasAlt(c.rank) && Math.random() < 0.05){
+        alt = true;
+        var arec = S.altOwned[c.rank];
+        altNew = !arec;
+        S.altOwned[c.rank] = { n:(arec ? arec.n : 0) + 1, t:arec ? arec.t : Date.now() };
+      }
       S.pulls += 1;
       S.pity = (c.rar === "UR" || c.rar === "LR") ? 0 : S.pity + 1;
-      results.push({ c:c, isNew:isNew });
+      results.push({ c:c, isNew:isNew, alt:alt, altNew:altNew });
     }
     S.stats = S.stats || {};
     if(n === 1){
@@ -2465,7 +2503,7 @@ html.night .about-card b{color:#f2e9d8}
       if(cr.R === 10) S.stats.tenAllR = 1;
       if(highSR >= 9) S.stats.ten9SR = 1;
     }
-    S.history.unshift({ t:Date.now(), n:n, ranks:results.map(function(x){ return x.c.rank; }) });
+    S.history.unshift({ t:Date.now(), n:n, ranks:results.map(function(x){ return x.c.rank; }), alts:results.filter(function(x){ return x.alt; }).map(function(x){ return x.c.rank; }) });
     if(S.history.length > 200) S.history.length = 200;
     save();
     updateTop(); renderRecent();
@@ -2491,9 +2529,10 @@ html.night .about-card b{color:#f2e9d8}
     var stay = !!keepOverlay && $("#overlay").classList.contains("show");
     grid.className = "result-grid" + (results.length === 1 ? " one" : "");
     grid.innerHTML = results.map(function(x){
-      return cardHTML(x.c, { isNew:x.isNew });
+      return cardHTML(x.c, { isNew:x.isNew, alt:x.alt });
     }).join("");
-    var summary = (results.length === 1 ? "单抽" : "十连") + " · 最高 <b>" + best + "</b>" + (newOnes ? " · 新角色 <b>" + newOnes + "</b>" : "") + (lastQuizSummary ? " · " + lastQuizSummary : "");
+    var altCount = results.filter(function(x){ return x.alt; }).length;
+    var summary = (results.length === 1 ? "单抽" : "十连") + " · 最高 <b>" + best + "</b>" + (newOnes ? " · 新角色 <b>" + newOnes + "</b>" : "") + (altCount ? " · 异画 <b>" + altCount + "</b>" : "") + (lastQuizSummary ? " · " + lastQuizSummary : "");
     $("#resultSub").innerHTML = summary;
     if(stay){
       grid.scrollTop = 0;
@@ -2599,7 +2638,7 @@ html.night .about-card b{color:#f2e9d8}
     ctx.fillText((results.length === 1 ? "单抽" : "十连") + " · 最高 " + best, W / 2, 228);
     ctx.fillStyle = "#8b96ac"; ctx.font = "18px system-ui,sans-serif";
     ctx.fillText(new Date().toLocaleString("zh-CN", { hour12:false }), W / 2, 262);
-    var imgs = results.map(function(x){ return shareImage(origUrl(x.c.img)); });
+    var imgs = results.map(function(x){ return shareImage(x.alt && hasAlt(x.c.rank) ? altOrigUrl(x.c.rank) : origUrl(x.c.img)); });
     return Promise.all(imgs).then(function(list){
       if(results.length === 1){
         shareCard(ctx, W / 2 - 210, 320, 420, 567, results[0], list[0]);
@@ -2618,7 +2657,8 @@ html.night .about-card b{color:#f2e9d8}
       ctx.fillStyle = "#e9c877"; ctx.font = "600 26px 'Noto Serif SC','Songti SC',serif";
       ctx.fillText(stat, W / 2, 946);
       ctx.fillStyle = "#8b96ac"; ctx.font = "18px system-ui,sans-serif";
-      ctx.fillText("新角色 ×" + newN + "　·　结果为随机抽取，仅供娱乐", W / 2, 982);
+      var altN = results.filter(function(x){ return x.alt; }).length;
+      ctx.fillText("新角色 ×" + newN + (altN ? "　·　异画 ×" + altN : "") + "　·　结果为随机抽取，仅供娱乐", W / 2, 982);
       ctx.fillStyle = "#7d8aa3"; ctx.font = "18px system-ui,sans-serif";
       ctx.fillText("dweileng.github.io/one-piece-gacha", W / 2, H - 52);
       return cv;
@@ -2763,7 +2803,12 @@ html.night .about-card b{color:#f2e9d8}
     if(!c) return;
     var own = S.owned[rank];
     var av = getAvatar();
-    $("#detailCardSlot").innerHTML = cardHTML(c);
+    var hasAltVersion = !!(S.altOwned[rank] && hasAlt(rank));
+    var showAlt = !!(hasAltVersion && altView);
+    function paintCard(){
+      $("#detailCardSlot").innerHTML = cardHTML(c, { alt:showAlt });
+    }
+    paintCard();
     var dt = detailOf(rank);
     var prof = DFIELDS.map(function(f){
       var v = (f.i === 2 ? fruitText(rank) : (dt[f.i] || ""));
@@ -2773,8 +2818,9 @@ html.night .about-card b{color:#f2e9d8}
     var html = '<h3>' + esc(c.cn) + '</h3><div class="jp">' + esc(c.jp) + ' · ' + esc(c.en) + '</div>' +
       '<div class="badges"><span class="tag" style="color:' + RARITY_COLOR[c.rar] + ';border-color:' + RARITY_COLOR[c.rar] + '">' + c.rar + '</span>' +
       '<span class="tag">NO.' + padRank(c.rank) + '</span>' +
-      '<span class="tag">' + (own ? "已收集 ×" + own.n : "未获得") + '</span></div>' +
-      (own ? '<div class="avatar-actions"><button class="avatar-btn' + (av === rank ? " on" : "") + '" id="setAvatarBtn" type="button">' + (av === rank ? "当前排行榜头像" : "设为排行榜头像") + '</button><span>展示在图鉴/排行榜的个人资料上</span></div>' : '') +
+      '<span class="tag">' + (own ? "已收集 ×" + own.n : "未获得") + '</span>' +
+      (hasAltVersion ? '<span class="tag alt-tag">异画 ×' + S.altOwned[rank].n + '</span>' : '') + '</div>' +
+      (own ? '<div class="avatar-actions"><button class="avatar-btn' + (av === rank ? " on" : "") + '" id="setAvatarBtn" type="button">' + (av === rank ? "当前排行榜头像" : "设为排行榜头像") + '</button>' + (hasAltVersion ? '<button class="avatar-btn" id="toggleAltBtn" type="button">' + (showAlt ? "查看原画" : "查看异画") + '</button>' : '') + '<span>展示在图鉴/排行榜的个人资料上</span></div>' : '') +
       '<div class="kv"><span>日文名</span><b>' + esc(c.jp) + '</b></div>' +
       '<div class="kv"><span>英文名</span><b>' + esc(c.en) + '</b></div>' +
       (c.aff ? '<div class="kv"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : '') +
@@ -2786,6 +2832,13 @@ html.night .about-card b{color:#f2e9d8}
     $("#detailInfo").innerHTML = html;
     var ab = $("#setAvatarBtn");
     if(ab) ab.addEventListener("click", function(e){ e.stopPropagation(); setAvatar(rank); });
+    var tb = $("#toggleAltBtn");
+    if(tb) tb.addEventListener("click", function(e){
+      e.stopPropagation();
+      showAlt = !showAlt;
+      paintCard();
+      tb.textContent = showAlt ? "查看原画" : "查看异画";
+    });
     $("#detailModal").classList.add("show");
   }
   function releaseDetailImages(){
@@ -2801,6 +2854,9 @@ html.night .about-card b{color:#f2e9d8}
 
   /* ---------- collection ---------- */
   var collState = { rar:"ALL", q:"", limit:80 };
+  var ALT_VIEW_KEY = "op_gacha_altview";
+  var altView = false;
+  try{ altView = localStorage.getItem(ALT_VIEW_KEY) === "1"; }catch(e){}
   var collTimer = null;
   function searchScore(c, q){
     var names = [c.cn, c.jp, c.en, c.alias || ""].map(gNorm);
@@ -2840,10 +2896,14 @@ html.night .about-card b{color:#f2e9d8}
       grid.innerHTML = '<div class="empty">' + (collState.q.trim() ? "没有找到匹配的角色，试试其他关键词" : "这个稀有度下还没有抽到角色") + '</div>';
     }else{
       grid.innerHTML = list.slice(0, collState.limit).map(function(c){
-        return cardHTML(c, { locked:true, avatar:getAvatar() === c.rank });
+        return cardHTML(c, { locked:true, avatar:getAvatar() === c.rank, alt:altView && !!S.altOwned[c.rank] && hasAlt(c.rank) });
       }).join("");
     }
     $("#moreWrap").hidden = !list.length || list.length <= collState.limit;
+    var altBtn = $("#altViewBtn"), altCnt = altOwnedCount();
+    if(altBtn){ altBtn.classList.toggle("on", altView); altBtn.setAttribute("aria-pressed", altView ? "true" : "false"); }
+    if($("#altOwnedCnt")) $("#altOwnedCnt").textContent = altCnt;
+    if($("#altHint")) $("#altHint").textContent = altView ? "当前优先显示已获得的异画版本" : "开启后，已获得异画的角色优先显示异画版本";
     $("#collText").textContent = own + " / " + TOTAL;
     $("#collFill").style.width = (own / TOTAL * 100) + "%";
     var oc = ownedByRar();
@@ -2861,6 +2921,13 @@ html.night .about-card b{color:#f2e9d8}
     collState.limit = 120;
     document.querySelectorAll("#filters .fbtn").forEach(function(x){ x.classList.toggle("on", x === b); });
     renderCollection();
+  });
+  $("#altViewBtn").addEventListener("click", function(){
+    altView = !altView;
+    try{ localStorage.setItem(ALT_VIEW_KEY, altView ? "1" : "0"); }catch(e){}
+    collState.limit = 120;
+    renderCollection();
+    if(altView) toast(altOwnedCount() ? "已切换为异画显示" : "还没有获得任何异画，先抽到异画再来看吧");
   });
   $("#search").addEventListener("input", function(e){
     clearTimeout(collTimer);
@@ -3179,6 +3246,7 @@ html.night .about-card b{color:#f2e9d8}
     var tiles = [
       { v:S.pulls, l:"累计抽卡", c:"#e9c877" },
       { v:statOwned(), l:"已收集角色", c:"#8fd0ff" },
+      { v:altOwnedCount(), l:"异画收集", c:"#d9b35f" },
       { v:counts.LR, l:"LR 获得", c:"#ffd76a" },
       { v:counts.UR, l:"UR 获得", c:"#ff9d7a" },
       { v:counts.SSR, l:"SSR 获得", c:"#c9a0ff" },
@@ -3201,7 +3269,8 @@ html.night .about-card b{color:#f2e9d8}
       var minis = h.ranks.map(function(r){
         var c = BY_RANK[r];
         var col = RARITY_COLOR[c.rar];
-        return '<div class="mini" data-rank="' + r + '" style="--mc:' + col + '" title="' + esc(c.cn) + '"><img loading="lazy" src="' + imgUrl(c.img) + '" alt=""><span style="color:' + col + '">' + c.rar + '</span></div>';
+        var isAlt = !!(h.alts && h.alts.indexOf(r) >= 0 && hasAlt(r));
+        return '<div class="mini' + (isAlt ? ' alt-mini' : '') + '" data-rank="' + r + '" style="--mc:' + col + '" title="' + esc(c.cn) + '"><img loading="lazy" src="' + (isAlt ? altUrl(r) : imgUrl(c.img)) + '" alt=""><span style="color:' + col + '">' + (isAlt ? "异画" : c.rar) + '</span></div>';
       }).join("");
       return '<div class="hist"><div class="hist-meta"><b>' + (h.label || (h.n === 1 ? "单抽" : "十连")) + '</b><span>' + fmtTime(h.t) + '</span></div><div class="hist-cards">' + minis + '</div></div>';
     }).join("");
@@ -3324,8 +3393,9 @@ html.night .about-card b{color:#f2e9d8}
     statsPid = getStatsPid();
     var owned = s.owned ? Object.keys(s.owned).length : 0;
     var ach = s.ach ? Object.keys(s.ach).length : 0;
+    var alts = s.altOwned ? Object.keys(s.altOwned).length : 0;
     var msg = {
-      v: 1, id: statsPid, pulls: pulls, owned: owned, ach: ach, points: Number(s.points) || 0,
+      v: 1, id: statsPid, pulls: pulls, owned: owned, ach: ach, alts: alts, points: Number(s.points) || 0,
       nick: getNick(), avatar: statAvatar(), first: first || now, last: now
     };
     try{
@@ -3456,13 +3526,19 @@ html.night .about-card b{color:#f2e9d8}
     var map = (window.__rank && window.__rank.map) || {};
     var pid = window.__rank && window.__rank.pid ? window.__rank.pid() : "";
     var ptsMode = rankMode === "points";
+    var colMode = rankMode === "collect";
     var rows = Object.keys(map).map(function(k){ return map[k]; }).filter(function(v){
-      return v && v.id && (Number(v.pulls) > 0 || Number(v.points) > 0);
+      return v && v.id && (Number(v.pulls) > 0 || Number(v.points) > 0 || Number(v.owned) > 0);
     });
     if(ptsMode){
       rows = rows.filter(function(v){ return Number(v.points) > 0; });
       rows.sort(function(a, b){
         return (Number(b.points) - Number(a.points)) || (b.pulls - a.pulls) || (b.owned - a.owned);
+      });
+    }else if(colMode){
+      rows = rows.filter(function(v){ return Number(v.owned) > 0; });
+      rows.sort(function(a, b){
+        return (Number(b.owned) - Number(a.owned)) || (Number(b.alts) - Number(a.alts)) || (b.pulls - a.pulls);
       });
     }else{
       rows = rows.filter(function(v){ return Number(v.pulls) > 0; });
@@ -3470,29 +3546,33 @@ html.night .about-card b{color:#f2e9d8}
         return (b.pulls - a.pulls) || (b.owned - a.owned) || (b.ach - a.ach);
       });
     }
-    var total = rows.reduce(function(s, v){ return s + (Number(ptsMode ? v.points : v.pulls) || 0); }, 0);
+    var total = rows.reduce(function(s, v){
+      return s + (Number(ptsMode ? v.points : (colMode ? v.owned : v.pulls)) || 0);
+    }, 0);
     var me = -1;
     for(var i = 0; i < rows.length; i++){ if(rows[i].id === pid){ me = i; break; } }
     $("rankPlayers").textContent = n(rows.length);
     $("rankTotal").textContent = n(total);
-    $("rankTotalLabel").textContent = ptsMode ? "全站积分" : "全站累计抽卡";
-    $("rankListTitle").textContent = ptsMode ? "积分榜" : "累计抽卡榜";
+    $("rankTotalLabel").textContent = ptsMode ? "全站积分" : (colMode ? "全站收集角色" : "全站累计抽卡");
+    $("rankListTitle").textContent = ptsMode ? "积分榜" : (colMode ? "收集榜" : "累计抽卡榜");
     $("rankMe").textContent = me >= 0 ? "#" + (me + 1) : "未上榜";
     $("rankMeAvatar").innerHTML = avatarInner(myAvatar());
     if(!rows.length){
-      $("rankList").innerHTML = '<div class="rank-empty">' + (ptsMode ? "还没有人获得积分，猜中角色后就会出现在这里。" : "还没有玩家上榜，抽一次卡、等约 30 秒后就会出现在这里。") + '</div>';
+      $("rankList").innerHTML = '<div class="rank-empty">' + (ptsMode ? "还没有人获得积分，猜中角色后就会出现在这里。" : (colMode ? "还没有人收集角色，抽卡后就会出现在这里。" : "还没有玩家上榜，抽一次卡、等约 30 秒后就会出现在这里。")) + '</div>';
       return;
     }
     var top = rows.slice(0, 50);
     $("rankList").innerHTML = top.map(function(v, i){
       var name = v.nick ? esc(v.nick) : "匿名玩家";
-      var val = ptsMode ? (Number(v.points) || 0) : (Number(v.pulls) || 0);
+      var val = ptsMode ? (Number(v.points) || 0) : (colMode ? (Number(v.owned) || 0) : (Number(v.pulls) || 0));
+      var unit = ptsMode ? "积分" : (colMode ? "角色" : "抽");
+      var sub = colMode ? ("异画 " + n(v.alts) + " · 成就 " + n(v.ach)) : ("已收集 " + n(v.owned) + " · 成就 " + n(v.ach));
       return '<div class="rank-row' + (v.id === pid ? " me" : "") + '">' +
         '<span class="rank-no">' + (i + 1) + '</span>' +
         '<div class="rank-user">' + avatarHTML(v.avatar) +
-          '<div class="rank-name"><b>' + name + '</b><small>已收集 ' + n(v.owned) + ' · 成就 ' + n(v.ach) + '</small></div>' +
+          '<div class="rank-name"><b>' + name + '</b><small>' + sub + '</small></div>' +
         '</div>' +
-        '<span class="rank-pull">' + n(val) + '<small>' + (ptsMode ? "积分" : "抽") + '</small></span>' +
+        '<span class="rank-pull">' + n(val) + '<small>' + unit + '</small></span>' +
         '</div>';
     }).join("");
   }
