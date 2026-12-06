@@ -8,6 +8,12 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-07 · v1.13
+
+### 图鉴排序
+- 图鉴筛选栏新增排序选择：默认人气排名、身高（高/低）、年龄（大/小）、登场话（早/晚）、悬赏金（高/低）、稀有度、异画数、最近获得、中文名。
+- 排序会保留当前搜索与筛选结果，并记住选择（`op_gacha_collsort`）；缺失数值统一排在最后。
+
 ## 2026-12-06 · v1.12
 
 ### 图鉴多条件搜索

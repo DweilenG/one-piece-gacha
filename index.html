@@ -281,6 +281,11 @@ main{padding:26px 0 80px;flex:1 0 auto}
 .fbtn.on{color:#231708;background:linear-gradient(135deg,#f0d48d,#c69a45);border-color:transparent;font-weight:700}
 .fbtn .n{opacity:.65;margin-left:4px;font-size:10px}
 .search{margin-left:auto;position:relative}
+    .sort-box{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:11px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+    .sort-box select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239a8a6a' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ink);font-family:inherit;font-size:11px;letter-spacing:.04em;padding:7px 26px 7px 10px;border-radius:10px;cursor:pointer;outline:none}
+    .sort-box select:hover{border-color:var(--line2)}
+    .sort-box select:focus{border-color:var(--gold)}
+    .sort-box select option{background:var(--panel);color:var(--ink)}
 .search input{width:220px;max-width:60vw;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:9px 14px 9px 34px;color:var(--ink);font-size:12px;outline:none;transition:.2s}
 .search input:focus{border-color:var(--line2);background:rgba(255,255,255,.06)}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
@@ -1072,6 +1077,23 @@ html.mobile .brand svg{filter:none}
       <button class="fbtn" data-rar="SR">SR<span class="n" id="cntSR">470</span></button>
       <button class="fbtn" data-rar="R">R<span class="n" id="cntR">885</span></button>
         <button class="fbtn" data-rar="ALT">异画<span class="n" id="cntAlt">0</span></button>
+      <label class="sort-box"><span>排序</span>
+        <select id="sortSel" aria-label="图鉴排序">
+          <option value="rank">默认（人气排名）</option>
+          <option value="height_desc">身高：高到低</option>
+          <option value="height_asc">身高：低到高</option>
+          <option value="age_desc">年龄：大到小</option>
+          <option value="age_asc">年龄：小到大</option>
+          <option value="debut_asc">登场话：早到晚</option>
+          <option value="debut_desc">登场话：晚到早</option>
+          <option value="bounty_desc">悬赏金：高到低</option>
+          <option value="bounty_asc">悬赏金：低到高</option>
+          <option value="rarity_desc">稀有度：高到低</option>
+          <option value="alt_desc">异画数：多到少</option>
+          <option value="new_desc">最近获得</option>
+          <option value="name_asc">中文名</option>
+        </select>
+      </label>
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="search" type="search" placeholder="名字，或多条件：海贼/男/霸气…" autocomplete="off">
@@ -1159,6 +1181,14 @@ html.mobile .brand svg{filter:none}
   <section id="view-changelog" hidden>
     <div class="coll-title" style="margin:22px 0 0"><h2>更新日志</h2><p>CHANGELOG · 最近更新与改动</p></div>
     <div class="log-list">
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.13</span><span class="log-date">2026-12-07</span></div>
+        <h3>图鉴排序</h3>
+        <ul>
+          <li>新增身高、年龄、登场话、悬赏金、稀有度、异画数、获得时间、中文名排序。</li>
+          <li>排序与搜索/筛选叠加，并记住选择；无数据角色排在最后。</li>
+        </ul>
+      </article>
       <article class="log-item">
         <div class="log-head"><span class="log-ver">v1.12</span><span class="log-date">2026-12-06</span></div>
         <h3>图鉴多条件搜索</h3>
@@ -3135,7 +3165,9 @@ html.mobile .brand svg{filter:none}
   });
 
   /* ---------- collection ---------- */
-  var collState = { rar: "ALL", q: "", limit: document.documentElement.classList.contains("mobile") ? QOL.mobilePageSize : QOL.desktopPageSize };
+  var COLL_SORT_KEY = "op_gacha_collsort";
+  var collState = { rar: "ALL", q: "", limit: document.documentElement.classList.contains("mobile") ? QOL.mobilePageSize : QOL.desktopPageSize, sort: "rank" };
+  try{ var savedSort = localStorage.getItem(COLL_SORT_KEY); if(savedSort) collState.sort = savedSort; }catch(e){}
   var ALT_VIEW_KEY = "op_gacha_altview";
   var altView = false;
   try{ altView = localStorage.getItem(ALT_VIEW_KEY) === "1"; }catch(e){}
@@ -3353,6 +3385,48 @@ html.mobile .brand svg{filter:none}
     }
     return total;
   }
+  function sortNum(rank, idx){
+    var d = detailOf(rank) || [];
+    var m = String(d[idx] == null ? "" : d[idx]).match(/\d[\d,]*(?:\.\d+)?/);
+    return m ? parseFloat(m[0].replace(/,/g, "")) : -1;
+  }
+  function cmpSortNum(a, b, idx, dir){
+    var x = sortNum(a.rank, idx), y = sortNum(b.rank, idx);
+    if(x < 0 && y < 0) return a.rank - b.rank;
+    if(x < 0) return 1;
+    if(y < 0) return -1;
+    return (dir === "asc" ? x - y : y - x) || (a.rank - b.rank);
+  }
+  function applyCollSort(rows, parsed){
+    var mode = collState.sort || "rank";
+    if(mode === "rank") return;
+    if(mode === "height_desc") rows.sort(function(a,b){ return cmpSortNum(a,b,13,"desc"); });
+    else if(mode === "height_asc") rows.sort(function(a,b){ return cmpSortNum(a,b,13,"asc"); });
+    else if(mode === "age_desc") rows.sort(function(a,b){ return cmpSortNum(a,b,7,"desc"); });
+    else if(mode === "age_asc") rows.sort(function(a,b){ return cmpSortNum(a,b,7,"asc"); });
+    else if(mode === "debut_asc") rows.sort(function(a,b){ return cmpSortNum(a,b,0,"asc"); });
+    else if(mode === "debut_desc") rows.sort(function(a,b){ return cmpSortNum(a,b,0,"desc"); });
+    else if(mode === "bounty_desc") rows.sort(function(a,b){ return cmpSortNum(a,b,15,"desc"); });
+    else if(mode === "bounty_asc") rows.sort(function(a,b){ return cmpSortNum(a,b,15,"asc"); });
+    else if(mode === "rarity_desc"){
+      var RAR_ORDER = { LR:5, UR:4, SSR:3, SR:2, R:1 };
+      rows.sort(function(a,b){ return (RAR_ORDER[b.rar]||0) - (RAR_ORDER[a.rar]||0) || a.rank - b.rank; });
+    }else if(mode === "alt_desc"){
+      rows.sort(function(a,b){
+        var x = (S.altOwned[a.rank] && S.altOwned[a.rank].n) || 0;
+        var y = (S.altOwned[b.rank] && S.altOwned[b.rank].n) || 0;
+        return y - x || a.rank - b.rank;
+      });
+    }else if(mode === "new_desc"){
+      rows.sort(function(a,b){
+        var x = (S.owned[a.rank] && S.owned[a.rank].t) || 0;
+        var y = (S.owned[b.rank] && S.owned[b.rank].t) || 0;
+        return y - x || a.rank - b.rank;
+      });
+    }else if(mode === "name_asc"){
+      rows.sort(function(a,b){ return String(a.cn).localeCompare(String(b.cn), "zh-Hans-CN") || a.rank - b.rank; });
+    }
+  }
   function filtered(){
     var parsed = parseCollQuery(collState.q);
     var rows = CHARS.filter(function(c){
@@ -3365,6 +3439,7 @@ html.mobile .brand svg{filter:none}
       return true;
     });
     if(parsed.texts.length) rows.sort(function(a,b){ return textScore(a,parsed.texts) - textScore(b,parsed.texts) || a.rank - b.rank; });
+    applyCollSort(rows, parsed);
     return rows;
   }
   function ownedByRar(){
@@ -3442,6 +3517,18 @@ html.mobile .brand svg{filter:none}
     renderCollection();
     if(altView) toast(altOwnedCount() ? "已切换为异画显示" : "还没有获得任何异画，先抽到异画再来看吧");
   });
+  var sortSel = $("#sortSel");
+  if(sortSel){
+    var sortOk = Array.prototype.some.call(sortSel.options, function(o){ return o.value === collState.sort; });
+    if(!sortOk) collState.sort = "rank";
+    sortSel.value = collState.sort;
+    sortSel.addEventListener("change", function(){
+      collState.sort = sortSel.value || "rank";
+      try{ localStorage.setItem(COLL_SORT_KEY, collState.sort); }catch(e){}
+      collState.limit = document.documentElement.classList.contains("mobile") ? QOL.mobilePageSize : QOL.desktopPageSize;
+      renderCollection();
+    });
+  }
   $("#search").addEventListener("input", function(e){
     clearTimeout(collTimer);
     collTimer = setTimeout(function(){
