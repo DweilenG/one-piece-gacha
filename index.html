@@ -649,7 +649,9 @@ footer.foot b{color:var(--gold);font-weight:500}
   .gfruit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;width:100%;min-width:0}
   .ftype{display:inline-block;font-size:8.5px;line-height:1.2;padding:1px 6px;border-radius:999px;border:1px solid #c9b98f;background:#f3ead2;color:#6b4c12;white-space:nowrap}
   .ftype.tok{background:#dfeefe;border-color:#3f7fbf;color:#124a78;font-weight:600}
+  .ftype.tok::before{content:"✓";margin-right:2px}
   .ftype.tnear{background:#ffe7cc;border-color:#d98324;color:#7a4100}
+  .ftype.tnear::before{content:"≈";margin-right:2px}
   .ftype.tno{background:#f1ece1;border-color:#c9bda6;color:#7c6d58}
   .fname{display:flex;align-items:center;width:100%;max-width:100%;box-sizing:border-box;min-height:34px;font-size:10.5px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere;word-break:break-word;border:1px solid #b9a77e;background:#fbf6ea;border-radius:9px;padding:6px 8px}
   .fname.fok{color:#124a78;font-weight:600;border-color:#3f7fbf;background:#edf6ff}
@@ -1144,6 +1146,14 @@ html.mobile .brand svg{filter:none}
   <section id="view-changelog" hidden>
     <div class="coll-title" style="margin:22px 0 0"><h2>更新日志</h2><p>CHANGELOG · 最近更新与改动</p></div>
     <div class="log-list">
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.10</span><span class="log-date">2026-12-06</span></div>
+        <h3>猜角色果实系别</h3>
+        <ul>
+          <li>谜底角色没有果实时，猜测角色的果实系别用中性灰，不参与正确/接近判断。</li>
+          <li>谜底有果实且系别不同时，猜测角色的果实系别显示橙色 ≈；相同显示蓝色 ✓。</li>
+        </ul>
+      </article>
       <article class="log-item">
         <div class="log-head"><span class="log-ver">v1.9</span><span class="log-date">2026-12-06</span></div>
         <h3>猜角色悬赏金修复</h3>
@@ -2026,12 +2036,7 @@ html.mobile .brand svg{filter:none}
     var sf = detailOf(gState.secret)[2] || "", gf = detailOf(c.rank)[2] || "";
     var tc = "tnone";
     if(st && gt && st !== "未知" && gt !== "未知"){
-      if(st === gt) tc = "tok";
-      else {
-        var A = st.split("·"), B = gt.split("·"), inter = false;
-        A.forEach(function(x){ if(B.indexOf(x) >= 0) inter = true; });
-        tc = inter ? "tnear" : "tno";
-      }
+      tc = (st === gt) ? "tok" : "tnear";
     }
     var fc = "fnone";
     if(sf && gf){

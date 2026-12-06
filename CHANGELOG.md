@@ -8,6 +8,12 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.10
+
+### 猜角色果实系别
+- 谜底角色没有果实时，猜测角色的果实系别用中性灰，不参与正确/接近判断。
+- 谜底有果实且系别不同时，猜测角色的果实系别显示橙色 ≈；系别相同显示蓝色 ✓。
+
 ## 2026-12-06 · v1.9
 
 ### 猜角色悬赏金
