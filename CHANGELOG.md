@@ -8,6 +8,13 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.11
+
+### 站点设置控制台
+- 本机 Card Studio 新增「站点设置」：抽卡基础概率、十连 SR+ 内部分布、硬/软保底、异画替换概率、收集加成、猜角色/答题积分、登场话题倍率、十连保底/异画提醒开关、手机/桌面图鉴分页。
+- 设置写入 `config.js`，站点、首页概率标签、关于页说明与图鉴分页同步读取；发布时随数据一起上传 GitHub Pages，Surge 不更新。
+- 服务端校验概率合计、保底范围与积分范围，保存前自动备份；恢复备份同时恢复 `config.js`。
+
 ## 2026-12-06 · v1.10
 
 ### 猜角色果实系别

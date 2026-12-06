@@ -90,6 +90,7 @@ main{padding:26px 0 80px;flex:1 0 auto}
 .rate-chips{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(3px,1vw,8px);max-width:100%}
 .chip{font-size:clamp(8.5px,1.6vw,11px);letter-spacing:.04em;padding:clamp(3px,.8vw,6px) clamp(5px,1.2vw,11px);border-radius:6px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--muted);display:inline-flex;gap:clamp(3px,.6vw,7px);align-items:center;white-space:nowrap}
 .chip b{font-family:var(--serif);font-size:clamp(9px,1.7vw,12px);letter-spacing:.04em}
+.chip i{font-style:normal}
 .chip.LR b{color:var(--r-LRc)} .chip.UR b{color:var(--r-URc)} .chip.SSR b{color:var(--r-SSRc)} .chip.SR b{color:var(--r-SRc)} .chip.R b{color:var(--r-Rc)}
 .hero-note{margin-top:18px;font-size:11px;color:var(--muted);letter-spacing:.06em;display:flex;gap:16px;flex-wrap:wrap}
 .hero-note i{color:var(--gold);font-style:normal}
@@ -932,13 +933,13 @@ html.mobile .brand svg{filter:none}
     <div class="hero">
       <div class="hero-copy">
         <div class="rate-chips">
-          <span class="chip LR"><b>LR</b>0.5%</span>
-          <span class="chip UR"><b>UR</b>3%</span>
-          <span class="chip SSR"><b>SSR</b>10%</span>
-          <span class="chip SR"><b>SR</b>30%</span>
-          <span class="chip R"><b>R</b>56.5%</span>
+          <span class="chip LR"><b>LR</b><i data-rate="lr">0.5%</i></span>
+          <span class="chip UR"><b>UR</b><i data-rate="ur">3%</i></span>
+          <span class="chip SSR"><b>SSR</b><i data-rate="ssr">10%</i></span>
+          <span class="chip SR"><b>SR</b><i data-rate="sr">30%</i></span>
+          <span class="chip R"><b>R</b><i data-rate="r">56.5%</i></span>
         </div>
-        <div class="hero-note"><span><i>◆</i> 十连必出 SR 以上</span><span><i>◆</i> 90 抽内必出 UR / LR</span></div>
+        <div class="hero-note"><span id="noteTen"><i>◆</i> 十连必出 SR 以上</span><span id="notePity"><i>◆</i> 90 抽内必出 UR / LR</span></div>
       </div>
       <div class="fan" id="heroFan" aria-hidden="true">
         <div class="fan-label">TOP 3 · 人气角色</div>
@@ -949,7 +950,7 @@ html.mobile .brand svg{filter:none}
       <div class="pity">
         <div class="pity-top"><span>UR / LR 硬保底</span><b id="pityText">90 抽</b></div>
         <div class="pity-bar" id="pityBar"><i class="pity-fill" id="pityFill"></i></div>
-        <small>距离保底还剩 <b id="pityLeft">90</b> 抽 · 第 75 抽起概率逐抽提升 · 出 UR/LR 后重置</small>
+        <small id="pityHint">距离保底还剩 <b id="pityLeft">90</b> 抽 · 第 75 抽起概率逐抽提升 · 出 UR/LR 后重置</small>
         <div class="quiz-line">
           <label class="quiz-toggle" title="抽到卡片后先回答 1~2 道选择题">
             <input type="checkbox" id="quizToggle">
@@ -960,7 +961,7 @@ html.mobile .brand svg{filter:none}
       </div>
       <div class="draw-actions">
         <button class="draw-btn single" id="btn1" type="button"><span class="t">单 抽</span><span class="s">1 次 · 随缘一抽</span></button>
-        <button class="draw-btn ten" id="btn10" type="button"><span class="t">十 连</span><span class="s">10 次 · 必出 SR+</span></button>
+        <button class="draw-btn ten" id="btn10" type="button"><span class="t">十 连</span><span class="s" id="tenSub">10 次 · 必出 SR+</span></button>
       </div>
     </div>
 
@@ -974,17 +975,17 @@ html.mobile .brand svg{filter:none}
         <table class="rate-table">
           <thead><tr><th>稀有度</th><th>排名区间</th><th>基础概率</th><th>角色数</th></tr></thead>
           <tbody>
-            <tr><td><b style="color:var(--r-LRc)">LR</b></td><td>第 1 – 8 名</td><td>0.5%</td><td>8</td></tr>
-            <tr><td><b style="color:var(--r-URc)">UR</b></td><td>第 9 – 55 名</td><td>3%</td><td>47</td></tr>
-            <tr><td><b style="color:var(--r-SSRc)">SSR</b></td><td>第 56 – 212 名</td><td>10%</td><td>157</td></tr>
-            <tr><td><b style="color:var(--r-SRc)">SR</b></td><td>第 213 – 682 名</td><td>30%</td><td>470</td></tr>
-            <tr><td><b style="color:var(--r-Rc)">R</b></td><td>第 683 – 1567 名</td><td>56.5%</td><td>885</td></tr>
+            <tr><td><b style="color:var(--r-LRc)">LR</b></td><td>第 1 – 8 名</td><td data-rate="lr">0.5%</td><td>8</td></tr>
+            <tr><td><b style="color:var(--r-URc)">UR</b></td><td>第 9 – 55 名</td><td data-rate="ur">3%</td><td>47</td></tr>
+            <tr><td><b style="color:var(--r-SSRc)">SSR</b></td><td>第 56 – 212 名</td><td data-rate="ssr">10%</td><td>157</td></tr>
+            <tr><td><b style="color:var(--r-SRc)">SR</b></td><td>第 213 – 682 名</td><td data-rate="sr">30%</td><td>470</td></tr>
+            <tr><td><b style="color:var(--r-Rc)">R</b></td><td>第 683 – 1567 名</td><td data-rate="r">56.5%</td><td>885</td></tr>
           </tbody>
         </table>
-        <p><b>稀有度判定：</b>按表格投票排名顺序重新编号（并列名次顺延，保证每名角色拥有唯一排名）。排名前 0.5% 为 LR，其后 3% 为 UR、10% 为 SSR、30% 为 SR，其余为 R。</p>
-        <p><b>十连保底：</b>十连抽中若前九抽未出现 SR 及以上，第十抽必定为 SR+。</p>
-        <p><b>硬保底：</b>自上一次获得 UR/LR 起，第 75 抽开始 UR/LR 概率逐抽提升，最多 90 抽必出 UR/LR；获得后计数重置。十连保底与硬保底同时生效。</p>
-        <p><b>收集加成：</b>已收集 1200 名后，在抽中的稀有度内提高未收集角色的优先比例；到 1500 名时达到 30%；不再设置剩余角色保底。</p>
+        <p id="aboutRarity"><b>稀有度判定：</b>按表格投票排名顺序重新编号（并列名次顺延，保证每名角色拥有唯一排名）。排名按概率设定稀有度，具体概率见上表。</p>
+        <p id="aboutTen"><b>十连保底：</b>十连抽中若前九抽未出现 SR 及以上，第十抽必定为 SR+。</p>
+        <p id="aboutPity"><b>硬保底：</b>自上一次获得 UR/LR 起，第 75 抽开始 UR/LR 概率逐抽提升，最多 90 抽必出 UR/LR；获得后计数重置。十连保底与硬保底同时生效。</p>
+        <p id="aboutBias"><b>收集加成：</b>已收集 1200 名后，在抽中的稀有度内提高未收集角色的优先比例；到 1500 名时达到 30%；不再设置剩余角色保底。</p>
         <p><b>本地存档：</b>抽卡记录、保底计数与已收集角色保存在浏览器 localStorage 中，刷新页面不会丢失。无痕模式或清除浏览器数据会重置存档。</p>
       </div>
     </details>
@@ -1146,6 +1147,14 @@ html.mobile .brand svg{filter:none}
   <section id="view-changelog" hidden>
     <div class="coll-title" style="margin:22px 0 0"><h2>更新日志</h2><p>CHANGELOG · 最近更新与改动</p></div>
     <div class="log-list">
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.11</span><span class="log-date">2026-12-06</span></div>
+        <h3>站点设置控制台</h3>
+        <ul>
+          <li>本机控制台新增「站点设置」，可改抽卡概率、十连 SR+ 内部分布、硬/软保底、异画概率、收集加成、猜角色/答题积分、功能开关与图鉴分页。</li>
+          <li>设置写入 <code>config.js</code>，站点与关于页概率同步更新；发布时随数据一起上传。</li>
+        </ul>
+      </article>
       <article class="log-item">
         <div class="log-head"><span class="log-ver">v1.10</span><span class="log-date">2026-12-06</span></div>
         <h3>猜角色果实系别</h3>
@@ -1430,6 +1439,7 @@ html.mobile .brand svg{filter:none}
 <script src="details.js"></script>
 <script src="fruit.js"></script>
 <script src="alt.js"></script>
+<script src="config.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1462,6 +1472,44 @@ html.mobile .brand svg{filter:none}
     CHARS.push(c); BY_RANK[c.rank] = c; POOL[c.rar].push(c);
   });
   CHARS.sort(function(a,b){ return a.rank - b.rank; });
+
+  /* ---------- editable settings (config.js / studio) ---------- */
+  var _C = window.OP_CONFIG || {};
+  function cnum(v, fb){ v = Number(v); return isFinite(v) ? v : fb; }
+  var RATES = {
+    lr: cnum((_C.rates||{}).lr, 0.5),
+    ur: cnum((_C.rates||{}).ur, 3),
+    ssr: cnum((_C.rates||{}).ssr, 10),
+    sr: cnum((_C.rates||{}).sr, 30)
+  };
+  var SRPLUS = {
+    lr: cnum((_C.srPlus||{}).lr, 0.5),
+    ur: cnum((_C.srPlus||{}).ur, 3.5),
+    ssr: cnum((_C.srPlus||{}).ssr, 16)
+  };
+  var PITY = {
+    hard: Math.max(1, Math.round(cnum((_C.pity||{}).hard, 90))),
+    softStart: Math.max(1, Math.round(cnum((_C.pity||{}).softStart, 75))),
+    bonusPerPull: cnum((_C.pity||{}).bonusPerPull, 6)
+  };
+  if(PITY.softStart > PITY.hard) PITY.softStart = PITY.hard;
+  var ALT_CHANCE = Math.max(0, Math.min(100, cnum(_C.altChance, 5)));
+  var BIAS = {
+    start: Math.max(0, Math.round(cnum((_C.collectBias||{}).start, 1200))),
+    range: Math.max(1, Math.round(cnum((_C.collectBias||{}).range, 300))),
+    max: Math.max(0, Math.min(100, cnum((_C.collectBias||{}).max, 30)))
+  };
+  var QOL = {
+    tenGuarantee: (_C.qol||{}).tenGuarantee !== false,
+    altReveal: (_C.qol||{}).altReveal !== false,
+    mobilePageSize: Math.max(8, Math.round(cnum((_C.qol||{}).mobilePageSize, 48))),
+    desktopPageSize: Math.max(8, Math.round(cnum((_C.qol||{}).desktopPageSize, 80)))
+  };
+  var _GP = _C.guessPoints || {}, _QP = _C.quizPoints || {};
+  var GUESS_POINTS = { R:cnum(_GP.R,20), SR:cnum(_GP.SR,16), SSR:cnum(_GP.SSR,12), UR:cnum(_GP.UR,10), LR:cnum(_GP.LR,10) };
+  var QUIZ_POINTS = { R:cnum(_QP.R,10), SR:cnum(_QP.SR,8), SSR:cnum(_QP.SSR,6), UR:cnum(_QP.UR,6), LR:cnum(_QP.LR,6) };
+  var QUIZ_DEBUT_MULT = cnum(_C.quizDebutMultiplier, 2);
+  window.__opCfg = { RATES:RATES, SRPLUS:SRPLUS, PITY:PITY, ALT_CHANCE:ALT_CHANCE, BIAS:BIAS, QOL:QOL };
 
   var DETAILS = window.DETAILS || {};
   var DFIELDS = [
@@ -2062,7 +2110,7 @@ html.mobile .brand svg{filter:none}
     ];
     return '<tr class="guess-row"><td><div class="gname"><img src="' + imgUrl(c.img) + '" alt=""><span><b>' + esc(c.cn) + '</b><em>NO.' + c.rank + '</em></span></div></td>' + cells.join("") + '</tr>';
   }
-  var GUESS_POINTS = { R:20, SR:16, SSR:12, UR:10, LR:10 };
+  /* GUESS_POINTS comes from config.js (defined above). */
   function gGrant(rank){
     if(!gState || gState.granted) return;
     var c = BY_RANK[rank];
@@ -2362,10 +2410,11 @@ html.mobile .brand svg{filter:none}
 
   /* ---------- pity ---------- */
   function updatePity(){
-    var left = Math.max(0, 90 - S.pity);
-    $("#pityLeft").textContent = left;
+    var left = Math.max(0, PITY.hard - S.pity);
+    var hint = $("#pityHint");
+    if(hint) hint.innerHTML = '距离保底还剩 <b id="pityLeft">' + left + '</b> 抽 · 第 ' + PITY.softStart + ' 抽起概率逐抽提升 · 出 UR/LR 后重置';
     $("#pityText").textContent = left <= 0 ? "本抽必出" : left + " 抽";
-    $("#pityFill").style.width = Math.min(100, (S.pity/90)*100) + "%";
+    $("#pityFill").style.width = Math.min(100, (S.pity / PITY.hard) * 100) + "%";
     $("#pityBar").classList.toggle("near", left <= 10);
   }
   function updatePts(){
@@ -2406,14 +2455,14 @@ html.mobile .brand svg{filter:none}
   var busy = false;
 
   function rollRarity(pity){
-    if(pity >= 89) return Math.random() < (0.5/3.5) ? "LR" : "UR";
-    var lr = 0.5, ur = 3.0;
-    if(pity >= 74){
-      var bonus = Math.min(90, (pity - 73) * 6);
-      lr += bonus * (0.5/3.5);
-      ur += bonus * (3.0/3.5);
+    if(pity >= PITY.hard - 1) return Math.random() < (RATES.lr / Math.max(0.0001, RATES.lr + RATES.ur)) ? "LR" : "UR";
+    var lr = RATES.lr, ur = RATES.ur;
+    if(pity >= PITY.softStart - 1){
+      var bonus = Math.min(100, (pity - (PITY.softStart - 2)) * PITY.bonusPerPull);
+      lr += bonus * (RATES.lr / Math.max(0.0001, RATES.lr + RATES.ur));
+      ur += bonus * (RATES.ur / Math.max(0.0001, RATES.lr + RATES.ur));
     }
-    var ssr = 10, sr = 30;
+    var ssr = RATES.ssr, sr = RATES.sr;
     var r = Math.max(0, 100 - lr - ur - ssr - sr);
     var total = lr + ur + ssr + sr + r;
     var x = Math.random() * total;
@@ -2425,9 +2474,9 @@ html.mobile .brand svg{filter:none}
   }
   function rollSRPlus(){
     var x = Math.random() * 100;
-    if(x < 0.5) return "LR";
-    if(x < 4.0) return "UR";
-    if(x < 20.0) return "SSR";
+    if(x < SRPLUS.lr) return "LR";
+    if(x < SRPLUS.lr + SRPLUS.ur) return "UR";
+    if(x < SRPLUS.lr + SRPLUS.ur + SRPLUS.ssr) return "SSR";
     return "SR";
   }
   function pickChar(rar){
@@ -2451,7 +2500,7 @@ html.mobile .brand svg{filter:none}
     var u = unownedOf(rar);
     if(!u.length) return pickChar(rar);
     var p = 0;
-    if(n >= 1200) p = 0.3 * Math.min(1, (n - 1200) / 300);
+    if(n >= BIAS.start) p = (BIAS.max / 100) * Math.min(1, (n - BIAS.start) / BIAS.range);
     if(Math.random() < p) return u[Math.floor(Math.random() * u.length)];
     return pickChar(rar);
   }
@@ -2479,7 +2528,7 @@ html.mobile .brand svg{filter:none}
     UR:  ["haki","bounty","debut","place","age","height"],
     LR:  ["haki","bounty","debut","place","age","height"]
   };
-  var QUIZ_POINTS = { R:10, SR:8, SSR:6, UR:6, LR:6 };
+  /* QUIZ_POINTS comes from config.js (defined above). */
   var quizQueue = [], quizIdx = 0, quizRight = 0, quizTotal = 0;
   var quizLocked = false, quizResults = null, quizNew = 0, quizSessionPoints = 0;
 
@@ -2578,7 +2627,7 @@ html.mobile .brand svg{filter:none}
     if(!b || quizLocked) return;
     quizLocked = true;
     var i = Number(b.dataset.i), q = quizQueue[quizIdx], ok = (i === q.correct);
-    var pts = ok ? (QUIZ_POINTS[q.c.rar] || 2) * (q.key === "debut" ? 2 : 1) : 0;
+    var pts = ok ? (QUIZ_POINTS[q.c.rar] || 2) * (q.key === "debut" ? QUIZ_DEBUT_MULT : 1) : 0;
     Array.prototype.forEach.call(this.children, function(x, j){
       x.disabled = true;
       if(j === q.correct) x.classList.add("ok");
@@ -2631,7 +2680,7 @@ html.mobile .brand svg{filter:none}
     var results = [], newOnes = 0, srPlus = false;
     for(var i=0;i<n;i++){
       if(S.pity >= 89) S.pityHits += 1;
-      var force = (n === 10 && i === 9 && !srPlus);
+      var force = (QOL.tenGuarantee && n === 10 && i === 9 && !srPlus);
       var c = null, rar = null;
       rar = force ? rollSRPlus() : rollRarity(S.pity);
       c = pickForRarity(rar);
@@ -2643,7 +2692,7 @@ html.mobile .brand svg{filter:none}
       if(!rec.t) rec.t = Date.now();
       S.owned[c.rank] = rec;
       var alt = false, altNew = false;
-      if(hasAlt(c.rank) && Math.random() < 0.05){
+      if(hasAlt(c.rank) && Math.random() < ALT_CHANCE / 100){
         alt = true;
         var arec = S.altOwned[c.rank];
         altNew = !arec;
@@ -2716,7 +2765,7 @@ html.mobile .brand svg{filter:none}
     if(results.length === 10){
       var altItems = results.filter(function(x){ return x.alt; });
       if(altItems.length){
-        setTimeout(function(){ queueAltReveal(altItems); }, 650);
+        if(QOL.altReveal) setTimeout(function(){ queueAltReveal(altItems); }, 650);
       }
     }
   }
@@ -3065,7 +3114,7 @@ html.mobile .brand svg{filter:none}
   });
 
   /* ---------- collection ---------- */
-  var collState = { rar: "ALL", q: "", limit: document.documentElement.classList.contains("mobile") ? 48 : 80 };
+  var collState = { rar: "ALL", q: "", limit: document.documentElement.classList.contains("mobile") ? QOL.mobilePageSize : QOL.desktopPageSize };
   var ALT_VIEW_KEY = "op_gacha_altview";
   var altView = false;
   try{ altView = localStorage.getItem(ALT_VIEW_KEY) === "1"; }catch(e){}
@@ -3876,7 +3925,33 @@ html.mobile .brand svg{filter:none}
         '</div>';
     }).join("");
   }
+  function fmtPct(v){
+    var n = Math.round(Number(v) * 10) / 10;
+    return String(n).replace(/\.0$/, "") + "%";
+  }
+  function applyConfigUi(){
+    var C = window.__opCfg || {};
+    var RATES = C.RATES || { lr:0.5, ur:3, ssr:10, sr:30 };
+    var PITY = C.PITY || { hard:90, softStart:75 };
+    var BIAS = C.BIAS || { start:1200, range:300, max:30 };
+    var QOL = C.QOL || { tenGuarantee:true };
+    var r = Math.max(0, 100 - RATES.lr - RATES.ur - RATES.ssr - RATES.sr);
+    var vals = { lr:RATES.lr, ur:RATES.ur, ssr:RATES.ssr, sr:RATES.sr, r:r };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"), function(el){
+      var k = el.getAttribute("data-rate");
+      if(k && vals[k] != null) el.textContent = fmtPct(vals[k]);
+    });
+    var nt = $("#noteTen"); if(nt) nt.innerHTML = "<i>◆</i> " + (QOL.tenGuarantee ? "十连必出 SR 以上" : "十连无 SR+ 保底");
+    var np = $("#notePity"); if(np) np.innerHTML = "<i>◆</i> " + PITY.hard + " 抽内必出 UR / LR";
+    var ts = $("#tenSub"); if(ts) ts.textContent = QOL.tenGuarantee ? "10 次 · 必出 SR+" : "10 次 · 随机抽取";
+    var ar = $("#aboutRarity"); if(ar) ar.innerHTML = "<b>稀有度判定：</b>按表格投票排名顺序重新编号（并列名次顺延，保证每名角色拥有唯一排名）。排名前 " + fmtPct(RATES.lr) + " 为 LR，其后 " + fmtPct(RATES.ur) + " 为 UR、" + fmtPct(RATES.ssr) + " 为 SSR、" + fmtPct(RATES.sr) + " 为 SR，其余为 R。";
+    var at = $("#aboutTen"); if(at) at.innerHTML = QOL.tenGuarantee ? "<b>十连保底：</b>十连抽中若前九抽未出现 SR 及以上，第十抽必定为 SR+。" : "<b>十连保底：</b>当前未启用十连 SR+ 保底。";
+    var ap = $("#aboutPity"); if(ap) ap.innerHTML = "<b>硬保底：</b>自上一次获得 UR/LR 起，第 " + PITY.softStart + " 抽开始 UR/LR 概率逐抽提升，最多 " + PITY.hard + " 抽必出 UR/LR；获得后计数重置。十连保底与硬保底同时生效。";
+    var ab = $("#aboutBias"); if(ab) ab.innerHTML = "<b>收集加成：</b>已收集 " + BIAS.start + " 名后，在抽中的稀有度内提高未收集角色的优先比例；到 " + (BIAS.start + BIAS.range) + " 名时达到 " + fmtPct(BIAS.max) + "；不再设置剩余角色保底。";
+  }
+
   function init(){
+    applyConfigUi();
     if(!window.__rank) window.__rank = { map: {}, publish: function(){}, pid: function(){ return ""; } };
     window.__rank.render = render;
     var input = $("nickInput");
