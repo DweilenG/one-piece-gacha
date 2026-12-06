@@ -1367,10 +1367,16 @@ html.night .about-card b{color:#f2e9d8}
   var S = loadState();
   var saveWarned = false;
   var AVATAR_KEY = "op_gacha_avatar";
+  var AVATAR_ALT_KEY = "op_gacha_avatar_alt";
   function getAvatar(){
     var n = 0;
     try{ n = Number(localStorage.getItem(AVATAR_KEY)) || 0; }catch(e){}
     return (n && S.owned[n]) ? n : 0;
+  }
+  function getAvatarAlt(){
+    var n = getAvatar();
+    if(!n) return false;
+    try{ return localStorage.getItem(AVATAR_ALT_KEY) === "1" && !!(S.altOwned[n] && hasAlt(n)); }catch(e){ return false; }
   }
   function save(){
     try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
@@ -2773,23 +2779,37 @@ html.night .about-card b{color:#f2e9d8}
   });
 
   /* ---------- detail ---------- */
-  function setAvatar(rank){
+  function setAvatar(rank, useAlt){
     if(!S.owned[rank]){ toast("还没有获得这个角色"); return; }
-    try{ localStorage.setItem(AVATAR_KEY, String(rank)); }catch(e){}
+    var canAlt = !!(S.altOwned[rank] && hasAlt(rank));
+    var alt = !!(useAlt && canAlt);
+    try{
+      localStorage.setItem(AVATAR_KEY, String(rank));
+      if(alt) localStorage.setItem(AVATAR_ALT_KEY, "1");
+      else localStorage.removeItem(AVATAR_ALT_KEY);
+    }catch(e){}
     var btn = $("#setAvatarBtn");
     if(btn){ btn.textContent = "当前排行榜头像"; btn.classList.add("on"); }
     try{ if(window.__rank && window.__rank.publish) window.__rank.publish(); }catch(e){}
     try{ if(window.__rank && window.__rank.render) window.__rank.render(); }catch(e){}
     try{ renderCollection(); }catch(e){}
-    toast("已设为排行榜头像");
+    toast(alt ? "已设为异画排行榜头像" : "已设为排行榜头像");
   }
   function openDetail(rank){
     var c = BY_RANK[rank];
     if(!c) return;
     var own = S.owned[rank];
     var av = getAvatar();
+    var avAlt = getAvatarAlt();
     var hasAltVersion = !!(S.altOwned[rank] && hasAlt(rank));
     var showAlt = !!(hasAltVersion && altView);
+    function refreshAvatarBtn(){
+      var b = $("#setAvatarBtn");
+      if(!b) return;
+      var cur = av === rank && avAlt === showAlt;
+      b.textContent = cur ? "当前排行榜头像" : (av === rank ? (showAlt ? "设为异画头像" : "设为原画头像") : (showAlt ? "设为异画头像" : "设为排行榜头像"));
+      b.classList.toggle("on", cur);
+    }
     function paintCard(){
       $("#detailCardSlot").innerHTML = cardHTML(c, { alt:showAlt });
     }
@@ -2805,7 +2825,7 @@ html.night .about-card b{color:#f2e9d8}
       '<span class="tag">NO.' + padRank(c.rank) + '</span>' +
       '<span class="tag">' + (own ? "已收集 ×" + own.n : "未获得") + '</span>' +
       (hasAltVersion ? '<span class="tag alt-tag">异画 ×' + S.altOwned[rank].n + '</span>' : '') + '</div>' +
-      (own ? '<div class="avatar-actions"><button class="avatar-btn' + (av === rank ? " on" : "") + '" id="setAvatarBtn" type="button">' + (av === rank ? "当前排行榜头像" : "设为排行榜头像") + '</button>' + (hasAltVersion ? '<button class="avatar-btn" id="toggleAltBtn" type="button">' + (showAlt ? "查看原画" : "查看异画") + '</button>' : '') + '<span>展示在图鉴/排行榜的个人资料上</span></div>' : '') +
+      (own ? '<div class="avatar-actions"><button class="avatar-btn' + (av === rank && avAlt === showAlt ? " on" : "") + '" id="setAvatarBtn" type="button">' + (av === rank && avAlt === showAlt ? "当前排行榜头像" : (av === rank ? (showAlt ? "设为异画头像" : "设为原画头像") : (showAlt ? "设为异画头像" : "设为排行榜头像"))) + '</button>' + (hasAltVersion ? '<button class="avatar-btn" id="toggleAltBtn" type="button">' + (showAlt ? "查看原画" : "查看异画") + '</button>' : '') + '<span>展示在图鉴/排行榜的个人资料上</span></div>' : '') +
       '<div class="kv"><span>日文名</span><b>' + esc(c.jp) + '</b></div>' +
       '<div class="kv"><span>英文名</span><b>' + esc(c.en) + '</b></div>' +
       (c.aff ? '<div class="kv"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : '') +
@@ -2816,13 +2836,16 @@ html.night .about-card b{color:#f2e9d8}
       '<p class="hint2">点击卡面可翻至背面，查看所属与角色档案。</p>';
     $("#detailInfo").innerHTML = html;
     var ab = $("#setAvatarBtn");
-    if(ab) ab.addEventListener("click", function(e){ e.stopPropagation(); setAvatar(rank); });
+    if(ab) ab.addEventListener("click", function(e){ e.stopPropagation(); setAvatar(rank, showAlt); av = getAvatar(); avAlt = getAvatarAlt(); refreshAvatarBtn(); });
     var tb = $("#toggleAltBtn");
     if(tb) tb.addEventListener("click", function(e){
       e.stopPropagation();
       showAlt = !showAlt;
       paintCard();
       tb.textContent = showAlt ? "查看原画" : "查看异画";
+      av = getAvatar();
+      avAlt = getAvatarAlt();
+      refreshAvatarBtn();
     });
     $("#detailModal").classList.add("show");
   }
@@ -3360,6 +3383,14 @@ html.night .about-card b{color:#f2e9d8}
       return (av && sv.owned && sv.owned[av]) ? av : 0;
     }catch(e){ return 0; }
   }
+  function statAvatarAlt(){
+    try{
+      if(localStorage.getItem("op_gacha_avatar_alt") !== "1") return 0;
+      var av = statAvatar();
+      var sv = JSON.parse(localStorage.getItem("op_gacha_save_v1") || "{}");
+      return (av && sv.altOwned && sv.altOwned[av]) ? 1 : 0;
+    }catch(e){ return 0; }
+  }
   function publishStats(force){
     if(!statClient || !statClient.connected) return "offline";
     var now = Date.now();
@@ -3381,7 +3412,7 @@ html.night .about-card b{color:#f2e9d8}
     var alts = s.altOwned ? Object.keys(s.altOwned).length : 0;
     var msg = {
       v: 1, id: statsPid, pulls: pulls, owned: owned, ach: ach, alts: alts, points: Number(s.points) || 0,
-      nick: getNick(), avatar: statAvatar(), first: first || now, last: now
+      nick: getNick(), avatar: statAvatar(), avatarAlt: statAvatarAlt(), first: first || now, last: now
     };
     try{
       statClient.publish(STAT_NS + "/" + statsPid, JSON.stringify(msg), {qos:0, retain:true});
@@ -3446,7 +3477,7 @@ html.night .about-card b{color:#f2e9d8}
       }catch(e){}
     });
     statClient.on("error", function(){});
-    window.__rank = { map: rankMap, publish: function(){ return publishStats(true); }, pid: getStatsPid, avatarUrl: function(rank){ var c = BY_RANK[rank]; return c ? imgUrl(c.img) : ""; } };
+    window.__rank = { map: rankMap, publish: function(){ return publishStats(true); }, pid: getStatsPid, avatarUrl: function(rank, alt){ var c = BY_RANK[rank]; return c ? (alt && hasAlt(c.rank) ? altUrl(c.rank) : imgUrl(c.img)) : ""; } };
   }catch(e){ statClient = null; }
   setInterval(beat, 20000);
   setInterval(function(){ publishStats(false); }, 30000);
@@ -3483,28 +3514,36 @@ html.night .about-card b{color:#f2e9d8}
     toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1800);
   }
   var AVATAR_KEY = "op_gacha_avatar";
+  var AVATAR_ALT_KEY = "op_gacha_avatar_alt";
   function myAvatar(){
     try{ return Number(localStorage.getItem(AVATAR_KEY)) || 0; }catch(e){ return 0; }
   }
-  function avatarUrl(rank){
+  function myAvatarAlt(){
+    try{ return localStorage.getItem(AVATAR_ALT_KEY) === "1" ? 1 : 0; }catch(e){ return 0; }
+  }
+  function avatarUrl(rank, alt){
     if(!rank) return "";
-    try{ if(window.__rank && window.__rank.avatarUrl) return window.__rank.avatarUrl(rank); }catch(e){}
+    try{ if(window.__rank && window.__rank.avatarUrl) return window.__rank.avatarUrl(rank, alt); }catch(e){}
     var arr = window.CHARACTERS || [];
     for(var i = 0; i < arr.length; i++){
       if(arr[i][0] === Number(rank)){
         var orig = false;
         try{ orig = localStorage.getItem("op_gacha_img") === "orig"; }catch(e){}
-        var f = String(arr[i][5] || "").replace(/\.png$/i, ""); return "EN/" + (orig ? "" : "t/") + encodeURIComponent(f) + (orig ? ".png" : ".webp");
+        var f = String(arr[i][5] || "").replace(/\.png$/i, "");
+        if(alt && (window.ALT_ART || []).indexOf(Number(rank)) >= 0){
+          return "EN/alt/" + (orig ? "" : "t/") + encodeURIComponent(rank) + (orig ? ".webp" : ".webp");
+        }
+        return "EN/" + (orig ? "" : "t/") + encodeURIComponent(f) + (orig ? ".png" : ".webp");
       }
     }
     return "";
   }
-  function avatarInner(rank){
-    var u = avatarUrl(rank);
+  function avatarInner(rank, alt){
+    var u = avatarUrl(rank, alt);
     return u ? '<img loading="lazy" decoding="async" src="' + u + '" alt="">' : '<span class="ph">☠</span>';
   }
-  function avatarHTML(rank){
-    return '<span class="rank-avatar">' + avatarInner(rank) + '</span>';
+  function avatarHTML(rank, alt){
+    return '<span class="rank-avatar">' + avatarInner(rank, alt) + '</span>';
   }
   var rankMode = "pulls";
   function render(){
@@ -3541,7 +3580,7 @@ html.night .about-card b{color:#f2e9d8}
     $("rankTotalLabel").textContent = ptsMode ? "全站积分" : (colMode ? "全站收集角色" : "全站累计抽卡");
     $("rankListTitle").textContent = ptsMode ? "积分榜" : (colMode ? "收集榜" : "累计抽卡榜");
     $("rankMe").textContent = me >= 0 ? "#" + (me + 1) : "未上榜";
-    $("rankMeAvatar").innerHTML = avatarInner(myAvatar());
+    $("rankMeAvatar").innerHTML = avatarInner(myAvatar(), myAvatarAlt());
     if(!rows.length){
       $("rankList").innerHTML = '<div class="rank-empty">' + (ptsMode ? "还没有人获得积分，猜中角色后就会出现在这里。" : (colMode ? "还没有人收集角色，抽卡后就会出现在这里。" : "还没有玩家上榜，抽一次卡、等约 30 秒后就会出现在这里。")) + '</div>';
       return;
@@ -3555,7 +3594,7 @@ html.night .about-card b{color:#f2e9d8}
       var valExtra = colMode ? '<span class="rank-alt">· 异画 ' + n(v.alts) + '</span>' : '';
       return '<div class="rank-row' + (v.id === pid ? " me" : "") + '">' +
         '<span class="rank-no">' + (i + 1) + '</span>' +
-        '<div class="rank-user">' + avatarHTML(v.avatar) +
+        '<div class="rank-user">' + avatarHTML(v.avatar, v.avatarAlt) +
           '<div class="rank-name"><b>' + name + '</b><small>' + sub + '</small></div>' +
         '</div>' +
         '<span class="rank-pull">' + n(val) + '<small>' + unit + '</small>' + valExtra + '</span>' +
