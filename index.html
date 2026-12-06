@@ -998,7 +998,7 @@ html.mobile .brand svg{filter:none}
         <span class="gr-now" id="guessRangeText">第 1–1567 名</span>
       </div>
       <div class="guess-controls">
-        <input id="guessInput" autocomplete="off" placeholder="输入中文 / 日文 / 英文名，选择角色…">
+        <input id="guessInput" autocomplete="off" placeholder="输入中文 / 日文 / 英文名 / 其他译名，选择角色…">
         <button class="btn gold" id="guessBtn" type="button">猜测</button>
         <div class="sug" id="guessSug" hidden></div>
       </div>
@@ -1044,7 +1044,7 @@ html.mobile .brand svg{filter:none}
         <button class="fbtn" data-rar="ALT">异画<span class="n" id="cntAlt">0</span></button>
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="搜索中文 / 日文 / 英文名 / 称号…" autocomplete="off">
+        <input id="search" type="search" placeholder="搜索中文 / 日文 / 英文名 / 其他译名 / 称号…" autocomplete="off">
       </div>
     </div>
     <div class="alt-bar">
@@ -1706,8 +1706,8 @@ html.mobile .brand svg{filter:none}
     var affLine = c.aff ? '<span class="sub" title="' + esc(c.aff) + '">' + esc(c.aff) + '</span>' : "";
     var affRow = c.aff ? '<div class="row aff"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : "";
     var alias = c.alias || "";
-    var aliasLine = alias ? '<span class="alias" title="翻翻译名：' + esc(alias) + '">翻翻译名：' + esc(alias) + '</span>' : "";
-    var aliasRow = alias ? '<div class="row ali"><span>翻翻译名</span><b>' + esc(alias) + '</b></div>' : "";
+    var aliasLine = (c.rank === 102 && alias) ? '<span class="alias" title="翻翻译名：' + esc(alias) + '">翻翻译名：' + esc(alias) + '</span>' : "";
+    var aliasRow = alias ? '<div class="row ali"><span>其他译名</span><b>' + esc(alias) + '</b></div>' : "";
     var dt = detailOf(c.rank);
     var moreRows = DFIELDS.map(function(f){
       var v = (f.i === 2 ? fruitText(c.rank) : (dt[f.i] || ""));
@@ -1731,7 +1731,7 @@ html.mobile .brand svg{filter:none}
           '<div class="rows">' +
             '<div class="row"><span>日文名</span><b>' + esc(c.jp) + '</b></div>' +
             '<div class="row"><span>英文名</span><b>' + esc(c.en) + '</b></div>' +
-            affRow + aliasRow +
+            aliasRow + affRow +
           '</div>' +
           (moreRows ? '<div class="bk-wrap"><div class="bk-body"><div class="bk-scroll">' + moreRows + '</div><div class="bk-vbar"><i></i></div></div><div class="bk-hbar"><i></i></div></div>' : '') +
           '<div class="bk-foot"><span>第 ' + c.rank + ' 名</span><span>8TH POLL</span></div>' +
@@ -2896,8 +2896,8 @@ html.mobile .brand svg{filter:none}
       (own ? '<div class="avatar-actions"><button class="avatar-btn' + (av === rank && avAlt === showAlt ? " on" : "") + '" id="setAvatarBtn" type="button">' + (av === rank && avAlt === showAlt ? "当前排行榜头像" : (av === rank ? (showAlt ? "设为异画头像" : "设为原画头像") : (showAlt ? "设为异画头像" : "设为排行榜头像"))) + '</button>' + (hasAltVersion ? '<button class="avatar-btn" id="toggleAltBtn" type="button">' + (showAlt ? "查看原画" : "查看异画") + '</button>' : '') + (hasAltVersion ? '<button class="avatar-btn" id="pinAltBtn" type="button">' + pinText() + '</button>' : '') + '<span>展示在图鉴/排行榜的个人资料上</span></div>' : '') +
       '<div class="kv"><span>日文名</span><b>' + esc(c.jp) + '</b></div>' +
       '<div class="kv"><span>英文名</span><b>' + esc(c.en) + '</b></div>' +
+      (c.alias ? '<div class="kv"><span>其他译名</span><b>' + esc(c.alias) + '</b></div>' : '') +
       (c.aff ? '<div class="kv"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : '') +
-      (c.alias ? '<div class="kv"><span>翻翻译名</span><b>' + esc(c.alias) + '</b></div>' : '') +
       (prof ? '<div class="profile">' + prof + '</div>' : '') +
       '<div class="kv"><span>排 名</span><b>第 ' + c.rank + ' 名 / 1567</b></div>' +
       (own ? '<div class="kv"><span>获得时间</span><b>' + fmtTime(own.t) + '</b></div>' : '<div class="kv"><span>获得时间</span><b>—</b></div>') +
@@ -2962,12 +2962,19 @@ html.mobile .brand svg{filter:none}
   }
   var collTimer = null;
   function searchScore(c, q){
-    var names = [c.cn, c.jp, c.en, c.alias || ""].map(gNorm);
-    for(var i=0;i<names.length;i++) if(names[i] === q) return 0;
-    for(var i=0;i<names.length;i++) if(names[i].indexOf(q) === 0) return 1;
-    for(var i=0;i<names.length;i++) if(names[i].indexOf(q) >= 0) return 2;
+    function hit(s){
+      if(!s) return 99;
+      if(s === q) return 0;
+      if(s.indexOf(q) === 0) return 1;
+      if(s.indexOf(q) >= 0) return 2;
+      return 99;
+    }
+    var names = [c.cn, c.jp, c.en].map(gNorm);
+    for(var i=0;i<names.length;i++){ var n = hit(names[i]); if(n < 99) return n; }
+    var aliases = String(c.alias || "").split(/[，,、/]/).map(gNorm).filter(Boolean);
+    for(var j=0;j<aliases.length;j++){ var a = hit(aliases[j]); if(a < 99) return 3 + a; }
     var ep = gNorm((detailOf(c.rank) || [])[1] || "");
-    if(ep && ep.indexOf(q) >= 0) return 3;
+    if(ep && ep.indexOf(q) >= 0) return 6;
     return 99;
   }
   function filtered(){

@@ -5,8 +5,16 @@
 - 主站：<https://dweileng.github.io/one-piece-gacha/>
 - 备用站：<https://op-gacha-1567.surge.sh/>
 - 存档键：`op_gacha_save_v1`
-- 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview`
+- 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
+
+## 2026-12-06 · v1.6
+
+### 角色译名
+- 按角色表更新 15 名角色的中文名，并补录「其他译名」：格罗/五郎、强巴鲁/江波尔、夏克雅克/芍药·夏琪、史基/狮鬼·西奇、斯克巴·贾巴/司克帕·贾鹏、科隆/可隆、莫萨/蓬蓬公、火死人/死灵战士、奥拉夫/奥拉布、纳什/纳许，以及贝加庞克 01–06 的完整称呼。
+- 卡背和角色详情新增「其他译名」栏，位于英文名下方、所属上方。
+- 图鉴与猜角色搜索支持其他译名，优先级低于中文名/日文名/英文名，高于称号。
+- 说明：莫萨（蓬蓬公）在投票表中为未计入投票角色，1567 名角色里没有对应卡片与图片，因此无法加入。
 
 ## 2026-12-06 · v1.5
 
