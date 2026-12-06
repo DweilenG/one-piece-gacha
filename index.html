@@ -948,7 +948,7 @@ html.night .about-card b{color:#f2e9d8}
         <p><b>稀有度判定：</b>按表格投票排名顺序重新编号（并列名次顺延，保证每名角色拥有唯一排名）。排名前 0.5% 为 LR，其后 3% 为 UR、10% 为 SSR、30% 为 SR，其余为 R。</p>
         <p><b>十连保底：</b>十连抽中若前九抽未出现 SR 及以上，第十抽必定为 SR+。</p>
         <p><b>硬保底：</b>自上一次获得 UR/LR 起，第 75 抽开始 UR/LR 概率逐抽提升，最多 90 抽必出 UR/LR；获得后计数重置。十连保底与硬保底同时生效。</p>
-        <p><b>收集加成：</b>已收集 1200 名后，在抽中的稀有度内提高未收集角色的优先比例；到 1500 名时达到 50%；剩余不足 10 名时，20 抽内必出未收集角色。</p>
+        <p><b>收集加成：</b>已收集 1200 名后，在抽中的稀有度内提高未收集角色的优先比例；到 1500 名时达到 30%；不再设置剩余角色保底。</p>
         <p><b>本地存档：</b>抽卡记录、保底计数与已收集角色保存在浏览器 localStorage 中，刷新页面不会丢失。无痕模式或清除浏览器数据会重置存档。</p>
       </div>
     </details>
@@ -1121,7 +1121,7 @@ html.night .about-card b{color:#f2e9d8}
           <li>十连第 10 抽若之前没有 SR 及以上，必出 <b>SR+</b>。</li>
           <li><b>90 抽</b>硬保底必出 UR / LR；第 75 抽起概率逐抽提升。</li>
           <li>抽到 UR / LR 后保底计数重置。</li>
-          <li>收集 1200 名后提高未收集角色的优先比例，1500 名时达到 50%；剩余不足 10 名时，20 抽内必出未收集角色。</li>
+          <li>收集 1200 名后提高未收集角色的优先比例，1500 名时达到 30%；不设剩余角色保底。</li>
         </ul>
       </div>
       <div class="about-card">
@@ -1332,7 +1332,7 @@ html.night .about-card b{color:#f2e9d8}
   }
 
   /* ---------- storage ---------- */
-  function defaultState(){ return { v:1, pulls:0, pity:0, pityHits:0, newPity:0, owned:{}, altOwned:{}, history:[], ach:{}, stats:{ten:0,single:0}, points:0, quiz:{answered:0,correct:0,wrong:0,streak:0,best:0,perfect:0,runs:0,byRar:{}}, created:Date.now() }; }
+  function defaultState(){ return { v:1, pulls:0, pity:0, pityHits:0, owned:{}, altOwned:{}, history:[], ach:{}, stats:{ten:0,single:0}, points:0, quiz:{answered:0,correct:0,wrong:0,streak:0,best:0,perfect:0,runs:0,byRar:{}}, created:Date.now() }; }
   function loadState(){
     try{
       var raw = localStorage.getItem(SAVE_KEY);
@@ -1343,8 +1343,7 @@ html.night .about-card b{color:#f2e9d8}
       s.pulls = Number(s.pulls) || 0;
       s.pity = Number(s.pity) || 0;
       s.pityHits = Number(s.pityHits) || 0;
-      s.newPity = Number(s.newPity) || 0;
-      s.owned = (s.owned && typeof s.owned === "object") ? s.owned : {};
+          s.owned = (s.owned && typeof s.owned === "object") ? s.owned : {};
       s.altOwned = (s.altOwned && typeof s.altOwned === "object") ? s.altOwned : {};
       s.history = Array.isArray(s.history) ? s.history : [];
       s.ach = (s.ach && typeof s.ach === "object") ? s.ach : {};
@@ -2270,7 +2269,7 @@ html.night .about-card b{color:#f2e9d8}
     var u = unownedOf(rar);
     if(!u.length) return pickChar(rar);
     var p = 0;
-    if(n >= 1200) p = 0.5 * Math.min(1, (n - 1200) / 300);
+    if(n >= 1200) p = 0.3 * Math.min(1, (n - 1200) / 300);
     if(Math.random() < p) return u[Math.floor(Math.random() * u.length)];
     return pickChar(rar);
   }
@@ -2450,28 +2449,13 @@ html.night .about-card b{color:#f2e9d8}
     var results = [], newOnes = 0, srPlus = false;
     for(var i=0;i<n;i++){
       if(S.pity >= 89) S.pityHits += 1;
-      var shortNew = (CHARS.length - ownedCount()) < 10;
-      var forceNew = shortNew && (S.newPity >= 19 || (n === 10 && i === 8 && S.newPity >= 18));
-      var force = (n === 10 && i === 9 && !srPlus && !forceNew);
+      var force = (n === 10 && i === 9 && !srPlus);
       var c = null, rar = null;
-      if(forceNew){
-        var ua = unownedAll();
-        if(ua.length){
-          if(i === 9 && !srPlus){
-            var hi = ua.filter(function(x){ return x.rar !== "R"; });
-            if(hi.length) ua = hi;
-          }
-          c = ua[Math.floor(Math.random() * ua.length)];
-          rar = c.rar;
-        }
-      }
-      if(!c){
-        rar = force ? rollSRPlus() : rollRarity(S.pity);
-        c = pickForRarity(rar);
-      }
+      rar = force ? rollSRPlus() : rollRarity(S.pity);
+      c = pickForRarity(rar);
       if(c.rar !== "R") srPlus = true;
       var isNew = !S.owned[c.rank];
-      if(isNew){ newOnes++; S.newPity = 0; } else { S.newPity = (S.newPity || 0) + 1; }
+      if(isNew) newOnes++;
       var rec = S.owned[c.rank] || { n:0, t:Date.now() };
       rec.n += 1;
       if(!rec.t) rec.t = Date.now();
