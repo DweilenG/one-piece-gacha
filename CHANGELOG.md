@@ -8,6 +8,12 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.9
+
+### 猜角色悬赏金
+- 修复谜底角色悬赏金为空时，整个悬赏金列都显示为 — 的问题；现在始终展示猜测角色自己的悬赏金，无对比时保持中性灰。
+- 同类数值（身高、年龄、登场话）也保留猜测值，避免谜底缺字段时整列空白。
+
 ## 2026-12-06 · v1.8
 
 ### 猜角色辨识度

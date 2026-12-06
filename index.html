@@ -1142,6 +1142,14 @@ html.mobile .brand svg{filter:none}
     <div class="coll-title" style="margin:22px 0 0"><h2>更新日志</h2><p>CHANGELOG · 最近更新与改动</p></div>
     <div class="log-list">
       <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.9</span><span class="log-date">2026-12-06</span></div>
+        <h3>猜角色悬赏金修复</h3>
+        <ul>
+          <li>谜底角色没有悬赏金时，猜测行的悬赏金不再整列变成「—」，始终显示猜测角色自己的金额。</li>
+          <li>身高、年龄、登场话同样保留猜测值；无对比时用中性灰。</li>
+        </ul>
+      </article>
+      <article class="log-item">
         <div class="log-head"><span class="log-ver">v1.8</span><span class="log-date">2026-12-06</span></div>
         <h3>猜角色配色优化</h3>
         <ul>
@@ -1981,7 +1989,9 @@ html.mobile .brand svg{filter:none}
   }
   function gNumCell(secretV, guessV, kind){
     var a = gNum(secretV), b = gNum(guessV);
-    if(a == null || b == null) return { text: "—", cls: "no", arrow: "" };
+    var text = kind === "bounty" ? bountyText(guessV || "—") : (guessV || "—");
+    if(b == null) return { text: "—", cls: "no", arrow: "" };
+    if(a == null) return { text: text, cls: "no", arrow: "" };
     var diff = Math.abs(a - b), cls = "no";
     if(diff === 0) cls = "ok";
     else if(kind === "height" && diff <= 8) cls = "near";
@@ -1989,7 +1999,7 @@ html.mobile .brand svg{filter:none}
     else if(kind === "debut" && diff <= 12) cls = "near";
     else if(kind === "bounty" && a > 0 && diff / a <= 0.12) cls = "near";
     var arrow = a === b ? "" : (a > b ? "↑" : "↓");
-    return { text: kind === "bounty" ? bountyText(guessV || "—") : (guessV || "—"), cls: cls, arrow: arrow };
+    return { text: text, cls: cls, arrow: arrow };
   }
   function gCell(cell){
     var cl = cell.cls === "ok" ? "gok" : (cell.cls === "near" ? "gnear" : "gno");
