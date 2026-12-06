@@ -848,7 +848,9 @@ html.night .about-card b{color:#f2e9d8}
   .rank-name small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
   .rank-pull{font-family:Georgia,serif;font-size:18px;color:var(--gold);white-space:nowrap}
   .rank-pull small{font-size:9px;color:var(--muted);margin-left:2px}
-  .rank-alt{font-family:var(--sans);font-size:9px;color:var(--muted);margin-left:7px;letter-spacing:.03em}
+  .rank-alt{font-family:var(--sans);font-size:9px;color:var(--muted);margin-left:7px;letter-spacing:.03em;white-space:nowrap}
+  .rank-alt small{font-size:9px;color:var(--muted)}
+  .rank-alt b{font-family:Georgia,serif;font-size:18px;font-weight:400;color:var(--gold);margin-left:2px;vertical-align:baseline}
   .rank-empty{padding:26px;text-align:center;color:var(--muted);font-size:12px;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
   .rank-note{margin:10px 0 24px;font-size:10px;color:var(--muted);line-height:1.7}
   @media(max-width:620px){
@@ -862,6 +864,7 @@ html.night .about-card b{color:#f2e9d8}
     .nick-form{max-width:none}
     .rank-row{grid-template-columns:30px 1fr auto;gap:8px;padding:10px 12px}
     .rank-pull{font-size:15px}
+    .rank-alt b{font-size:15px}
   }
 
 /* mobile performance */
@@ -3858,7 +3861,7 @@ html.mobile .brand svg{filter:none}
       var val = ptsMode ? (Number(v.points) || 0) : (colMode ? (Number(v.owned) || 0) : (Number(v.pulls) || 0));
       var unit = ptsMode ? "积分" : (colMode ? "角色" : "抽");
       var sub = colMode ? ("成就 " + n(v.ach)) : ("已收集 " + n(v.owned) + " · 成就 " + n(v.ach));
-      var valExtra = colMode ? '<span class="rank-alt">· 异画 ' + n(v.alts) + '</span>' : '';
+      var valExtra = colMode ? '<span class="rank-alt">· <small>异画</small> <b>' + n(v.alts) + '</b></span>' : '';
       return '<div class="rank-row' + (v.id === pid ? " me" : "") + '">' +
         '<span class="rank-no">' + (i + 1) + '</span>' +
         '<div class="rank-user">' + avatarHTML(v.avatar, v.avatarAlt) +
