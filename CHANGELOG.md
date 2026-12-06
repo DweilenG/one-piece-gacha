@@ -8,6 +8,13 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.12
+
+### 图鉴多条件搜索
+- 图鉴搜索支持 `/` 连接多个条件，全部条件同时满足才显示，如 `海贼/男/霸气`、`动物系/女/异画`、`无果实/排名:1-100`。
+- 支持所属、性别、霸气（含霸王色/武装色/见闻色/无霸气）、果实与系别、种族、话数、排名、稀有度、悬赏、异画等条件；名字与称号仍按原优先级排序。
+- 搜索框下增加条件示例提示；条件与稀有度筛选可叠加。
+
 ## 2026-12-06 · v1.11
 
 ### 站点设置控制台

@@ -260,6 +260,8 @@ main{padding:26px 0 80px;flex:1 0 auto}
 .progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a45,#ffe1a0);border-radius:99px;transition:width .5s}
 .progress b{font-family:var(--serif);font-size:14px;color:var(--gold);white-space:nowrap}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.multi-hint{font-size:10px;color:var(--muted);margin:-4px 0 10px;line-height:1.7;letter-spacing:.02em}
+.multi-hint b{color:var(--ink);font-weight:600}
 .alt-bar{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;flex-wrap:wrap}
 .alt-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;font-family:inherit;letter-spacing:.06em;cursor:pointer;transition:.2s}
 .alt-btn .n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--line);color:var(--ink);font-size:9px}
@@ -1047,7 +1049,7 @@ html.mobile .brand svg{filter:none}
     <div class="coll-toolbar">
       <div class="coll-title">
         <h2>角色图鉴</h2>
-        <p>COLLECTION · 仅显示已获得的角色 · 按人气投票排名排序</p>
+        <p>COLLECTION · 仅显示已获得的角色 · 多条件用 / 分隔</p>
       </div>
       <div class="progress">
         <div class="bar"><i id="collFill"></i></div>
@@ -1064,9 +1066,10 @@ html.mobile .brand svg{filter:none}
         <button class="fbtn" data-rar="ALT">异画<span class="n" id="cntAlt">0</span></button>
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="搜索中文 / 日文 / 英文名 / 其他译名 / 称号…" autocomplete="off">
+        <input id="search" type="search" placeholder="名字，或多条件：海贼/男/霸气…" autocomplete="off">
       </div>
     </div>
+    <div class="multi-hint">多个条件用 <b>/</b> 分隔：<b>海贼/男/霸气</b>；也支持 <b>所属:草帽一伙</b>、<b>排名:1-100</b>、<b>无果实</b>、<b>异画</b></div>
     <div class="alt-bar">
       <button id="altViewBtn" class="alt-btn" type="button" aria-pressed="false">显示异画<span class="n" id="altOwnedCnt">0</span></button>
       <span class="alt-hint" id="altHint">开启后，已获得异画的角色优先显示异画版本</span>
@@ -1147,6 +1150,14 @@ html.mobile .brand svg{filter:none}
   <section id="view-changelog" hidden>
     <div class="coll-title" style="margin:22px 0 0"><h2>更新日志</h2><p>CHANGELOG · 最近更新与改动</p></div>
     <div class="log-list">
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.12</span><span class="log-date">2026-12-06</span></div>
+        <h3>图鉴多条件搜索</h3>
+        <ul>
+          <li>搜索框支持用 <b>/</b> 组合条件，如 <b>海贼/男/霸气</b>、<b>动物系/女/异画</b>、<b>无果实/排名:1-100</b>。</li>
+          <li>支持所属、性别、霸气、果实/系别、种族、话数、排名、稀有度、悬赏、异画；条件可与稀有度筛选、名字/称号搜索叠加。</li>
+        </ul>
+      </article>
       <article class="log-item">
         <div class="log-head"><span class="log-ver">v1.11</span><span class="log-date">2026-12-06</span></div>
         <h3>站点设置控制台</h3>
@@ -3144,17 +3155,127 @@ html.mobile .brand svg{filter:none}
     if(ep && ep.indexOf(q) >= 0) return 6;
     return 99;
   }
+  function dfield(c, i){ return (detailOf(c.rank) || [])[i] || ""; }
+  function isPirate(c){
+    var a = gNorm(c.aff), ep = gNorm(dfield(c, 1));
+    return /海贼|草帽一伙|四皇|王下七武海|最恶世代|超新星|白胡子|百兽|大妈|红发|黑胡子|罗杰|巴洛克工作社|唐吉诃德|太阳海贼团|基德|心脏|黑猫|克里克|恶龙|巴基|亚尔丽塔|弗克西|莫利亚|恐怖三桅|鱼人海贼团/.test(a) ||
+      /海贼|四皇|七武海/.test(ep);
+  }
+  function rankMatch(c, v){
+    var s = String(v).trim();
+    var m = s.match(/^前(\d+)$/);
+    if(m) return c.rank <= Number(m[1]);
+    m = s.match(/^(\d+)\s*[-~—]\s*(\d+)$/);
+    if(m) return c.rank >= Number(m[1]) && c.rank <= Number(m[2]);
+    m = s.match(/^<=\s*(\d+)$/);
+    if(m) return c.rank <= Number(m[1]);
+    if(/^\d+$/.test(s)) return c.rank === Number(s);
+    return null;
+  }
+  function matchAttr(raw){
+    var t = gNorm(raw);
+    if(/^(LR|UR|SSR|SR|R)$/.test(String(raw).trim())){
+      var rr = String(raw).trim();
+      return function(c){ return c.rar === rr; };
+    }
+    if(/^前\d+$/.test(t) || /^\d+-\d+$/.test(t)){
+      return function(c){ return rankMatch(c, t) === true; };
+    }
+    if(t === "海贼" || t === "海贼团"){
+      return function(c){ return isPirate(c); };
+    }
+    if(t === "海军") return function(c){ return gNorm(c.aff).indexOf("海军") >= 0; };
+    if(t === "革命军") return function(c){ return gNorm(c.aff).indexOf("革命军") >= 0; };
+    if(t === "世界政府") return function(c){ return gNorm(c.aff).indexOf("世界政府") >= 0; };
+    if(t === "王下七武海" || t === "七武海") return function(c){ return gNorm(c.aff).indexOf("七武海") >= 0; };
+    if(t === "四皇") return function(c){ return gNorm(c.aff).indexOf("四皇") >= 0; };
+    if(t === "超新星" || t === "最恶世代") return function(c){ return gNorm(c.aff).indexOf(t) >= 0; };
+    if(t === "草帽一伙") return function(c){ return gNorm(c.aff).indexOf("草帽一伙") >= 0; };
+    if(t === "cp" || t === "cp0" || t === "cp9") return function(c){ return gNorm(c.aff).indexOf(t) >= 0; };
+    if(t === "男" || t === "男性") return function(c){ return gNorm(dfield(c, 6)).indexOf("男") >= 0; };
+    if(t === "女" || t === "女性") return function(c){ return gNorm(dfield(c, 6)).indexOf("女") >= 0; };
+    if(t === "霸气" || t === "有霸气"){
+      return function(c){ var h = gNorm(dfield(c, 3)); return !!h && h !== "无" && h !== "—"; };
+    }
+    if(t === "无霸气" || t === "没有霸气"){
+      return function(c){ var h = gNorm(dfield(c, 3)); return !h || h === "无" || h === "—"; };
+    }
+    if(t === "霸王色" || t === "武装色" || t === "见闻色"){
+      return function(c){ return gNorm(dfield(c, 3)).indexOf(t) >= 0; };
+    }
+    if(t === "果实" || t === "有果实" || t === "恶魔果实" || t === "能力者"){
+      return function(c){ return !!gNorm(dfield(c, 2)); };
+    }
+    if(t === "无果实" || t === "没有果实" || t === "无能力"){
+      return function(c){ return !gNorm(dfield(c, 2)); };
+    }
+    if(t === "动物系" || t === "超人系" || t === "自然系" || t === "未知果实"){
+      return function(c){ return gNorm(dfield(c, 2)).indexOf(t) >= 0; };
+    }
+    if(["人族","鱼人","人鱼","毛皮族","巨人族","小人族","长手族","长腿族","蛇首族","天龙人","改造人","机器人","其他"].indexOf(t) >= 0){
+      return function(c){ return gNorm(dfield(c, 4)).indexOf(t) >= 0; };
+    }
+    if(t === "异画" || t === "有异画"){
+      return function(c){ return !!(S.altOwned[c.rank] && hasAlt(c.rank)); };
+    }
+    if(t === "无异画"){
+      return function(c){ return !(S.altOwned[c.rank] && hasAlt(c.rank)); };
+    }
+    if(t === "有悬赏"){
+      return function(c){ var b = gNorm(dfield(c, 15)); return !!b && b !== "—" && b !== "无"; };
+    }
+    if(t === "无悬赏"){
+      return function(c){ var b = gNorm(dfield(c, 15)); return !b || b === "—" || b === "无"; };
+    }
+    var m = String(raw).match(/^(性别|霸气|果实|种族|所属|排名|话数|稀有度)[:：=](.+)$/);
+    if(!m) return null;
+    var key = m[1], val = gNorm(m[2]);
+    if(key === "性别") return function(c){ return gNorm(dfield(c, 6)).indexOf(val) >= 0; };
+    if(key === "种族") return function(c){ return gNorm(dfield(c, 4)).indexOf(val) >= 0; };
+    if(key === "所属") return function(c){ return gNorm(c.aff).indexOf(val) >= 0; };
+    if(key === "话数") return function(c){ return gNorm(dfield(c, 0)).indexOf(val) >= 0; };
+    if(key === "稀有度") return function(c){ return gNorm(c.rar) === val; };
+    if(key === "排名") return function(c){ return rankMatch(c, val) === true; };
+    if(key === "霸气"){
+      if(val === "无" || val === "没有") return function(c){ return !gNorm(dfield(c, 3)); };
+      return function(c){ return gNorm(dfield(c, 3)).indexOf(val) >= 0; };
+    }
+    if(key === "果实"){
+      if(val === "无" || val === "没有") return function(c){ return !gNorm(dfield(c, 2)); };
+      return function(c){ return gNorm(dfield(c, 2)).indexOf(val) >= 0; };
+    }
+    return null;
+  }
+  function parseCollQuery(raw){
+    var parts = String(raw || "").split(/[\/／]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var conds = [], texts = [];
+    parts.forEach(function(part){
+      var f = matchAttr(part);
+      if(f) conds.push(f); else texts.push(gNorm(part));
+    });
+    return { conds:conds, texts:texts };
+  }
+  function textScore(c, texts){
+    var total = 0;
+    for(var i=0;i<texts.length;i++){
+      var sc = searchScore(c, texts[i]);
+      if(sc >= 99) return 99;
+      total += sc;
+    }
+    return total;
+  }
   function filtered(){
-    var q = gNorm(collState.q);
+    var parsed = parseCollQuery(collState.q);
     var rows = CHARS.filter(function(c){
       if(!S.owned[c.rank]) return false;
       if(collState.rar === "ALT"){
         if(!(S.altOwned[c.rank] && hasAlt(c.rank))) return false;
       }else if(collState.rar !== "ALL" && c.rar !== collState.rar) return false;
-      if(q && searchScore(c, q) >= 99) return false;
+      for(var i=0;i<parsed.conds.length;i++){ if(!parsed.conds[i](c)) return false; }
+      if(parsed.texts.length && textScore(c, parsed.texts) >= 99) return false;
       return true;
     });
-    if(q) rows.sort(function(a,b){ return searchScore(a,q) - searchScore(b,q) || a.rank - b.rank; });
+    if(parsed.texts.length) rows.sort(function(a,b){ return textScore(a,parsed.texts) - textScore(b,parsed.texts) || a.rank - b.rank; });
     return rows;
   }
   function ownedByRar(){
