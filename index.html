@@ -1077,7 +1077,7 @@ html.mobile .brand svg{filter:none}
         <input id="search" type="search" placeholder="名字，或多条件：海贼/男/霸气…" autocomplete="off">
       </div>
     </div>
-    <div class="multi-hint">多条件可用任意符号，也可直接连写：<b>海贼/男/霸气</b>、<b>海贼男霸气</b>；也支持 <b>所属:草帽一伙</b>、<b>排名:1-100</b>、<b>无果实</b>、<b>异画</b></div>
+    <div class="multi-hint">多条件可用任意符号，也可直接连写：<b>海贼/男/霸气</b>、<b>海贼男霸气</b>；也支持 <b>所属:草帽一伙</b>、<b>出生地:东海</b>、<b>排名:1-100</b>、<b>无果实</b>、<b>异画</b></div>
     <div class="multi-stats" id="multiStats" hidden></div>
     <div class="alt-bar">
       <button id="altViewBtn" class="alt-btn" type="button" aria-pressed="false">显示异画<span class="n" id="altOwnedCnt">0</span></button>
@@ -1164,8 +1164,8 @@ html.mobile .brand svg{filter:none}
         <h3>图鉴多条件搜索</h3>
         <ul>
           <li>搜索框支持任意符号或直接连写：<b>海贼/男/霸气</b>、<b>海贼 男 霸气</b>、<b>海贼男霸气</b>、<b>无果实/排名:1-100</b>。</li>
-          <li>支持所属、性别、霸气、果实/系别、种族、话数、排名、稀有度、悬赏、异画；条件可与稀有度筛选、名字/称号搜索叠加。</li>
-          <li>搜索时显示每个条件的命中人数（拥有/全站）和最终结果数。</li>
+          <li>支持所属、性别、霸气、果实/系别、种族、出生地、话数、排名、稀有度、悬赏、异画；条件可与稀有度筛选、名字/称号搜索叠加。</li>
+          <li>搜索时显示每个条件的命中人数（拥有/全站）和最终结果数；支持 <b>出生地:东海</b> 或直接写 <b>东海</b>。</li>
         </ul>
       </article>
       <article class="log-item">
@@ -3191,6 +3191,15 @@ html.mobile .brand svg{filter:none}
     if(/^前\d+$/.test(t) || /^\d+-\d+$/.test(t)){
       return function(c){ return rankMatch(c, t) === true; };
     }
+    if(/^(出生地|故乡|海域)[:：]/.test(t)){
+      var place = t.replace(/^(出生地|故乡|海域)[:：]/, "");
+      if(!place) return null;
+      return function(c){ return gNorm(dfield(c, 14)).indexOf(place) >= 0; };
+    }
+    var SEA_PLACES = ["东海","西海","南海","北海","伟大航线","新世界","空岛","鱼人岛"];
+    if(SEA_PLACES.indexOf(t) >= 0){
+      return function(c){ return gNorm(dfield(c, 14)).indexOf(t) >= 0; };
+    }
     if(t === "海贼" || t === "海贼团"){
       return function(c){ return isPirate(c); };
     }
@@ -3263,7 +3272,8 @@ html.mobile .brand svg{filter:none}
     "动物系","超人系","自然系","有果实","无果实","果实",
     "男性","女性","有异画","无异画","异画",
     "毛皮族","巨人族","小人族","长手族","长腿族","蛇首族","天龙人","改造人","机器人",
-    "人族","鱼人","人鱼","其他","男","女","cp0","cp9","cp"
+    "人族","鱼人","人鱼","其他","男","女","cp0","cp9","cp",
+    "伟大航线","鱼人岛","新世界","空岛","东海","西海","南海","北海"
   ].sort(function(a,b){ return b.length - a.length; });
 
   function exactKnownText(raw){
