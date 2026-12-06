@@ -1049,7 +1049,7 @@ html.mobile .brand svg{filter:none}
     <div class="coll-toolbar">
       <div class="coll-title">
         <h2>角色图鉴</h2>
-        <p>COLLECTION · 仅显示已获得的角色 · 多条件用 / 分隔</p>
+        <p>COLLECTION · 仅显示已获得的角色 · 多条件任意分隔</p>
       </div>
       <div class="progress">
         <div class="bar"><i id="collFill"></i></div>
@@ -1069,7 +1069,7 @@ html.mobile .brand svg{filter:none}
         <input id="search" type="search" placeholder="名字，或多条件：海贼/男/霸气…" autocomplete="off">
       </div>
     </div>
-    <div class="multi-hint">多个条件用 <b>/</b> 分隔：<b>海贼/男/霸气</b>；也支持 <b>所属:草帽一伙</b>、<b>排名:1-100</b>、<b>无果实</b>、<b>异画</b></div>
+    <div class="multi-hint">多条件可用任意符号，也可直接连写：<b>海贼/男/霸气</b>、<b>海贼男霸气</b>；也支持 <b>所属:草帽一伙</b>、<b>排名:1-100</b>、<b>无果实</b>、<b>异画</b></div>
     <div class="alt-bar">
       <button id="altViewBtn" class="alt-btn" type="button" aria-pressed="false">显示异画<span class="n" id="altOwnedCnt">0</span></button>
       <span class="alt-hint" id="altHint">开启后，已获得异画的角色优先显示异画版本</span>
@@ -1154,7 +1154,7 @@ html.mobile .brand svg{filter:none}
         <div class="log-head"><span class="log-ver">v1.12</span><span class="log-date">2026-12-06</span></div>
         <h3>图鉴多条件搜索</h3>
         <ul>
-          <li>搜索框支持用 <b>/</b> 组合条件，如 <b>海贼/男/霸气</b>、<b>动物系/女/异画</b>、<b>无果实/排名:1-100</b>。</li>
+          <li>搜索框支持任意符号或直接连写：<b>海贼/男/霸气</b>、<b>海贼 男 霸气</b>、<b>海贼男霸气</b>、<b>无果实/排名:1-100</b>。</li>
           <li>支持所属、性别、霸气、果实/系别、种族、话数、排名、稀有度、悬赏、异画；条件可与稀有度筛选、名字/称号搜索叠加。</li>
         </ul>
       </article>
@@ -3246,13 +3246,76 @@ html.mobile .brand svg{filter:none}
     }
     return null;
   }
+  var ATTR_TERMS = [
+    "没有霸气","王下七武海","最恶世代","草帽一伙","世界政府","革命军","超新星","七武海","四皇","海军","海贼",
+    "没有果实","恶魔果实","能力者","无能力","未知果实","有悬赏","无悬赏",
+    "霸王色","武装色","见闻色","有霸气","无霸气","霸气",
+    "动物系","超人系","自然系","有果实","无果实","果实",
+    "男性","女性","有异画","无异画","异画",
+    "毛皮族","巨人族","小人族","长手族","长腿族","蛇首族","天龙人","改造人","机器人",
+    "人族","鱼人","人鱼","其他","男","女","cp0","cp9","cp"
+  ].sort(function(a,b){ return b.length - a.length; });
+
+  function exactKnownText(raw){
+    var q = gNorm(raw);
+    if(!q) return false;
+    for(var i=0;i<CHARS.length;i++){
+      var c = CHARS[i];
+      if(gNorm(c.cn) === q || gNorm(c.jp) === q || gNorm(c.en) === q) return true;
+      var aliases = String(c.alias || "").split(/[，,、/]/).map(gNorm);
+      for(var j=0;j<aliases.length;j++){ if(aliases[j] && aliases[j] === q) return true; }
+      if(gNorm(dfield(c, 1)) === q) return true;
+    }
+    return false;
+  }
+
+  function scanConditions(raw){
+    var s = String(raw || "").toLowerCase();
+    var conds = [], texts = [], buf = "";
+    function flush(){ if(buf){ texts.push(gNorm(buf)); buf = ""; } }
+    for(var i=0;i<s.length;){
+      var rest = s.slice(i), term = null;
+      var rm = rest.match(/^(前\d+|\d+-\d+)/);
+      if(rm) term = rm[1];
+      if(!term){
+        for(var t=0;t<ATTR_TERMS.length;t++){
+          if(rest.indexOf(ATTR_TERMS[t]) === 0){ term = ATTR_TERMS[t]; break; }
+        }
+      }
+      if(term){
+        var f = matchAttr(term);
+        if(f){ flush(); conds.push(f); i += term.length; continue; }
+      }
+      buf += raw.charAt(i);
+      i += 1;
+    }
+    flush();
+    return { conds:conds, texts:texts };
+  }
+
   function parseCollQuery(raw){
-    var parts = String(raw || "").split(/[\/／]+/).map(function(x){ return x.trim(); }).filter(Boolean);
-    var conds = [], texts = [];
+    var text = String(raw || "").trim();
+    if(!text) return { conds:[], texts:[] };
+    if(exactKnownText(text)) return { conds:[], texts:[gNorm(text)] };
+    text = text.replace(/-/g, function(m, off, str){
+      var prev = str.charAt(off - 1), next = str.charAt(off + 1);
+      return (/[0-9]/.test(prev) && /[0-9]/.test(next)) ? m : " ";
+    });
+    var parts = text.split(/[^a-zA-Z0-9\u4e00-\u9fff:：-]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var conds = [], texts = [], buf = "";
+    function flush(){ if(buf){ texts.push(gNorm(buf)); buf = ""; } }
+    if(parts.length === 1){
+      var only = parts[0], onlyF = matchAttr(only);
+      if(onlyF) return { conds:[onlyF], texts:[] };
+      if(exactKnownText(only)) return { conds:[], texts:[gNorm(only)] };
+      return scanConditions(only);
+    }
     parts.forEach(function(part){
       var f = matchAttr(part);
-      if(f) conds.push(f); else texts.push(gNorm(part));
+      if(f){ flush(); conds.push(f); }
+      else buf += part;
     });
+    flush();
     return { conds:conds, texts:texts };
   }
   function textScore(c, texts){
