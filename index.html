@@ -404,6 +404,8 @@ footer.foot b{color:var(--gold);font-weight:500}
 @media(max-width:620px){
   .wrap{padding:0 14px}
   .sound-btn{width:30px;height:30px;margin-left:auto}
+  .ach-tabs{margin:0 0 18px}
+  .ach-hist-note{margin:0 0 14px;font-size:11px;line-height:1.7;color:var(--muted);letter-spacing:.05em}
   .ach-summary{grid-template-columns:repeat(3,1fr);gap:8px}
   .ach-stat{padding:12px}
   .ach-stat b{font-size:20px}
@@ -1069,14 +1071,19 @@ html.mobile .brand svg{filter:none}
   <section id="view-ach" hidden>
     <div class="coll-toolbar">
       <div class="coll-title">
-        <h2>成就</h2>
-        <p>ACHIEVEMENTS · 航海历程的勋章</p>
+        <h2 id="achTitle">成就</h2>
+        <p id="achSub">ACHIEVEMENTS · 航海历程的勋章</p>
       </div>
-      <div class="progress">
+      <div class="progress" id="achProgress">
         <div class="bar"><i id="achFill"></i></div>
         <b id="achText">0 / 161</b>
       </div>
     </div>
+    <div class="rank-tabs ach-tabs" id="achTabs">
+      <button type="button" class="on" data-amode="ach">成就</button>
+      <button type="button" data-amode="hist">抽卡记录</button>
+    </div>
+    <div id="achPaneAch">
     <div class="ach-summary">
       <div class="ach-stat" style="--ac:#e9c877"><b id="achDone">0</b><span>已达成成就</span></div>
       <div class="ach-stat" style="--ac:#ff9ecb"><b id="achScore">0</b><span>成就点数</span></div>
@@ -1088,8 +1095,10 @@ html.mobile .brand svg{filter:none}
       <button class="fbtn" data-astate="TODO">未达成<span class="n" id="acntTodo">161</span></button>
     </div>
     <div class="ach-grid" id="achGrid"></div>
+    </div>
 
-    <div class="coll-title" style="margin:38px 0 0"><h2>抽卡记录</h2><p>HISTORY · 最近 200 次记录保存在本地</p></div>
+    <div id="achPaneHist" hidden>
+    <p class="ach-hist-note">最近 200 次记录保存在本地；统计只计算当前浏览器存档。</p>
     <div class="stats-grid" id="statsGrid"></div>
     <div class="section-head"><h3>记录明细</h3><span id="histCount"></span></div>
     <div class="hist-list" id="histList"></div>
@@ -1097,6 +1106,7 @@ html.mobile .brand svg{filter:none}
     <div class="danger">
       <button class="ghost" id="clearHist" type="button">清空抽卡记录</button>
       <button class="ghost" id="resetAll" type="button">重置全部存档</button>
+    </div>
     </div>
     </section>
 
@@ -1133,7 +1143,7 @@ html.mobile .brand svg{filter:none}
         <div class="log-head"><span class="log-ver">v1.7</span><span class="log-date">2026-12-06</span></div>
         <h3>记录合并 · 更新日志 · 全量译名</h3>
         <ul>
-          <li>「抽卡记录」并入「成就」页，成就与记录在同一页查看。</li>
+          <li>「抽卡记录」改为「成就」页内的子标签，可在成就与记录之间切换。</li>
           <li>新增「更新」页，持续记录近期改动。</li>
           <li>角色表全部 55 条「其他译名」加入卡背、详情与搜索；卡片正面不再显示译名。</li><li>「曼麦亚·军子宫 / 珠莉」改名为「曼麦亚·军子宫」，珠莉收入其他译名（珠莉，舒莉）。</li>
         </ul>
@@ -2314,7 +2324,7 @@ html.mobile .brand svg{filter:none}
     });
     if(name === "guess") renderGuess();
     if(name === "collection") renderCollection();
-    if(name === "ach"){ renderAch(); renderHistory(); }
+    if(name === "ach"){ renderAch(); renderAchMode(); }
     if(name === "about"){ renderBountySeg(); renderImgSeg(); }
     window.scrollTo({ top:0, behavior:"smooth" });
   }
@@ -3448,6 +3458,25 @@ html.mobile .brand svg{filter:none}
       '</div>';
     }).join("");
   }
+  var achMode = "ach";
+  function renderAchMode(){
+    var hist = achMode === "hist";
+    $("#achTitle").textContent = hist ? "抽卡记录" : "成就";
+    $("#achSub").textContent = hist ? "HISTORY · 记录与统计" : "ACHIEVEMENTS · 航海历程的勋章";
+    $("#achPaneAch").hidden = hist;
+    $("#achPaneHist").hidden = !hist;
+    $("#achProgress").hidden = hist;
+    document.querySelectorAll("#achTabs [data-amode]").forEach(function(b){
+      b.classList.toggle("on", b.dataset.amode === achMode);
+    });
+    if(hist) renderHistory();
+  }
+  $("#achTabs").addEventListener("click", function(e){
+    var b = e.target.closest("[data-amode]");
+    if(!b) return;
+    achMode = b.dataset.amode;
+    renderAchMode();
+  });
   $("#achFilters").addEventListener("click", function(e){
     var b = e.target.closest(".fbtn");
     if(!b) return;
