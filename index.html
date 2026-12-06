@@ -627,7 +627,7 @@ footer.foot b{color:var(--gold);font-weight:500}
   .guess-tries{font-size:11px;color:var(--muted)}
   .guess-tip{font-size:11.5px;line-height:1.7;color:var(--muted);margin:9px 0 13px}
   .guess-tip b{font-weight:600}
-  .g-ok{color:#2f7d4f}.g-near{color:#9a6f1f}
+  .g-ok{color:#155a91}.g-near{color:#a55300}
   .guess-controls{position:relative;display:flex;gap:10px;max-width:720px}
   #guessInput{flex:1;min-width:0;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:11px;padding:12px 14px;font-size:13px;outline:none}
   #guessInput:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(154,111,31,.12)}
@@ -644,23 +644,23 @@ footer.foot b{color:var(--gold);font-weight:500}
   .guess-win b{display:block;font-family:var(--serif);font-size:17px;color:var(--ink)}
   .guess-win span{font-size:11px;color:var(--muted)}
   .guess-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:16px;background:var(--panel);-webkit-overflow-scrolling:touch}
-  .guess-table{width:100%;min-width:1040px;box-sizing:border-box;table-layout:fixed;border-collapse:separate;border-spacing:6px;padding:0}
+  .guess-table{width:100%;min-width:1100px;box-sizing:border-box;table-layout:fixed;border-collapse:separate;border-spacing:6px;padding:0}
   .guess-table th{font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:500;text-align:left;padding:5px 8px;white-space:nowrap}
   .gfruit{display:flex;flex-direction:column;gap:3px;align-items:flex-start;width:100%;min-width:0}
   .ftype{display:inline-block;font-size:8.5px;line-height:1.2;padding:1px 6px;border-radius:999px;border:1px solid #c9b98f;background:#f3ead2;color:#6b4c12;white-space:nowrap}
-  .ftype.tok{background:#dff0df;border-color:#7fb37f;color:#2f6b2f;font-weight:600}
-  .ftype.tnear{background:#fff4cf;border-color:#c9a24a;color:#7a5512}
-  .ftype.tno{background:#efe6d4;border-color:#c9b99b;color:#8a7a63}
+  .ftype.tok{background:#dfeefe;border-color:#3f7fbf;color:#124a78;font-weight:600}
+  .ftype.tnear{background:#ffe7cc;border-color:#d98324;color:#7a4100}
+  .ftype.tno{background:#f1ece1;border-color:#c9bda6;color:#7c6d58}
   .fname{display:flex;align-items:center;width:100%;max-width:100%;box-sizing:border-box;min-height:34px;font-size:10.5px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere;word-break:break-word;border:1px solid #b9a77e;background:#fbf6ea;border-radius:9px;padding:6px 8px}
-  .fname.fok{color:#2f6b2f;font-weight:600;border-color:#7fb37f;background:#edf7ed}
-  .fname.fnear{color:#8a6a1f;border-color:#c9a24a;background:#fff8e6}
+  .fname.fok{color:#124a78;font-weight:600;border-color:#3f7fbf;background:#edf6ff}
+  .fname.fnear{color:#7a4100;border-color:#d98324;background:#fff3e4}
   .fname.fno{color:var(--ink)}
   .fname.fnone{color:var(--muted);opacity:.55;border:0;background:none;padding:0}
   .ghaki{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
   .hk{font-size:9px;line-height:1.25;padding:1px 6px;border-radius:5px;border:1px solid #d8c8a8;background:#f7efdc;color:#6b5a3a;white-space:nowrap}
-  .hk.hok{background:#dff0df;border-color:#7fb37f;color:#2f6b2f}
-  .hk.hmiss{background:#fff8e6;border-color:#c9a24a;border-style:dashed;color:#8a5a1f}
-  .hk.hno{background:#efe6d4;border-color:#c9b99b;color:#9a8a70}
+  .hk.hok{background:#dfeefe;border-color:#3f7fbf;color:#124a78}
+  .hk.hmiss{background:#fff3e4;border-color:#d98324;border-style:dashed;color:#7a4100}
+  .hk.hno{background:#f1ece1;border-color:#c9bda6;color:#7c6d58}
   .hk.hnone{opacity:.38}
   .guess-table td{padding:0;vertical-align:middle}
   .gname{display:flex;align-items:center;gap:8px;min-width:150px;padding:6px 4px}
@@ -668,10 +668,12 @@ footer.foot b{color:var(--gold);font-weight:500}
   .gname b{font-size:12px;line-height:1.35;color:var(--ink);display:block}
   .gname em{font-style:normal;font-size:9px;color:var(--muted);display:block}
   .gcell{display:flex;align-items:center;gap:4px;min-height:40px;border-radius:9px;padding:8px;font-size:10.5px;line-height:1.4;border:1px solid var(--line);background:var(--panel2);color:var(--ink);word-break:break-word;overflow-wrap:anywhere}
-  .gcell.gok{background:#dcefdc;border-color:#6aa77a;color:#245c36}
-  .gcell.gnear{background:#f6e9bd;border-color:#c9a84a;color:#6b4c12}
-  .gcell.gno{background:#f1ece1;color:#8a7a63}
+  .gcell.gok{background:#dfeefe;border-color:#3f7fbf;border-left:5px solid #2f6fa8;color:#124a78;font-weight:600}
+  .gcell.gnear{background:#ffe7cc;border-color:#d98324;border-left:5px solid #c46f18;color:#7a4100;font-weight:600}
+  .gcell.gno{background:#f1ece1;border-color:#d8cbb5;border-left:5px solid #b8aa92;color:#7c6d58}
   .gcell i{font-style:normal;font-weight:700;font-size:13px}
+  .gcell.gok::before{content:"✓";font-weight:700;font-size:11px;line-height:1}
+  .gcell.gnear::before{content:"≈";font-weight:700;font-size:12px;line-height:1}
   .guess-row{animation:gRowIn .35s ease both}
   @keyframes gRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @media(max-width:620px){
@@ -776,23 +778,23 @@ html.night .guess-win b{color:#f2e9d8}
 html.night .guess-hint{background:rgba(16,24,39,.9);border-color:rgba(200,160,80,.3);color:#e8e0d0}
 html.night .guess-table-wrap{background:#0b1220}
 html.night .fname{background:#1b2536;border-color:rgba(230,207,138,.46)}
-html.night .fname.fok{background:#12251a;border-color:#3f8f5f;color:#9fe0b4}
-html.night .fname.fnear{background:#2a2412;border-color:#8a7430;color:#e6cf8a}
+html.night .fname.fok{background:#10243a;border-color:#4f8fce;color:#a9d0f5}
+html.night .fname.fnear{background:#33210f;border-color:#b9772a;color:#f2c78c}
 html.night .gcell.gno{background:#141c2a;color:#a99a82;border-color:rgba(255,255,255,.1)}
-html.night .gcell.gok{background:#15301f;color:#9fe0b4;border-color:#3f8f5f}
-html.night .gcell.gnear{background:#2a2412;color:#e6cf8a;border-color:#8a7430}
+html.night .gcell.gok{background:#10243a;color:#a9d0f5;border-color:#4f8fce;border-left-color:#5b9fd8}
+html.night .gcell.gnear{background:#33210f;color:#f2c78c;border-color:#b9772a;border-left-color:#d08a3a}
 html.night .gname b{color:#f2e9d8}
 html.night .ftype{background:#18202c;border-color:rgba(255,255,255,.14);color:#c9b98f}
-html.night .ftype.tok{background:#15301f;border-color:#3f8f5f;color:#9fe0b4}
-html.night .ftype.tnear{background:#2a2412;border-color:#8a7430;color:#e6cf8a}
-html.night .ftype.tno{background:#141c2a;border-color:rgba(255,255,255,.1);color:#a99a82}
+html.night .ftype.tok{background:#10243a;border-color:#4f8fce;color:#a9d0f5}
+html.night .ftype.tnear{background:#33210f;border-color:#b9772a;color:#f2c78c}
+html.night .ftype.tno{background:#141c2a;border-color:rgba(255,255,255,.14);color:#a99a82}
 html.night .fname{color:#e8e0d0}
-html.night .fname.fok{color:#9fe0b4}
-html.night .fname.fnear{color:#e6cf8a}
+html.night .fname.fok{color:#a9d0f5}
+html.night .fname.fnear{color:#f2c78c}
 html.night .fname.fno{color:#e8e0d0}
 html.night .hk{background:#141c2a;border-color:rgba(255,255,255,.12);color:#a99a82}
-html.night .hk.hok{background:#15301f;border-color:#3f8f5f;color:#9fe0b4}
-html.night .hk.hmiss{background:#2a2412;border-color:#8a7430;color:#e6cf8a}
+html.night .hk.hok{background:#10243a;border-color:#4f8fce;color:#a9d0f5}
+html.night .hk.hmiss{background:#33210f;border-color:#b9772a;color:#f2c78c}
 html.night .hk.hno{background:#141c2a;border-color:rgba(255,255,255,.1);color:#8f8270}
 html.night .hk.hnone{opacity:.28}
 .ach{content-visibility:auto;contain-intrinsic-size:120px}
@@ -994,7 +996,7 @@ html.mobile .brand svg{filter:none}
         </div>
         <button class="ghost" id="guessNew" type="button">换一个角色</button>
       </div>
-      <p class="guess-tip">搜索角色并做出猜测。每次猜测后，下面会显示该角色的信息：<b class="g-ok">绿色</b> = 正确或非常接近，<b class="g-near">黄色</b> = 有点接近；数字列旁的 <b>↑</b> / <b>↓</b> 表示应该往高 / 往低猜。手机可左右滑动表格查看全部属性；果实栏显示系别 + 名称，霸气按三色分别标注。</p>
+      <p class="guess-tip">搜索角色并做出猜测。每次猜测后，下面会显示该角色的信息：<b class="g-ok">蓝色 ✓</b> = 正确或非常接近，<b class="g-near">橙色 ≈</b> = 有点接近；数字列旁的 <b>↑</b> / <b>↓</b> 表示应该往高 / 往低猜。手机可左右滑动表格查看全部属性；果实栏显示系别 + 名称，霸气按三色分别标注。</p>
       <div class="guess-range">
         <span class="gr-label">题库范围</span>
         <input id="guessMin" type="number" min="1" max="1567" inputmode="numeric" aria-label="最小排名">
@@ -1024,7 +1026,7 @@ html.mobile .brand svg{filter:none}
       <div class="guess-win" id="guessWin" hidden></div>
       <div class="guess-table-wrap">
         <table class="guess-table">
-          <colgroup><col style="width:138px"><col style="width:42px"><col style="width:115px"><col style="width:54px"><col style="width:48px"><col style="width:95px"><col style="width:150px"><col style="width:130px"><col style="width:95px"><col style="width:150px"></colgroup>
+          <colgroup><col style="width:138px"><col style="width:42px"><col style="width:115px"><col style="width:68px"><col style="width:54px"><col style="width:95px"><col style="width:150px"><col style="width:130px"><col style="width:95px"><col style="width:150px"></colgroup>
           <thead><tr>
             <th>角色</th><th>性别</th><th>出生地</th><th>身高</th><th>年龄</th><th>登场话</th><th>恶魔果实</th><th>霸气</th><th>悬赏金</th><th>所属</th>
           </tr></thead>
@@ -1140,6 +1142,14 @@ html.mobile .brand svg{filter:none}
     <div class="coll-title" style="margin:22px 0 0"><h2>更新日志</h2><p>CHANGELOG · 最近更新与改动</p></div>
     <div class="log-list">
       <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.8</span><span class="log-date">2026-12-06</span></div>
+        <h3>猜角色配色优化</h3>
+        <ul>
+          <li>正确/接近的色块改为蓝色 ✓ / 橙色 ≈，无关项保持中性灰；增加左侧色条与符号，色弱用户不靠颜色也能区分。</li>
+          <li>夜间模式同步调整，图例与提示文案更新。</li>
+        </ul>
+      </article>
+      <article class="log-item">
         <div class="log-head"><span class="log-ver">v1.7</span><span class="log-date">2026-12-06</span></div>
         <h3>记录合并 · 更新日志 · 全量译名</h3>
         <ul>
@@ -1243,8 +1253,8 @@ html.mobile .brand svg{filter:none}
       </div>
       <div class="about-card">
         <h3>猜角色</h3>
-        <p>随机抽一名角色作为谜底，搜索并猜测。绿色 = 正确或非常接近，黄色 = 有点接近；身高、年龄、悬赏金、登场话会用 ↑ / ↓ 提示高低。</p>
-        <p>对比项：性别、出生地、身高、年龄、登场话、恶魔果实（系别+名称）、霸气（只显示该角色拥有的类型，相同为绿色）、悬赏金、所属（固定最右）。可在猜角色页设置题库排名范围（至少 20 人，如只猜前 1000 名，或第 200–500 名）；3 次猜测后可「给提示」，5 次猜测后可「直接揭晓答案」。猜中时会弹出获得的卡片；猜中或揭晓后，该角色会直接加入图鉴并计入一次抽卡。共 25 项猜角色成就。</p>
+        <p>随机抽一名角色作为谜底，搜索并猜测。蓝色 ✓ = 正确或非常接近，橙色 ≈ = 有点接近；身高、年龄、悬赏金、登场话会用 ↑ / ↓ 提示高低。</p>
+        <p>对比项：性别、出生地、身高、年龄、登场话、恶魔果实（系别+名称）、霸气（只显示该角色拥有的类型，相同为蓝色）、悬赏金、所属（固定最右）。可在猜角色页设置题库排名范围（至少 20 人，如只猜前 1000 名，或第 200–500 名）；3 次猜测后可「给提示」，5 次猜测后可「直接揭晓答案」。猜中时会弹出获得的卡片；猜中或揭晓后，该角色会直接加入图鉴并计入一次抽卡。共 25 项猜角色成就。</p>
       </div>
       <div class="about-card">
         <h3>显示设置</h3>
@@ -2175,7 +2185,7 @@ html.mobile .brand svg{filter:none}
     updatePts();
     if(gState.done && window.__rank && window.__rank.publish) window.__rank.publish();
     msg.className = "guess-msg";
-    msg.textContent = gState.done ? "" : "继续猜！绿色 / 黄色表示接近程度，箭头提示高低。";
+    msg.textContent = gState.done ? "" : "继续猜！蓝色 ✓ / 橙色 ≈ 表示接近程度，箭头提示高低。";
     guessSel = null;
     $("#guessInput").value = "";
     gHideSug();

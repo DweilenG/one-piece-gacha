@@ -8,6 +8,12 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.8
+
+### 猜角色辨识度
+- 正确/接近的色块改为蓝色 ✓ / 橙色 ≈，无关项保持中性灰；色块增加左侧色条与符号，不依赖颜色也能区分。
+- 夜间模式同步调整；图例、关于页和提示文案更新。
+
 ## 2026-12-06 · v1.7
 
 ### 页面整理
