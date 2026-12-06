@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<script>try{if(localStorage.getItem('op_gacha_theme')==='night')document.documentElement.classList.add('night');}catch(e){}</script>
+<script>try{if(localStorage.getItem('op_gacha_theme')==='night')document.documentElement.classList.add('night');if(window.matchMedia&&matchMedia('(max-width:700px)').matches)document.documentElement.classList.add('mobile');window.addEventListener('resize',function(){document.documentElement.classList.toggle('mobile',!!(window.matchMedia&&matchMedia('(max-width:700px)').matches));});}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f1e5">
@@ -849,6 +849,19 @@ html.night .about-card b{color:#f2e9d8}
     .rank-row{grid-template-columns:30px 1fr auto;gap:8px;padding:10px 12px}
     .rank-pull{font-size:15px}
   }
+
+/* mobile performance */
+html.mobile .star{animation:none!important;opacity:.35}
+html.mobile .hint{animation:none}
+html.mobile .card.rar-LR{animation:none;background-size:180% 180%}
+html.mobile .pity-bar.near .pity-fill{animation:none}
+html.mobile header.top,html.mobile nav.tabs,html.mobile .modal,html.mobile .share-sheet,html.mobile .ach-pop{backdrop-filter:none}
+html.mobile header.top{background:rgba(247,241,229,.98)}
+html.mobile nav.tabs{background:rgba(247,241,229,.98)}
+html.night.mobile header.top,html.night.mobile nav.tabs{background:rgba(7,11,18,.97)}
+html.mobile body::before{display:none}
+html.mobile .imgbox img{filter:none}
+html.mobile .brand svg{filter:none}
 </style>
 </head>
 <body>
@@ -2934,7 +2947,7 @@ html.night .about-card b{color:#f2e9d8}
   });
 
   /* ---------- collection ---------- */
-  var collState = { rar:"ALL", q:"", limit:80 };
+  var collState = { rar: "ALL", q: "", limit: document.documentElement.classList.contains("mobile") ? 48 : 80 };
   var ALT_VIEW_KEY = "op_gacha_altview";
   var altView = false;
   try{ altView = localStorage.getItem(ALT_VIEW_KEY) === "1"; }catch(e){}
@@ -3578,26 +3591,30 @@ html.night .about-card b{color:#f2e9d8}
       statClient.subscribe(STAT_NS + "/#", {qos:0});
       publishStats(true);
     });
+    var rankTimer = 0;
+    function rankVisible(){ var v = document.getElementById("view-rank"); return v && !v.hidden; }
+    function scheduleRank(){
+      if(!rankVisible() || !window.__rank || !window.__rank.render) return;
+      clearTimeout(rankTimer); rankTimer = setTimeout(window.__rank.render, 300);
+    }
     statClient.on("message", function(topic, payload){
       if(topic.indexOf(STAT_NS + "/") !== 0) return;
       try{
         var o = JSON.parse(payload.toString());
-        if(o && o.id){
-          rankMap[o.id] = o;
-          if(window.__rank && window.__rank.render) window.__rank.render();
-        }
+        if(o && o.id){ rankMap[o.id] = o; scheduleRank(); }
       }catch(e){}
     });
     statClient.on("error", function(){});
     window.__rank = { map: rankMap, publish: function(){ return publishStats(true); }, pid: getStatsPid, avatarUrl: function(rank, alt){ var c = BY_RANK[rank]; return c ? (alt && hasAlt(c.rank) ? altUrl(c.rank) : imgUrl(c.img)) : ""; } };
   }catch(e){ statClient = null; }
-  setInterval(beat, 20000);
-  setInterval(function(){ publishStats(false); }, 30000);
+  setInterval(function(){ if(!document.hidden) beat(); }, 20000);
+  setInterval(function(){ if(!document.hidden) publishStats(false); }, 30000);
   document.addEventListener("visibilitychange", function(){
     if(document.visibilityState === "hidden") publishStats(true);
   });
   window.addEventListener("pagehide", function(){ publishStats(true); });
   setInterval(function(){
+    if(document.hidden) return;
     var now = Date.now(), changed = false;
     for(var k in seen){ if(now - seen[k] > 65000){ delete seen[k]; changed = true; } }
     if(changed) render();
@@ -3659,6 +3676,8 @@ html.night .about-card b{color:#f2e9d8}
   }
   var rankMode = "pulls";
   function render(){
+    var view = document.getElementById("view-rank");
+    if(view && view.hidden) return;
     var map = (window.__rank && window.__rank.map) || {};
     var pid = window.__rank && window.__rank.pid ? window.__rank.pid() : "";
     var ptsMode = rankMode === "points";
@@ -3733,7 +3752,7 @@ html.night .about-card b{color:#f2e9d8}
       if(e.key === "Enter"){ e.preventDefault(); if(btn) btn.click(); }
     });
     var tab = document.querySelector('[data-tab="rank"]');
-    if(tab) tab.addEventListener("click", function(){ setTimeout(render, 0); });
+    if(tab) tab.addEventListener("click", function(){ setTimeout(function(){ if(!document.getElementById("view-rank").hidden) render(); }, 0); });
     var rtabs = document.querySelectorAll("#rankTabs button");
     rtabs.forEach(function(b){
       b.addEventListener("click", function(){
@@ -3742,8 +3761,7 @@ html.night .about-card b{color:#f2e9d8}
         render();
       });
     });
-    render();
-    setTimeout(render, 1200);
+    if(!document.getElementById("view-rank").hidden) render();
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

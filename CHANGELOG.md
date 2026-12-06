@@ -8,6 +8,13 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.5
+
+### 移动端性能
+- 宽度 ≤700px 时启用移动端模式：关闭星点闪烁、卡面提示浮动、LR 渐变和保底脉冲动画，移除模糊滤镜与图片滤镜。
+- 排行榜只在排行榜页可见时渲染，并对统计消息做 300ms 防抖；页面隐藏时暂停在线心跳、统计上报和在线人数刷新。
+- 移动端图鉴首屏渲染数量降为 48 张，减少一次性 DOM 与图片解码开销。
+
 ## 2026-12-06 · v1.4
 
 ### 异画成就与筛选
