@@ -1706,7 +1706,7 @@ html.mobile .brand svg{filter:none}
     var affLine = c.aff ? '<span class="sub" title="' + esc(c.aff) + '">' + esc(c.aff) + '</span>' : "";
     var affRow = c.aff ? '<div class="row aff"><span>所 属</span><b>' + esc(c.aff) + '</b></div>' : "";
     var alias = c.alias || "";
-    var aliasLine = (c.rank === 102 && alias) ? '<span class="alias" title="翻翻译名：' + esc(alias) + '">翻翻译名：' + esc(alias) + '</span>' : "";
+    var aliasLine = "";
     var aliasRow = alias ? '<div class="row ali"><span>其他译名</span><b>' + esc(alias) + '</b></div>' : "";
     var dt = detailOf(c.rank);
     var moreRows = DFIELDS.map(function(f){
