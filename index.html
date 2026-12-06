@@ -262,6 +262,14 @@ main{padding:26px 0 80px;flex:1 0 auto}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .multi-hint{font-size:10px;color:var(--muted);margin:-4px 0 10px;line-height:1.7;letter-spacing:.02em}
 .multi-hint b{color:var(--ink);font-weight:600}
+.multi-stats{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 12px;font-size:10px;color:var(--muted);line-height:1.6}
+.multi-stats[hidden]{display:none}
+.multi-stats .ms-lead{letter-spacing:.06em}
+.ms-chip{display:inline-flex;align-items:baseline;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted);white-space:nowrap}
+.ms-chip b{font-weight:600;color:var(--ink);letter-spacing:.02em}
+.ms-chip i{font-style:normal;opacity:.55}
+.ms-chip.res{border-color:var(--gold);color:var(--gold)}
+.ms-chip.res b{color:var(--gold)}
 .alt-bar{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;flex-wrap:wrap}
 .alt-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;font-family:inherit;letter-spacing:.06em;cursor:pointer;transition:.2s}
 .alt-btn .n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--line);color:var(--ink);font-size:9px}
@@ -1070,6 +1078,7 @@ html.mobile .brand svg{filter:none}
       </div>
     </div>
     <div class="multi-hint">多条件可用任意符号，也可直接连写：<b>海贼/男/霸气</b>、<b>海贼男霸气</b>；也支持 <b>所属:草帽一伙</b>、<b>排名:1-100</b>、<b>无果实</b>、<b>异画</b></div>
+    <div class="multi-stats" id="multiStats" hidden></div>
     <div class="alt-bar">
       <button id="altViewBtn" class="alt-btn" type="button" aria-pressed="false">显示异画<span class="n" id="altOwnedCnt">0</span></button>
       <span class="alt-hint" id="altHint">开启后，已获得异画的角色优先显示异画版本</span>
@@ -1156,6 +1165,7 @@ html.mobile .brand svg{filter:none}
         <ul>
           <li>搜索框支持任意符号或直接连写：<b>海贼/男/霸气</b>、<b>海贼 男 霸气</b>、<b>海贼男霸气</b>、<b>无果实/排名:1-100</b>。</li>
           <li>支持所属、性别、霸气、果实/系别、种族、话数、排名、稀有度、悬赏、异画；条件可与稀有度筛选、名字/称号搜索叠加。</li>
+          <li>搜索时显示每个条件的命中人数（拥有/全站）和最终结果数。</li>
         </ul>
       </article>
       <article class="log-item">
@@ -3172,7 +3182,7 @@ html.mobile .brand svg{filter:none}
     if(/^\d+$/.test(s)) return c.rank === Number(s);
     return null;
   }
-  function matchAttr(raw){
+  function matchAttrRaw(raw){
     var t = gNorm(raw);
     if(/^(LR|UR|SSR|SR|R)$/.test(String(raw).trim())){
       var rr = String(raw).trim();
@@ -3284,13 +3294,19 @@ html.mobile .brand svg{filter:none}
       }
       if(term){
         var f = matchAttr(term);
-        if(f){ flush(); conds.push(f); i += term.length; continue; }
+        if(f){ f.label = /^cp/i.test(term) ? term.toUpperCase() : term; flush(); conds.push(f); i += term.length; continue; }
       }
       buf += raw.charAt(i);
       i += 1;
     }
     flush();
     return { conds:conds, texts:texts };
+  }
+
+  function matchAttr(raw){
+    var f = matchAttrRaw(raw);
+    if(f) f.label = String(raw || "").trim();
+    return f;
   }
 
   function parseCollQuery(raw){
@@ -3349,8 +3365,27 @@ html.mobile .brand svg{filter:none}
     });
     return o;
   }
+  function renderConditionStats(resultCount){
+    var box = $("#multiStats");
+    if(!box) return;
+    var parsed = parseCollQuery(collState.q);
+    if(!parsed.conds.length){ box.hidden = true; box.innerHTML = ""; return; }
+    var chips = parsed.conds.map(function(f){
+      var owned = 0, total = 0;
+      for(var i=0;i<CHARS.length;i++){
+        var c = CHARS[i];
+        if(f(c)){ total += 1; if(S.owned[c.rank]) owned += 1; }
+      }
+      return '<span class="ms-chip"><b>' + esc(f.label || "条件") + '</b>' + owned + '<i>/' + total.toLocaleString("zh-CN") + '</i></span>';
+    });
+    chips.push('<span class="ms-chip res"><b>结果</b>' + resultCount.toLocaleString("zh-CN") + '</span>');
+    box.innerHTML = '<span class="ms-lead">条件命中（拥有/全站）</span>' + chips.join("");
+    box.hidden = false;
+  }
+
   function renderCollection(){
     var list = filtered();
+    renderConditionStats(list.length);
     var grid = $("#grid");
     var own = statOwned();
     if(!own){
