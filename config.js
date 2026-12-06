@@ -17,7 +17,7 @@ window.OP_CONFIG={
     "softStart": 75,
     "bonusPerPull": 6
   },
-  "altChance": 10,
+  "altChance": 7.5,
   "collectBias": {
     "start": 1200,
     "range": 300,
