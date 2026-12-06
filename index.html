@@ -3523,7 +3523,7 @@ html.night .about-card b{color:#f2e9d8}
     }else if(colMode){
       rows = rows.filter(function(v){ return Number(v.owned) > 0; });
       rows.sort(function(a, b){
-        return (Number(b.owned) - Number(a.owned)) || (Number(b.alts) - Number(a.alts)) || (b.pulls - a.pulls);
+        return ((Number(b.owned) || 0) - (Number(a.owned) || 0)) || ((Number(b.alts) || 0) - (Number(a.alts) || 0)) || ((Number(b.pulls) || 0) - (Number(a.pulls) || 0));
       });
     }else{
       rows = rows.filter(function(v){ return Number(v.pulls) > 0; });
