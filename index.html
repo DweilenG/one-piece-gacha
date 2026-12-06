@@ -516,6 +516,9 @@ footer.foot b{color:var(--gold);font-weight:500}
   @media(max-width:620px){.fb-row{grid-template-columns:1fr}}
 
   #guessCardModal{z-index:330}
+#altRevealModal{z-index:340}
+.alt-reveal-box .gc-slot .card{width:250px}
+.alt-reveal-box .gc-eyebrow{color:var(--gold2)}
 .gc-box{width:min(400px,100%);padding:22px 22px 18px;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(160deg,#101827,#0a0f1b);box-shadow:0 30px 90px rgba(0,0,0,.6);text-align:center;position:relative}
 .gc-eyebrow{font-size:10px;letter-spacing:.42em;color:var(--gold);margin:2px 0 10px}
 .gc-slot{display:flex;justify-content:center;margin:0 0 12px}
@@ -1272,6 +1275,17 @@ html.night .about-card b{color:#f2e9d8}
   </div>
 </div>
 
+<!-- ten-pull alternate art reveal -->
+<div class="modal" id="altRevealModal">
+  <div class="gc-box alt-reveal-box">
+    <button class="close" id="altRevealClose" type="button" aria-label="关闭">×</button>
+    <div class="gc-eyebrow">异 画 降 临</div>
+    <div class="gc-slot" id="altRevealSlot"></div>
+    <div class="gc-text" id="altRevealText"></div>
+    <button class="btn gold gc-ok" id="altRevealOk" type="button">收下异画</button>
+  </div>
+</div>
+
 <div class="flash" id="flash"></div>
 <div class="toast" id="toast"></div>
 <div id="achPop" aria-live="polite"></div>
@@ -1593,8 +1607,8 @@ html.night .about-card b{color:#f2e9d8}
   }
   var achQueue = [];
   function achIsBlocked(){
-    var ov = $("#overlay"), q = $("#quizOverlay"), g = $("#guessCardModal");
-    return (ov && ov.classList.contains("show")) || (q && q.classList.contains("show")) || (g && g.classList.contains("show")) || !!gCardTimer;
+    var ov = $("#overlay"), q = $("#quizOverlay"), g = $("#guessCardModal"), a = $("#altRevealModal");
+    return (ov && ov.classList.contains("show")) || (q && q.classList.contains("show")) || (g && g.classList.contains("show")) || (a && a.classList.contains("show")) || !!gCardTimer;
   }
   function flushAch(){
     if(!achQueue.length || achIsBlocked()) return;
@@ -1942,6 +1956,30 @@ html.night .about-card b{color:#f2e9d8}
     $("#guessCardModal").classList.add("show");
   }
   function gCloseCard(){ $("#guessCardModal").classList.remove("show"); setTimeout(flushAch, 120); }
+
+  /* ---------- ten-pull alternate art reveal ---------- */
+  var altRevealQueue = [], altRevealOpen = false;
+  function showNextAltReveal(){
+    if(!altRevealQueue.length){
+      altRevealOpen = false;
+      setTimeout(flushAch, 150);
+      return;
+    }
+    var x = altRevealQueue.shift();
+    altRevealOpen = true;
+    $("#altRevealSlot").innerHTML = cardHTML(x.c, { isNew:x.altNew, alt:true, eager:true });
+    $("#altRevealText").innerHTML = '<b>' + esc(x.c.cn) + '</b><span>十连抽到了异画 · ' + (x.altNew ? "首次获得" : "重复获得") + ' · NO.' + x.c.rank + '</span>';
+    $("#altRevealModal").classList.add("show");
+  }
+  function queueAltReveal(list){
+    if(!list || !list.length) return;
+    altRevealQueue = altRevealQueue.concat(list);
+    if(!altRevealOpen) showNextAltReveal();
+  }
+  function closeAltReveal(){
+    $("#altRevealModal").classList.remove("show");
+    setTimeout(showNextAltReveal, 180);
+  }
   function renderGuess(){
     if(!gState || !BY_RANK[gState.secret] || !Array.isArray(gState.guesses)) gState = gLoad();
     if(!gState) { gNew(); return; }
@@ -2106,6 +2144,9 @@ html.night .about-card b{color:#f2e9d8}
   $("#guessCardClose").addEventListener("click", gCloseCard);
   $("#guessCardOk").addEventListener("click", gCloseCard);
   $("#guessCardModal").addEventListener("click", function(e){ if(e.target === this) gCloseCard(); });
+  $("#altRevealClose").addEventListener("click", closeAltReveal);
+  $("#altRevealOk").addEventListener("click", closeAltReveal);
+  $("#altRevealModal").addEventListener("click", function(e){ if(e.target === this) closeAltReveal(); });
   $("#guessInput").addEventListener("input", function(){ guessSel = null; gSuggest(); $("#guessMsg").textContent = ""; });
   $("#guessInput").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); gSubmit(); }
@@ -2540,6 +2581,12 @@ html.night .about-card b{color:#f2e9d8}
       void fl.offsetWidth;
       fl.classList.add("go");
     }
+    if(results.length === 10){
+      var altItems = results.filter(function(x){ return x.alt; });
+      if(altItems.length){
+        setTimeout(function(){ queueAltReveal(altItems); }, 650);
+      }
+    }
   }
 
   var quizToggle = $("#quizToggle");
@@ -2755,7 +2802,7 @@ html.night .about-card b{color:#f2e9d8}
   document.addEventListener("click", function(e){
     var card = e.target.closest(".card");
     if(!card) return;
-    if(card.closest(".result-grid") || card.closest(".fan") || card.closest("#detailCardSlot") || card.closest("#guessCardSlot") || card.closest("#shareCardSlot")){
+    if(card.closest(".result-grid") || card.closest(".fan") || card.closest("#detailCardSlot") || card.closest("#guessCardSlot") || card.closest("#altRevealSlot") || card.closest("#shareCardSlot")){
       SFX.flip();
       card.classList.toggle("open");
       return;
