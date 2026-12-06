@@ -5,8 +5,15 @@
 - 主站：<https://dweileng.github.io/one-piece-gacha/>
 - 备用站：<https://op-gacha-1567.surge.sh/>
 - 存档键：`op_gacha_save_v1`
-- 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`
+- 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
+
+## 2026-12-06 · v1.4
+
+### 异画成就与筛选
+- 新增 13 项异画成就（累计 1/5/15/30/50/98 张、五稀有度各 1 张、抽到 1/10 张），总成就数达到 161 项。
+- 图鉴筛选增加「异画」，只显示已获得异画的角色，并优先以异画版本展示。
+- 排行榜头像可选异画版本，头像旁同时显示原画/异画状态。
 
 ## 2026-12-06 · v1.3
 

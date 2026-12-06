@@ -1025,6 +1025,7 @@ html.night .about-card b{color:#f2e9d8}
       <button class="fbtn" data-rar="SSR">SSR<span class="n" id="cntSSR">157</span></button>
       <button class="fbtn" data-rar="SR">SR<span class="n" id="cntSR">470</span></button>
       <button class="fbtn" data-rar="R">R<span class="n" id="cntR">885</span></button>
+        <button class="fbtn" data-rar="ALT">异画<span class="n" id="cntAlt">0</span></button>
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="search" type="search" placeholder="搜索中文 / 日文 / 英文名 / 称号…" autocomplete="off">
@@ -1047,7 +1048,7 @@ html.night .about-card b{color:#f2e9d8}
       </div>
       <div class="progress">
         <div class="bar"><i id="achFill"></i></div>
-        <b id="achText">0 / 148</b>
+        <b id="achText">0 / 161</b>
       </div>
     </div>
     <div class="ach-summary">
@@ -1056,9 +1057,9 @@ html.night .about-card b{color:#f2e9d8}
       <div class="ach-stat" style="--ac:#a8e6ff"><b id="achRate">0%</b><span>完成度</span></div>
     </div>
     <div class="filters" id="achFilters">
-      <button class="fbtn on" data-astate="ALL">全部<span class="n" id="acntAll">148</span></button>
+      <button class="fbtn on" data-astate="ALL">全部<span class="n" id="acntAll">161</span></button>
       <button class="fbtn" data-astate="DONE">已达成<span class="n" id="acntDone">0</span></button>
-      <button class="fbtn" data-astate="TODO">未达成<span class="n" id="acntTodo">148</span></button>
+      <button class="fbtn" data-astate="TODO">未达成<span class="n" id="acntTodo">161</span></button>
     </div>
     <div class="ach-grid" id="achGrid"></div>
   </section>
@@ -1155,7 +1156,7 @@ html.night .about-card b{color:#f2e9d8}
       </div>
       <div class="about-card">
         <h3>图鉴与成就</h3>
-        <p>图鉴只显示已抽到的角色，可按稀有度、名称筛选。共 <b>148</b> 项成就，包含抽卡、收集与答题积分成就；答完一局后统一结算。排行榜会公开显示玩家昵称与累计抽卡数，可在“排行”页填写昵称，并在图鉴角色详情中把已收集角色设为排行榜头像。</p>
+        <p>图鉴只显示已抽到的角色，可按稀有度、异画、名称筛选。共 <b>161</b> 项成就，包含抽卡、收集与答题积分成就；答完一局后统一结算。排行榜会公开显示玩家昵称与累计抽卡数，可在“排行”页填写昵称，并在图鉴角色详情中把已收集角色设为排行榜头像。</p>
       </div>
       <div class="about-card">
         <h3>数据与存档</h3>
@@ -1333,7 +1334,7 @@ html.night .about-card b{color:#f2e9d8}
   }
 
   /* ---------- storage ---------- */
-  function defaultState(){ return { v:1, pulls:0, pity:0, pityHits:0, owned:{}, altOwned:{}, history:[], ach:{}, stats:{ten:0,single:0}, points:0, quiz:{answered:0,correct:0,wrong:0,streak:0,best:0,perfect:0,runs:0,byRar:{}}, created:Date.now() }; }
+  function defaultState(){ return { v:1, pulls:0, pity:0, pityHits:0, owned:{}, altOwned:{}, history:[], ach:{}, stats:{ten:0,single:0,altDraws:0}, points:0, quiz:{answered:0,correct:0,wrong:0,streak:0,best:0,perfect:0,runs:0,byRar:{}}, created:Date.now() }; }
   function loadState(){
     try{
       var raw = localStorage.getItem(SAVE_KEY);
@@ -1351,6 +1352,7 @@ html.night .about-card b{color:#f2e9d8}
       s.stats = (s.stats && typeof s.stats === "object") ? s.stats : {};
       s.stats.ten = Number(s.stats.ten) || 0;
       s.stats.single = Number(s.stats.single) || 0;
+      s.stats.altDraws = Number(s.stats.altDraws) || 0;
       s.points = Number(s.points) || 0;
       s.quiz = (s.quiz && typeof s.quiz === "object") ? s.quiz : {};
       ["answered","correct","wrong","streak","best","perfect","runs"].forEach(function(k){ s.quiz[k] = Number(s.quiz[k]) || 0; });
@@ -2479,6 +2481,7 @@ html.night .about-card b{color:#f2e9d8}
       results.push({ c:c, isNew:isNew, alt:alt, altNew:altNew });
     }
     S.stats = S.stats || {};
+    results.forEach(function(x){ if(x.alt) S.stats.altDraws = (S.stats.altDraws || 0) + 1; });
     if(n === 1){
       S.stats.single = (S.stats.single || 0) + 1;
       if(results[0].c.rar !== "R") S.stats.singleHigh = 1;
@@ -2759,7 +2762,7 @@ html.night .about-card b{color:#f2e9d8}
     }
     if(card.closest("#grid") || card.closest(".recent")){
       SFX.tap();
-      openDetail(Number(card.dataset.rank));
+      openDetail(Number(card.dataset.rank), collState.rar === "ALT");
       return;
     }
     if(card.closest(".hist-cards")){
@@ -2795,14 +2798,14 @@ html.night .about-card b{color:#f2e9d8}
     try{ renderCollection(); }catch(e){}
     toast(alt ? "已设为异画排行榜头像" : "已设为排行榜头像");
   }
-  function openDetail(rank){
+  function openDetail(rank, forceAlt){
     var c = BY_RANK[rank];
     if(!c) return;
     var own = S.owned[rank];
     var av = getAvatar();
     var avAlt = getAvatarAlt();
     var hasAltVersion = !!(S.altOwned[rank] && hasAlt(rank));
-    var showAlt = !!(hasAltVersion && altView);
+    var showAlt = !!(hasAltVersion && (altView || forceAlt));
     function refreshAvatarBtn(){
       var b = $("#setAvatarBtn");
       if(!b) return;
@@ -2879,7 +2882,9 @@ html.night .about-card b{color:#f2e9d8}
     var q = gNorm(collState.q);
     var rows = CHARS.filter(function(c){
       if(!S.owned[c.rank]) return false;
-      if(collState.rar !== "ALL" && c.rar !== collState.rar) return false;
+      if(collState.rar === "ALT"){
+        if(!(S.altOwned[c.rank] && hasAlt(c.rank))) return false;
+      }else if(collState.rar !== "ALL" && c.rar !== collState.rar) return false;
       if(q && searchScore(c, q) >= 99) return false;
       return true;
     });
@@ -2901,10 +2906,11 @@ html.night .about-card b{color:#f2e9d8}
     if(!own){
       grid.innerHTML = '<div class="empty">还没有抽到任何角色，图鉴只收录已获得的伙伴<br><button class="btn gold" id="goDraw" type="button">去抽卡</button></div>';
     }else if(!list.length){
-      grid.innerHTML = '<div class="empty">' + (collState.q.trim() ? "没有找到匹配的角色，试试其他关键词" : "这个稀有度下还没有抽到角色") + '</div>';
+      grid.innerHTML = '<div class="empty">' + (collState.q.trim() ? "没有找到匹配的角色，试试其他关键词" : (collState.rar === "ALT" ? "还没有获得任何异画卡，抽到异画后会显示在这里" : "这个稀有度下还没有抽到角色")) + '</div>';
     }else{
       grid.innerHTML = list.slice(0, collState.limit).map(function(c){
-        return cardHTML(c, { locked:true, avatar:getAvatar() === c.rank, alt:altView && !!S.altOwned[c.rank] && hasAlt(c.rank) });
+        var showAlt = altView || collState.rar === "ALT";
+        return cardHTML(c, { locked:true, avatar:getAvatar() === c.rank, alt:showAlt && !!S.altOwned[c.rank] && hasAlt(c.rank) });
       }).join("");
     }
     $("#moreWrap").hidden = !list.length || list.length <= collState.limit;
@@ -2921,6 +2927,7 @@ html.night .about-card b{color:#f2e9d8}
     $("#cntSSR").textContent = oc.SSR;
     $("#cntSR").textContent = oc.SR;
     $("#cntR").textContent = oc.R;
+    if($("#cntAlt")) $("#cntAlt").textContent = altOwnedCount();
   }
   $("#filters").addEventListener("click", function(e){
     var b = e.target.closest(".fbtn");
@@ -3018,6 +3025,16 @@ html.night .about-card b{color:#f2e9d8}
   function qzRar(r){ var b = S.quiz && S.quiz.byRar && S.quiz.byRar[r]; return (b && b.c) || 0; }
   function qzAcc(){ var a = qz("answered"); return a >= 50 ? Math.round(qz("correct") * 100 / a) : 0; }
   function qzRarTypes(){ var n = 0; ["R","SR","SSR","UR","LR"].forEach(function(r){ if(qzRar(r) > 0) n++; }); return n; }
+
+  function altOwnedRar(r){
+    var n = 0;
+    Object.keys(S.altOwned || {}).forEach(function(k){
+      var c = BY_RANK[k];
+      if(c && c.rar === r) n++;
+    });
+    return n;
+  }
+  function altDrawCount(){ return (S.stats && S.stats.altDraws) || 0; }
 
   var ACH_DEFS = [
     { id:"first_pull", name:"扬帆起航", desc:"完成第 1 次抽卡", icon:"⚓", tier:"bronze", pts:10, goal:1, cur:function(){ return Math.min(S.pulls,1); } },
@@ -3168,6 +3185,19 @@ html.night .about-card b{color:#f2e9d8}
     { id:"guess_fast_10", name:"神速推理", desc:"3 次以内猜中 10 个角色", icon:"🚀", tier:"gold", pts:40, goal:10, cur:function(){ return gSt("fast"); } },
     { id:"guess_perfect_1", name:"一猜即中", desc:"第 1 次猜测就猜中", icon:"💯", tier:"gold", pts:30, goal:1, cur:function(){ return gSt("perfect"); } },
     { id:"guess_perfect_3", name:"直觉三重", desc:"3 局都在第 1 次猜中", icon:"🔮", tier:"rainbow", pts:60, goal:3, cur:function(){ return gSt("perfect"); } },
+    { id:"alt_1", name:"初见异画", desc:"收集 1 张异画卡", icon:"🖼", tier:"bronze", pts:10, goal:1, cur:function(){ return altOwnedCount(); } },
+    { id:"alt_5", name:"异画收藏家", desc:"收集 5 张异画卡", icon:"🎨", tier:"bronze", pts:15, goal:5, cur:function(){ return altOwnedCount(); } },
+    { id:"alt_15", name:"异画鉴赏", desc:"收集 15 张异画卡", icon:"🖌", tier:"silver", pts:20, goal:15, cur:function(){ return altOwnedCount(); } },
+    { id:"alt_30", name:"异画巡礼", desc:"收集 30 张异画卡", icon:"🧭", tier:"gold", pts:30, goal:30, cur:function(){ return altOwnedCount(); } },
+    { id:"alt_50", name:"异画博物馆", desc:"收集 50 张异画卡", icon:"🏛", tier:"gold", pts:40, goal:50, cur:function(){ return altOwnedCount(); } },
+    { id:"alt_all", name:"异画全制霸", desc:"集齐全部 98 张异画卡", icon:"🌈", tier:"rainbow", pts:120, goal:98, cur:function(){ return altOwnedCount(); } },
+    { id:"alt_lr", name:"异画传说", desc:"获得 1 张 LR 异画卡", icon:"✨", tier:"gold", pts:30, goal:1, cur:function(){ return altOwnedRar("LR"); } },
+    { id:"alt_ur", name:"异画皇级", desc:"获得 1 张 UR 异画卡", icon:"🔥", tier:"gold", pts:25, goal:1, cur:function(){ return altOwnedRar("UR"); } },
+    { id:"alt_ssr", name:"异画精英", desc:"获得 1 张 SSR 异画卡", icon:"💠", tier:"silver", pts:20, goal:1, cur:function(){ return altOwnedRar("SSR"); } },
+    { id:"alt_sr", name:"异画群星", desc:"获得 1 张 SR 异画卡", icon:"🛡", tier:"bronze", pts:15, goal:1, cur:function(){ return altOwnedRar("SR"); } },
+    { id:"alt_r", name:"异画众生", desc:"获得 1 张 R 异画卡", icon:"🌱", tier:"bronze", pts:10, goal:1, cur:function(){ return altOwnedRar("R"); } },
+    { id:"alt_draw_1", name:"异画降临", desc:"抽到 1 张异画卡", icon:"🎲", tier:"silver", pts:15, goal:1, cur:function(){ return altDrawCount(); } },
+    { id:"alt_draw_10", name:"异画猎手", desc:"累计抽到 10 张异画卡", icon:"🏹", tier:"gold", pts:35, goal:10, cur:function(){ return altDrawCount(); } },
   ];
   var ACH_FILTER = "ALL";
 
