@@ -8,6 +8,13 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-06 · v1.7
+
+### 页面整理
+- 「抽卡记录」合并到「成就」页底部，成就、统计与记录在同一页查看。
+- 新增「更新」导航页，按版本展示近期功能与改动。
+- 角色表全部 55 条「其他译名」加入卡背、详情与搜索；卡片正面不再显示译名。
+
 ## 2026-12-06 · v1.6
 
 ### 角色译名

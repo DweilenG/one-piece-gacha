@@ -528,6 +528,16 @@ footer.foot b{color:var(--gold);font-weight:500}
 .gc-ok{margin-top:14px;min-width:170px}
 .gc-slot .card .hint{display:none}
 
+
+.log-list{display:grid;gap:12px;margin-top:20px}
+.log-item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 6px 18px rgba(90,65,30,.04)}
+.log-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.log-ver{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--gold);color:#1a1206;font-size:10px;font-weight:700;letter-spacing:.06em}
+.log-date{font-size:10.5px;color:var(--muted);letter-spacing:.08em}
+.log-item h3{font-family:var(--serif);font-size:17px;margin:0 0 6px;color:var(--ink);font-weight:700}
+.log-item ul{margin:0;padding-left:16px;color:var(--muted);font-size:12px;line-height:1.75}
+.log-item li{margin:2px 0}
+.log-item li::marker{color:var(--gold)}
 </style>
 <style id="lightTheme">
 /* ---------- light theme ---------- */
@@ -892,8 +902,8 @@ html.mobile .brand svg{filter:none}
         <button class="tab" data-tab="guess"><span class="dot"></span>猜角色</button>
     <button class="tab" data-tab="collection"><span class="dot"></span>图 鉴</button>
     <button class="tab" data-tab="ach"><span class="dot"></span>成 就<span class="tab-badge" id="achBadge">0</span></button>
-    <button class="tab" data-tab="history"><span class="dot"></span>记 录</button>
     <button class="tab" data-tab="rank"><span class="dot"></span>排 行</button>
+    <button class="tab" data-tab="changelog"><span class="dot"></span>更 新</button>
     <button class="tab" data-tab="about"><span class="dot"></span>关 于</button>
     <button class="sound-btn" id="soundBtn" type="button" aria-label="音效开关" title="音效开关">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -1078,11 +1088,8 @@ html.mobile .brand svg{filter:none}
       <button class="fbtn" data-astate="TODO">未达成<span class="n" id="acntTodo">161</span></button>
     </div>
     <div class="ach-grid" id="achGrid"></div>
-  </section>
 
-  <!-- ================= HISTORY ================= -->
-  <section id="view-history" hidden>
-    <div class="coll-title" style="margin:22px 0 0"><h2>抽卡记录</h2><p>HISTORY · 最近 200 次记录保存在本地</p></div>
+    <div class="coll-title" style="margin:38px 0 0"><h2>抽卡记录</h2><p>HISTORY · 最近 200 次记录保存在本地</p></div>
     <div class="stats-grid" id="statsGrid"></div>
     <div class="section-head"><h3>记录明细</h3><span id="histCount"></span></div>
     <div class="hist-list" id="histList"></div>
@@ -1091,7 +1098,8 @@ html.mobile .brand svg{filter:none}
       <button class="ghost" id="clearHist" type="button">清空抽卡记录</button>
       <button class="ghost" id="resetAll" type="button">重置全部存档</button>
     </div>
-  </section>
+    </section>
+
   <!-- ================= RANK ================= -->
   <section id="view-rank" hidden>
     <div class="coll-title" style="margin:22px 0 0"><h2>排行榜</h2><p>LEADERBOARD · 全站玩家数据</p></div>
@@ -1117,6 +1125,79 @@ html.mobile .brand svg{filter:none}
     <div class="rank-list" id="rankList"></div>
     <p class="rank-note">排行榜来自玩家匿名上报，昵称会公开展示；数据约每 30 秒更新，清除浏览器数据后会以新玩家身份重新上榜。</p>
   </section>
+  <!-- ================= CHANGELOG ================= -->
+  <section id="view-changelog" hidden>
+    <div class="coll-title" style="margin:22px 0 0"><h2>更新日志</h2><p>CHANGELOG · 最近更新与改动</p></div>
+    <div class="log-list">
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.7</span><span class="log-date">2026-12-06</span></div>
+        <h3>记录合并 · 更新日志 · 全量译名</h3>
+        <ul>
+          <li>「抽卡记录」并入「成就」页，成就与记录在同一页查看。</li>
+          <li>新增「更新」页，持续记录近期改动。</li>
+          <li>角色表全部 55 条「其他译名」加入卡背、详情与搜索；卡片正面不再显示译名。</li>
+        </ul>
+      </article>
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.6</span><span class="log-date">2026-12-06</span></div>
+        <h3>译名更新</h3>
+        <ul>
+          <li>更新 15 名角色中文名，卡背/详情新增「其他译名」。</li>
+          <li>图鉴与猜角色支持按其他译名搜索，名字优先于译名。</li>
+        </ul>
+      </article>
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.5</span><span class="log-date">2026-12-06</span></div>
+        <h3>手机性能优化</h3>
+        <ul>
+          <li>手机端关闭星点、提示浮动、LR 渐变、保底脉冲与毛玻璃滤镜。</li>
+          <li>排行榜只在可见时渲染并防抖；后台暂停在线/统计定时器。</li>
+          <li>手机图鉴首屏渲染降为 48 张。</li>
+        </ul>
+      </article>
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.4</span><span class="log-date">2026-12-06</span></div>
+        <h3>异画成就与筛选</h3>
+        <ul>
+          <li>新增 13 项异画成就，总成就数提升到 161。</li>
+          <li>图鉴新增「异画」筛选；可逐张固定异画/原画/跟随开关。</li>
+        </ul>
+      </article>
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.3</span><span class="log-date">2026-12-06</span></div>
+        <h3>98 张异画与收集榜</h3>
+        <ul>
+          <li>98 名角色加入异画版本，抽中时 5% 概率替换为异画。</li>
+          <li>十连抽到异画会依次弹出提醒；新增收集榜（角色数 → 异画数）。</li>
+        </ul>
+      </article>
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.2</span><span class="log-date">2026-12-06</span></div>
+        <h3>积分与排行榜</h3>
+        <ul>
+          <li>猜中角色获得积分：R +20 / SR +16 / SSR +12 / UR +10 / LR +10。</li>
+          <li>排行榜新增积分榜，与累计抽卡榜、收集榜切换。</li>
+        </ul>
+      </article>
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.1</span><span class="log-date">2026-12-06</span></div>
+        <h3>昵称与头像</h3>
+        <ul>
+          <li>排行榜支持昵称、普通头像与异画头像。</li>
+          <li>离线玩家也会保留在榜单中。</li>
+        </ul>
+      </article>
+      <article class="log-item">
+        <div class="log-head"><span class="log-ver">v1.0</span><span class="log-date">2026-12-05</span></div>
+        <h3>猜角色与图鉴</h3>
+        <ul>
+          <li>猜角色玩法、1567 名角色图鉴、剧集与档案系统上线。</li>
+          <li>支持日/夜主题、分享卡片、十连保底与 90 抽硬保底。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
   <!-- ================= ABOUT ================= -->
   <section id="view-about" hidden>
     <div class="coll-title" style="margin:22px 0 0"><h2>关于</h2><p>ABOUT · 规则与说明</p></div>
@@ -2214,7 +2295,7 @@ html.mobile .brand svg{filter:none}
       renderImgSeg();
       renderFan(); renderRecent();
       if(currentTab === "collection") renderCollection();
-      if(currentTab === "history") renderHistory();
+      if(currentTab === "ach") renderHistory();
       if(currentTab === "guess") renderGuess();
       toast(b.dataset.img === "orig" ? "已切换为原图" : "已切换为缩略图");
     });
@@ -2225,7 +2306,7 @@ html.mobile .brand svg{filter:none}
   var currentTab = "gacha";
   function switchTab(name){
     currentTab = name;
-    ["gacha","guess","collection","ach","history","rank","about"].forEach(function(k){
+    ["gacha","guess","collection","ach","rank","changelog","about"].forEach(function(k){
       $("#view-" + k).hidden = (k !== name);
     });
     document.querySelectorAll(".tab").forEach(function(b){
@@ -2233,8 +2314,7 @@ html.mobile .brand svg{filter:none}
     });
     if(name === "guess") renderGuess();
     if(name === "collection") renderCollection();
-    if(name === "ach") renderAch();
-    if(name === "history") renderHistory();
+    if(name === "ach"){ renderAch(); renderHistory(); }
     if(name === "about"){ renderBountySeg(); renderImgSeg(); }
     window.scrollTo({ top:0, behavior:"smooth" });
   }
