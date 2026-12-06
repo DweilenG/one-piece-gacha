@@ -41,7 +41,7 @@ window.OP_CONFIG={
   "qol": {
     "tenGuarantee": true,
     "altReveal": true,
-    "mobilePageSize": 48,
-    "desktopPageSize": 80
+    "mobilePageSize": 40,
+    "desktopPageSize": 60
   }
 };
