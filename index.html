@@ -668,9 +668,9 @@ footer.foot b{color:var(--gold);font-weight:500}
   .gname b{font-size:12px;line-height:1.35;color:var(--ink);display:block}
   .gname em{font-style:normal;font-size:9px;color:var(--muted);display:block}
   .gcell{display:flex;align-items:center;gap:4px;min-height:40px;border-radius:9px;padding:8px;font-size:10.5px;line-height:1.4;border:1px solid var(--line);background:var(--panel2);color:var(--ink);word-break:break-word;overflow-wrap:anywhere}
-  .gcell.gok{background:#dfeefe;border-color:#3f7fbf;border-left:5px solid #2f6fa8;color:#124a78;font-weight:600}
-  .gcell.gnear{background:#ffe7cc;border-color:#d98324;border-left:5px solid #c46f18;color:#7a4100;font-weight:600}
-  .gcell.gno{background:#f1ece1;border-color:#d8cbb5;border-left:5px solid #b8aa92;color:#7c6d58}
+  .gcell.gok{background:#dfeefe;border-color:#3f7fbf;color:#124a78;font-weight:600}
+  .gcell.gnear{background:#ffe7cc;border-color:#d98324;color:#7a4100;font-weight:600}
+  .gcell.gno{background:#f1ece1;border-color:#d8cbb5;color:#7c6d58}
   .gcell i{font-style:normal;font-weight:700;font-size:13px}
   .gcell.gok::before{content:"✓";font-weight:700;font-size:11px;line-height:1}
   .gcell.gnear::before{content:"≈";font-weight:700;font-size:12px;line-height:1}
@@ -781,8 +781,8 @@ html.night .fname{background:#1b2536;border-color:rgba(230,207,138,.46)}
 html.night .fname.fok{background:#10243a;border-color:#4f8fce;color:#a9d0f5}
 html.night .fname.fnear{background:#33210f;border-color:#b9772a;color:#f2c78c}
 html.night .gcell.gno{background:#141c2a;color:#a99a82;border-color:rgba(255,255,255,.1)}
-html.night .gcell.gok{background:#10243a;color:#a9d0f5;border-color:#4f8fce;border-left-color:#5b9fd8}
-html.night .gcell.gnear{background:#33210f;color:#f2c78c;border-color:#b9772a;border-left-color:#d08a3a}
+html.night .gcell.gok{background:#10243a;color:#a9d0f5;border-color:#4f8fce}
+html.night .gcell.gnear{background:#33210f;color:#f2c78c;border-color:#b9772a}
 html.night .gname b{color:#f2e9d8}
 html.night .ftype{background:#18202c;border-color:rgba(255,255,255,.14);color:#c9b98f}
 html.night .ftype.tok{background:#10243a;border-color:#4f8fce;color:#a9d0f5}
@@ -1145,7 +1145,7 @@ html.mobile .brand svg{filter:none}
         <div class="log-head"><span class="log-ver">v1.8</span><span class="log-date">2026-12-06</span></div>
         <h3>猜角色配色优化</h3>
         <ul>
-          <li>正确/接近的色块改为蓝色 ✓ / 橙色 ≈，无关项保持中性灰；增加左侧色条与符号，色弱用户不靠颜色也能区分。</li>
+          <li>正确/接近的色块改为蓝色 ✓ / 橙色 ≈，无关项保持中性灰；并用 ✓ / ≈ 符号辅助区分，色弱用户不靠颜色也能辨认。</li>
           <li>夜间模式同步调整，图例与提示文案更新。</li>
         </ul>
       </article>
