@@ -1188,6 +1188,7 @@ html.mobile .brand svg{filter:none}
           <li>新增身高、年龄、登场话、悬赏金、稀有度、异画数、获得时间、中文名排序。</li>
           <li>排序与搜索/筛选叠加，并记住选择；无数据角色排在最后。</li>
           <li>手机导航固定音效/夜间按钮，标签栏可横向滑动。</li>
+          <li>十连结果按稀有度从高到低展示。</li>
         </ul>
       </article>
       <article class="log-item">
@@ -2777,6 +2778,12 @@ html.mobile .brand svg{filter:none}
     updateTop(); renderRecent();
     var got = checkAch();
     if(got.length){ SFX.ach(); setTimeout(function(){ achPopup(got); }, 30); }
+    if(n === 10){
+      var SHOW_RAR = { LR:5, UR:4, SSR:3, SR:2, R:1 };
+      results = results.map(function(x, i){ return { x:x, i:i }; }).sort(function(a, b){
+        return (SHOW_RAR[b.x.c.rar] || 0) - (SHOW_RAR[a.x.c.rar] || 0) || (a.i - b.i);
+      }).map(function(o){ return o.x; });
+    }
     if(quizOn) startQuiz(results, newOnes); else showResults(results, newOnes, keepOverlay);
     setTimeout(function(){
       busy = false;
