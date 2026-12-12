@@ -4100,7 +4100,7 @@ html.mobile .brand svg{filter:none}
   });
   client.on("error", function(){ el.classList.add("off"); el.textContent = "—"; });
   try{
-    statClient = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", {
+    statClient = mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
       clientId: "opstat_" + id, clean: true, connectTimeout: 8000,
       reconnectPeriod: 6000, keepalive: 30, protocolVersion: 4
     });

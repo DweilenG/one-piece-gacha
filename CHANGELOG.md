@@ -8,6 +8,11 @@
 - 设置键：`op_gacha_theme`、`op_gacha_sound`、`op_gacha_img`、`op_gacha_quiz`、`op_gacha_bounty`、`op_gacha_guess_v1`、`op_gacha_guess_range`、`op_gacha_nick`、`op_gacha_avatar`、`op_gacha_avatar_alt`、`op_gacha_altview、op_gacha_altpick`
 - 匿名键：`op_gacha_pid`、`op_gacha_first`
 
+## 2026-12-12 · v1.16
+
+- 排行榜统计从 HiveMQ 切换到 EMQX WebSocket，修复公共 HiveMQ 不可达导致榜单空白。
+- 旧榜单数据仍在旧 HiveMQ 保留主题中；公共 broker 当前不可读取，新记录从本次切换后重新累计。
+
 ## 2026-12-07 · v1.13
 
 ### 图鉴排序
